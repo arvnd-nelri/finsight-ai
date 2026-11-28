@@ -306,6 +306,71 @@ invisible in company facts; banks and insurers need their own set (D009).
 
 Status: Accepted
 
+### D013 — Keep Every Year the SEC Has
+
+Date: November 26, 2026
+
+Decision:
+Clean and store every fiscal year available in a company's SEC data (for
+Microsoft, year-ends 2007–2026), with no year limit in the cleaning code.
+
+Reason:
+The raw file is already downloaded, so older years cost nothing extra and
+allow long-trend questions. Gaps in older years show up in the cleaning
+report rather than being hidden by a cut-off.
+
+Alternatives:
+Last 10 years only (tidier and covers most questions, but discards data
+already in hand).
+
+Trade-offs:
+Older years have fewer detailed tags (SEC machine-readable data starts
+around 2009), so more values are "not reported". The app can still limit
+what it shows later.
+
+Status: Accepted
+
+### D014 — Balances Only From the Balance Sheet; Narrower Items Only Inside Formulas
+
+Date: November 26, 2026
+
+Decision:
+1. A year-end balance is taken from an annual report only for the two dates
+   on its balance sheet (its own year-end and the previous one), not from
+   side tables that repeat older balances (equity statement, start of the
+   cash-flow statement).
+2. A tag that means less than the metric (a part, or a narrower item) may
+   appear only inside a formula, never as a stand-alone fallback tag. Total
+   equity is equity without minority owners; lease liabilities, short-term
+   debt, and intangible assets use their total, else their parts added up.
+3. In such a sum, a part missing from that report's own balance sheet is
+   taken as zero (e.g. no commercial paper), and the result is labelled
+   derived.
+
+Reason:
+The task 2.4 problem report showed metrics changing meaning between years:
+Walmart's equity included minority owners for FY2017–2024 (taken from later
+reports' equity statements) but not for FY2025–2026; Walmart's lease
+liabilities were only the long-term part for FY2020–2025. Rule 1 cost about
+four balance values per company, almost all in the oldest one or two years.
+Formula checks on 15 companies: equity 229 of 229 agree, intangibles 63 of
+63, leases 94 of 98 (Oracle rounds its parts).
+
+Alternatives:
+Keep narrower tags as fallbacks (more values, but series that silently mix
+meanings). Strict totals only (J&J would have no equity; most companies no
+short-term debt).
+
+Trade-offs:
+Rule 3 is an assumption that holds only when every balance-sheet line is
+tagged; Microsoft's intangibles and short-term debt depend on it, so task 2.6
+checks them against the 10-K. Depreciation and amortization has no safe
+formula, so companies whose cash-flow line is a custom tag (Microsoft, IBM,
+Oracle, Alphabet) have no value. Coverage: short-term debt 63.0% → 56.6%,
+lease liabilities 88.3% → 86.6%, D&A 91.2% → 79.9%.
+
+Status: Accepted
+
 ## Future Decisions
 
 New decisions should include:

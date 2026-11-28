@@ -8,9 +8,9 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Task 2.4: clean annual data for Microsoft, driven by the metric catalog |
+| **Next step** | Task 2.4q: clean quarterly data (10-Qs), including derived Q4 |
 | **Blockers** | None |
-| **Last updated** | November 25, 2026 |
+| **Last updated** | November 26, 2026 |
 
 ## Milestone Overview
 
@@ -74,7 +74,7 @@ analytical SQL works.
 | 2.2 | Explore the raw JSON structure | Done | Findings below. Exploration was ad hoc (not project code); the rules it found become tested code in 2.4 |
 | 2.3 | Choose the 3 metrics and their XBRL tags | Done | Revenue = 3 tags (see D008), `NetIncomeLoss`, `OperatingIncomeLoss`. Restatement policy: keep all versions, default latest annual report (D008) |
 | 2.3b | Build the metric catalog | Done | 40 metrics in `src/finsight/catalog/metrics.toml` (D010, D011, D012), measured across 2,057 large non-financial companies and spot-checked on 15 companies' own 10-Ks (results below). Re-runnable with `scripts/check_catalog_coverage.py` (`finsight.catalog.coverage`, frames download in `finsight.ingestion.sec`); 70 tests pass |
-| 2.4 | Clean annual data | Not started | Driven by the metric catalog; applies the cleaning rules below; derive periods from `start`/`end` |
+| 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
 | 2.4q | Clean quarterly data | Not started | Quarterly rules below, including derived Q4; database designed for both annual and quarterly from the start |
 | 2.5 | Load into DuckDB | Not started | DuckDB is still a candidate; confirm and record in `DECISIONS.md` |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
@@ -227,12 +227,22 @@ From task 2.2 findings plus extra checks on Nov 25:
 2. Annual = duration of 350–380 days (Microsoft has 365 and 366; 52/53-week
    years such as Apple's give 364 or 371).
 3. Keep only annual-report forms: `10-K` and `10-K/A`.
-4. Keep only `USD` values; report anything else.
+4. Keep only the metric's own unit (`USD`, `USD/shares`, or `shares`); report anything else.
 5. Map tags to metrics (revenue = 3 tags, D008).
 6. One row per company, metric, period, and filing; default = latest filed (D008).
 7. Keep negative values (losses are real data).
 8. Report, don't silently fix: same-filing conflicts, missing years,
-   periods with several start dates, filings dated before the period end.
+   periods with several start dates.
+9. Drop values dated after their filing (10-Ks contain forecasts, e.g. AT&T's
+   10-K filed March 2011 has a "full year" ending December 2012).
+10. Fiscal year-ends come from each 10-K's own latest completed year, then
+   step back year by year; side periods that are not the company's fiscal
+   year (calendar-year figures in Walmart's 10-K) are dropped.
+11. Fiscal-year label = the calendar year the period ends in, except periods
+   ending in the first week of January belong to the year before (J&J's
+   fiscal 2009 ended 2010-01-03). The SEC `fy` field is not used (wrong in
+   some filings, e.g. Walmart's year ending 2010-01-31 is `fy 2009`, but
+   Walmart calls it fiscal 2010).
 
 **Quarterly rules (task 2.4q):**
 
@@ -346,6 +356,89 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   (`--companies`, `--year`, `--refresh`). Re-downloaded all 94 frames with
   metadata (38 s); results identical to the exploration. Removed 38
   exploration files without provenance. 70 tests pass. Task 2.3b done.
+- Committed and pushed task 2.3b as `fa83f40`.
+
+### November 26, 2026
+- Agreed: keep every year the SEC has (D013); quarterly follows in 2.4q.
+- Task 2.4 step 1 (filter): `finsight.ingestion.annual.annual_facts` keeps
+  annual-report entries for catalog tags that are full-year totals or
+  year-end balances. Found and handled: Microsoft's 2016-07-01 opening
+  balance after a rule change (not a year-end, dropped) and its 2007-06-30
+  balance (the day before FY2008 starts, kept). Real files: Microsoft
+  32,880 → 2,041 entries from 17 10-Ks (year-ends 2007–2026); Apple
+  25,507 → 2,090 from 19 filings incl. 10-K/A (2006–2026). 79 tests pass.
+- Task 2.4 step 2 (map): `map_to_metrics` gives one value per metric,
+  period, and filing: first catalog tag found = reported; else first formula
+  whose parts are all in the same filing = derived (never mixes filings).
+  Microsoft: 1,743 values (1,688 reported, 55 derived), all 40 metrics found.
+- Checked every formula against the reported value wherever a filing has
+  both (15 companies). Two catalog fixes (D011): removed `CostOfServices`
+  from cost of revenue (only one cost line at Oracle FY2010–18 and Deere
+  FY2011–17, so gross profit was overstated, e.g. Oracle FY2016 34.3B vs
+  reported 22.4B) and the formula `LongTermDebt - LongTermDebtCurrent`
+  (`LongTermDebt` means different things per company; disagreed at Amazon,
+  Alphabet, Costco, Pfizer). Long-term debt coverage 66.4% → 65.0%.
+  Remaining differences explained: Deere's domestic/foreign pretax split is
+  rounded to $0.1B (0.7% off); the last-resort liabilities formula is off
+  only for companies with minority owners, which earlier formulas cover;
+  Costco's FY2019 10-K excluded membership fees from its own gross profit.
+  88 tests pass. After these fixes the catalog has 88 tags and the filter
+  keeps 2,008 Microsoft entries (was 2,041) and 2,078 Apple entries (was 2,090).
+- Explained the whole data path from the SEC API to the database (added to
+  Notion as "The Big Picture"), with a worked filter example on six real
+  Microsoft receipts and how 40 metrics become 717 metric-years for Microsoft
+  (1,743 rows including every report's copy; revenue: 19 years, 51 rows).
+- Task 2.4 step 3 (fiscal year + default): `fiscal_year()` labels each
+  value; `mark_defaults()` marks the most recently filed version per metric
+  and fiscal year (ties: accession number, then end date). Found and fixed
+  first: 10-Ks contain forecasts of future years (AT&T) and side periods
+  (Walmart calendar-year figures); `year_ends()` now starts from each 10-K's
+  own completed year and steps back, and values dated after their filing are
+  dropped. SEC `fy` field found unreliable (Walmart, NVIDIA), so labels use a
+  date rule, matching each company's latest 10-K on all 15 companies.
+  Harmless quirks documented: Deere dated FY2014–16 as Oct 31 in older
+  reports and the exact 52/53-week date later (same label, one default);
+  IBM/Oracle start-date typos add a stray date with no values.
+  Microsoft: 1,743 rows, 717 defaults, FY2007–FY2026; FY2016 net income
+  default = 20,539,000,000 from the FY2018 10-K (originals 16,798,000,000
+  kept), as D008 expects. 102 tests pass.
+- Task 2.4 step 4 (problem report): `finsight.ingestion.annual_checks`
+  with 8 checks (conflict, several start dates, tags disagree, never found,
+  missing years, restated, source changed, partial tag, other unit) and
+  `scripts/clean_annual_data.py`. Nothing is changed, only reported.
+  15 companies: no same-filing conflicts; Nike's finished-goods inventory
+  warning does not fire (no other inventory parts reported); Costco has 4
+  other-unit cases. Microsoft: 45 restatements, 52 tag disagreements.
+- Main finding: some catalog tags are narrower items, not synonyms, so a
+  metric can change meaning between years when the main tag is missing.
+  Examples: Walmart total equity includes minority owners FY2017–24 but not
+  FY2025–26; Walmart lease liabilities are the non-current part only
+  FY2020–25; Microsoft D&A comes from `Depreciation` (no amortization);
+  short-term debt often comes from the current part of long-term debt only.
+  Fix plan proposed (step 4b), not applied yet. 112 tests pass.
+- Task 2.4 step 4b (D014): balances now come only from each report's own
+  balance sheet (its own and previous year-end); narrower tags removed as
+  stand-alone fallbacks and used only inside formulas (equity, leases,
+  short-term debt, intangibles); `Depreciation` removed from D&A (no safe
+  formula: depreciation + amortization differs from the reported total in 64
+  of 102 checks). Formula checks: equity 229/229 agree, intangibles 63/63,
+  leases 94/98 (Oracle rounds its parts). Result: equity has 18 years at all
+  15 companies (J&J included) and Walmart's equity switch is gone. Coverage
+  re-measured: short-term debt 56.6%, lease liabilities 86.6%, D&A 79.9%.
+  Microsoft now: 1,919 values, 1,638 rows, 694 defaults, FY2008–FY2026,
+  39 of 40 metrics (no D&A: its cash-flow line is a custom tag). To check
+  in 2.6: Microsoft's intangibles and short-term debt rely on "a missing
+  balance-sheet line is zero". Regression tests added; 119 tests pass.
+- Task 2.4 step 5 (run on Microsoft): `--table N` prints the default values.
+  Accounting checks pass in all 19 years (assets = liabilities + equity,
+  gross profit = revenue − cost of revenue, diluted EPS ≈ net income /
+  diluted shares, all within 2%). Found by eye: acquisitions paid exists only
+  for FY2008–FY2011 (later 10-Ks use a custom combined line), so an empty
+  FY2024 must not read as "no acquisitions" (Activision). Added a "stopped"
+  warning (metric not found in recent years; not the same as zero). On 15
+  companies it lists e.g. Exxon diluted shares after FY2013, Deere operating
+  income after FY2024, Apple interest expense after FY2023; some are real
+  changes (Pfizer buybacks), others tag changes. 120 tests pass. Task 2.4 done.
 
 ### November 22, 2026
 - Expanded `docs/PROJECT.md` into the full project vision (15 sections).

@@ -24,3 +24,6 @@ raw/sec/frames/
 Rebuild company facts with `python scripts/download_sec_data.py <CIK> [--force]`
 and frames with `python scripts/check_catalog_coverage.py [--refresh]`
 (both need `SEC_USER_AGENT` in `~/.config/finsight-ai/sec.env`).
+
+Check the cleaned yearly data and its problem report (reads `raw/` only,
+writes nothing yet) with `python scripts/clean_annual_data.py <CIK> [--all]`.

@@ -1,0 +1,243 @@
+"""Clean annual (10-K) data from one company-facts file (task 2.4).
+
+Step 1, `annual_facts`: keep only entries that can be a yearly value:
+- from an annual report (`10-K` or `10-K/A`),
+- for a tag the metric catalog uses, in that metric's unit,
+- a full-year total (350-380 days) or a balance on a fiscal year-end date,
+- not dated after the filing (10-Ks also contain forecasts of future years),
+- for balances: only the filing's own year-end and the one before it, i.e.
+  the two dates on its balance sheet. Older balances repeated in side tables
+  (equity statement, start of the cash-flow statement) are tagged less
+  completely, e.g. Walmart's equity there includes minority owners.
+
+Step 2, `map_to_metrics`: give each value our metric name. For every metric,
+period, and filing: the first catalog tag found (priority order) gives a
+"reported" value; if none is found, the first formula whose parts are all in
+that same filing gives a "derived" value.
+
+Step 3, `mark_defaults`: each value carries its fiscal-year label; for each
+metric and fiscal year, the value from the most recently filed report is the
+default (D008). Every other version is kept.
+
+A later step reports problems.
+"""
+
+from collections import defaultdict
+from dataclasses import dataclass, replace
+from datetime import date, timedelta
+
+from finsight.catalog import Metric, formula_terms
+from finsight.catalog.coverage import ANNUAL_DAYS
+
+ANNUAL_FORMS = frozenset({"10-K", "10-K/A"})
+
+
+@dataclass(frozen=True)
+class Fact:
+    """One value from an annual report, exactly as the SEC gave it."""
+
+    tag: str
+    unit: str
+    start: date | None  # None for a balance (a snapshot on `end`)
+    end: date
+    value: int | float
+    accn: str  # accession number: which filing it came from
+    form: str
+    filed: date
+
+
+@dataclass(frozen=True)
+class MetricValue:
+    """One value of one of our metrics, for one period, from one filing."""
+
+    metric: str  # our name, e.g. "revenue"
+    start: date | None
+    end: date
+    value: int | float
+    accn: str
+    form: str
+    filed: date
+    kind: str  # "reported" (an SEC tag) or "derived" (a catalog formula)
+    source: str  # the SEC tag, or the formula that was used
+    fiscal_year: int
+    is_default: bool = False  # set by mark_defaults()
+
+
+def wanted_tags(catalog: dict[str, Metric]) -> dict[str, tuple[str, str]]:
+    """Every us-gaap tag the catalog uses (in tags or formulas) -> (unit, period_type)."""
+    wanted: dict[str, tuple[str, str]] = {}
+    for m in catalog.values():
+        terms = [t for f in m.formulas for _, t in formula_terms(f) if t not in catalog]
+        for tag in (*m.tags, *terms):
+            kind = (m.unit, m.period_type)
+            if wanted.setdefault(tag, kind) != kind:
+                raise ValueError(f"tag {tag} is used as both {wanted[tag]} and {kind}")
+    return wanted
+
+
+def _is_full_year(start: date, end: date) -> bool:
+    return (end - start).days in ANNUAL_DAYS
+
+
+def fiscal_year(end: date) -> int:
+    """Fiscal-year label for a year ending on `end`: the calendar year it ends in,
+    except years ending in the first week of January (52/53-week years that
+    overran December 31), which belong to the year before.
+
+    Checked on 15 companies: Microsoft FY2025 ends 2025-06-30; Walmart and
+    NVIDIA name a year ending in late January after that January
+    (Walmart fiscal 2026 ends 2026-01-31); J&J's fiscal 2009 ended 2010-01-03.
+    The SEC's own `fy` field is not used: it is wrong in some filings
+    (Walmart's 10-K for the year ending 2010-01-31 says fy 2009).
+    """
+    return end.year - 1 if end.month == 1 and end.day <= 7 else end.year
+
+
+def year_ends(facts: dict) -> set[date]:
+    """The company's fiscal year-end dates.
+
+    Each annual report's own year is its latest full-year period that ended
+    before the report was filed. Earlier year-ends are found by stepping
+    back: the day before a fiscal year starts is the previous year-end. This
+    ignores forecasts of future years and side periods that do not match the
+    company's fiscal year (e.g. calendar-year figures in Walmart's 10-K).
+
+    Two dates can mean one fiscal year: Deere dated FY2015 as 2015-10-31 in
+    its 2015-16 reports and 2015-11-01 (the exact 52/53-week end) from 2017.
+    Both get the same `fiscal_year` label, so defaults treat them as one year.
+    A wrong start date in a filing can add a stray date one day off a real
+    year-end (IBM, Oracle); no values end on those dates.
+    """
+    periods, own_year = _full_years(facts)
+    ends: set[date] = set()
+    todo = set(own_year.values())
+    while todo:
+        end = todo.pop()
+        if end not in ends:
+            ends.add(end)
+            todo |= {start - timedelta(days=1) for start in periods.get(end, ())}
+    return ends
+
+
+def _full_years(facts: dict) -> tuple[dict[date, set[date]], dict[str, date]]:
+    """Full-year periods in annual reports, ended by the filing date:
+    (end -> starts, accession number -> the report's own year-end)."""
+    periods: dict[date, set[date]] = defaultdict(set)
+    own_year: dict[str, date] = {}
+    for tag in facts.get("facts", {}).get("us-gaap", {}).values():
+        for entries in tag["units"].values():
+            for e in entries:
+                if e.get("form") not in ANNUAL_FORMS or "start" not in e:
+                    continue
+                start, end = date.fromisoformat(e["start"]), date.fromisoformat(e["end"])
+                if _is_full_year(start, end) and end <= date.fromisoformat(e["filed"]):
+                    periods[end].add(start)
+                    own_year[e["accn"]] = max(end, own_year.get(e["accn"], end))
+    return periods, own_year
+
+
+def balance_sheet_dates(facts: dict) -> dict[str, set[date]]:
+    """Accession number -> the two dates on that annual report's balance sheet:
+    its own year-end and the previous fiscal year-end."""
+    _, own_year = _full_years(facts)
+    ends = sorted(year_ends(facts))
+    dates: dict[str, set[date]] = {}
+    for accn, own in own_year.items():
+        earlier = [e for e in ends if e < own and fiscal_year(e) < fiscal_year(own)]
+        dates[accn] = {own, earlier[-1]} if earlier else {own}
+    return dates
+
+
+def annual_facts(facts: dict, wanted: dict[str, tuple[str, str]]) -> list[Fact]:
+    """Entries from annual reports that are full-year totals or year-end balances."""
+    gaap = facts.get("facts", {}).get("us-gaap", {})
+    ends = year_ends(facts)
+    sheet = balance_sheet_dates(facts)
+    kept: list[Fact] = []
+    for tag, (unit, period_type) in wanted.items():
+        for e in gaap.get(tag, {}).get("units", {}).get(unit, []):
+            if e.get("form") not in ANNUAL_FORMS:
+                continue
+            end = date.fromisoformat(e["end"])
+            start = date.fromisoformat(e["start"]) if "start" in e else None
+            if end not in ends or end > date.fromisoformat(e["filed"]):
+                continue
+            if period_type == "duration":
+                if start is None or not _is_full_year(start, end):
+                    continue
+            elif start is not None or end not in sheet.get(e["accn"], ()):
+                continue
+            kept.append(Fact(tag, unit, start, end, e["val"], e["accn"], e["form"],
+                             date.fromisoformat(e["filed"])))
+    return kept
+
+
+def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[MetricValue]:
+    """One value per metric, period, and filing, under our metric names.
+
+    Values are never mixed across filings: a formula uses only numbers from
+    the filing it is computed for.
+    """
+    # (tag, accession number, start, end) -> fact. If a filing repeats a tag
+    # for the same period, the first is used; a later step reports conflicts.
+    lookup: dict[tuple, Fact] = {}
+    for f in facts:
+        lookup.setdefault((f.tag, f.accn, f.start, f.end), f)
+    filings = {f.accn: (f.form, f.filed) for f in facts}
+    periods = sorted({(f.accn, f.start, f.end) for f in facts},
+                     key=lambda p: (p[2], p[1] or p[2], p[0]))
+
+    memo: dict[tuple, MetricValue | None] = {}
+
+    def resolve(name: str, accn: str, start: date | None, end: date) -> MetricValue | None:
+        key = (name, accn, start, end)
+        if key in memo:
+            return memo[key]
+        m = catalog[name]
+        form, filed = filings[accn]
+        result = None
+        for tag in m.tags:
+            if fact := lookup.get((tag, accn, start, end)):
+                result = MetricValue(name, start, end, fact.value, accn, form, filed,
+                                     "reported", tag, fiscal_year(end))
+                break
+        else:
+            for formula in m.formulas:
+                total: int | float = 0
+                for sign, term in formula_terms(formula):
+                    if term in catalog:
+                        part = resolve(term, accn, start, end)
+                    else:
+                        part = lookup.get((term, accn, start, end))
+                    if part is None:
+                        break
+                    total += sign * part.value
+                else:
+                    result = MetricValue(name, start, end, total, accn, form, filed,
+                                         "derived", formula, fiscal_year(end))
+                    break
+        memo[key] = result
+        return result
+
+    values = []
+    for name, m in catalog.items():
+        for accn, start, end in periods:
+            if (start is None) == (m.period_type == "instant"):
+                if v := resolve(name, accn, start, end):
+                    values.append(v)
+    return values
+
+
+def mark_defaults(values: list[MetricValue]) -> list[MetricValue]:
+    """Mark, for each metric and fiscal year, the most recently filed version as
+    the default (D008). Every version is kept; ties on the filing date are
+    broken by accession number, then period end, so the result never depends
+    on input order."""
+    latest: dict[tuple[str, int], MetricValue] = {}
+    for v in values:
+        key = (v.metric, v.fiscal_year)
+        rank = (v.filed, v.accn, v.end)
+        if key not in latest or rank > (latest[key].filed, latest[key].accn, latest[key].end):
+            latest[key] = v
+    chosen = {id(v) for v in latest.values()}
+    return [replace(v, is_default=id(v) in chosen) for v in values]

@@ -136,3 +136,16 @@ def test_invalid_formula_is_rejected(tmp_path, formula, message):
     with_formula = VALID.replace("[revenue]", "[revenue2]") + f"formulas = [{formula}]\n"
     with pytest.raises(CatalogError, match=message):
         load_text(tmp_path, VALID + eps + with_formula)
+
+
+@pytest.mark.parametrize("metric, narrower_tag", [
+    ("total_equity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"),
+    ("lease_liabilities", "OperatingLeaseLiabilityNoncurrent"),
+    ("short_term_debt", "LongTermDebtCurrent"),
+    ("depreciation_amortization", "Depreciation"),
+    ("intangible_assets", "FiniteLivedIntangibleAssetsNet"),
+])
+def test_narrower_items_are_not_plain_tags(metric, narrower_tag):
+    """Regression (task 2.4 step 4b): these mean less than the metric, so they may
+    only appear inside a formula, never as a stand-alone fallback tag."""
+    assert narrower_tag not in load_catalog()[metric].tags

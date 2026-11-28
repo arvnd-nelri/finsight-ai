@@ -46,7 +46,8 @@ finsight-ai/
 ├── src/finsight/        Python package (the application)
 │   ├── config.py        settings from env vars / ~/.config/finsight-ai/
 │   ├── catalog/         metric catalog: metrics.toml, loader, coverage checks
-│   └── ingestion/sec.py SEC EDGAR client and raw company-facts download
+│   └── ingestion/       sec.py: SEC EDGAR client and raw downloads;
+│                        annual.py, annual_checks.py: yearly (10-K) cleaning and problem report (task 2.4)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── data/                local data; raw/ and processed/ are git-ignored
 ├── scripts/             helper scripts (e.g. start-notion-mcp.sh)
@@ -133,8 +134,40 @@ finsight.catalog.coverage
 ```
 
 The catalog is the single list of what the pipeline collects. The cleaning
-step (2.4) will read it to map raw tags to our metric names; nothing
-reads it yet besides the tests and the coverage survey.
+step (2.4) reads it to know which tags to keep and how to map them to our
+metric names.
+
+### Annual cleaning (Milestone 2, task 2.4)
+
+```text
+data/raw/sec/companyfacts/CIK##########.json  +  metrics.toml
+        |
+        v
+finsight.ingestion.annual
+  wanted_tags(catalog)     every tag used in tags or formulas -> (unit, period type)
+  year_ends(facts)         fiscal year-end dates: each 10-K's own completed year,
+                           then step back (ignores forecasts and side periods)
+  fiscal_year(end)         label: year the period ends in (first week of
+                           January -> the year before)
+  annual_facts(facts, wanted)   step 1 (done): keep 10-K / 10-K/A entries that are
+                                full-year totals (350-380 days) or balances on that
+                                report's own balance-sheet dates (D014)
+                                -> list[Fact] (tag, unit, start, end, value,
+                                   accession number, form, filed date)
+  map_to_metrics(facts, catalog)  step 2 (done): one MetricValue per metric,
+                                period, and filing; first tag found = "reported",
+                                else first complete formula from the same filing
+                                = "derived"; records the tag or formula used
+  mark_defaults(values)    step 3 (done): per metric and fiscal year, the most
+                           recently filed version is_default=True; all kept
+finsight.ingestion.annual_checks   step 4 (done): check_annual() -> list[Problem]
+                           (level warning/info, check, subject, fiscal year,
+                           detail); reports only, never changes values
+
+scripts/clean_annual_data.py CIK ... [--table N] [--all]   runs the cleaning, prints a
+                           summary, optionally the default values for the last N
+                           years, and the problem report (writes nothing yet; DB is 2.5)
+```
 
 ## Architecture Changes
 

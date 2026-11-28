@@ -53,9 +53,11 @@ may_be_absent = true  # single-step income statements have no such line (e.g. Ex
 tags = [
     "CostOfRevenue",
     "CostOfGoodsAndServicesSold",
-    "CostOfServices",
     "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization",  # excludes D&A
 ]
+# Not CostOfServices: at Oracle (FY2010-2018) and Deere (FY2011-2017) it is only
+# one cost line among several, so it understated cost and overstated gross profit
+# (task 2.4 check, Nov 26).
 coverage_pct = 62.0
 
 [gross_profit]
@@ -283,7 +285,15 @@ period_type = "instant"
 unit = "USD"
 subtractable = false
 may_be_absent = true
-tags = ["IntangibleAssetsNetExcludingGoodwill", "FiniteLivedIntangibleAssetsNet"]
+tags = ["IntangibleAssetsNetExcludingGoodwill"]
+# Not FiniteLivedIntangibleAssetsNet as a tag: it excludes indefinite-lived
+# intangibles (brands, licences). Finite + indefinite agrees with the total
+# in 63 of 63 checks; finite alone is used when no indefinite-lived amount is
+# reported in that filing (task 2.4 step 4b, Nov 26).
+formulas = [
+    "FiniteLivedIntangibleAssetsNet + IndefiniteLivedIntangibleAssetsExcludingGoodwill",
+    "FiniteLivedIntangibleAssetsNet",
+]
 coverage_pct = 75.7
 
 [total_assets]
@@ -320,13 +330,21 @@ period_type = "instant"
 unit = "USD"
 subtractable = false
 may_be_absent = true  # many companies have no short-term debt
-tags = [
+tags = ["DebtCurrent"]
+# Without a total, add up the balance-sheet lines. A line missing from a
+# filing's own balance sheet is taken as zero (rule: balances come only from
+# the balance sheet, so every line on it is tagged), e.g. Microsoft after
+# FY2017 has no commercial paper. The parts are not checked against
+# DebtCurrent: companies that report the total split it differently
+# (task 2.4 step 4b, Nov 26). Not LongTermDebtAndCapitalLeaseObligationsCurrent:
+# at IBM it is a part already inside ShortTermBorrowings.
+formulas = [
+    "LongTermDebtCurrent + ShortTermBorrowings",
+    "LongTermDebtCurrent + CommercialPaper",
     "LongTermDebtCurrent",
-    "DebtCurrent",
     "ShortTermBorrowings",
-    "LongTermDebtAndCapitalLeaseObligationsCurrent",
 ]
-coverage_pct = 63.0
+coverage_pct = 56.6
 
 [long_term_debt]
 label = "Long-term debt (non-current)"
@@ -337,10 +355,13 @@ subtractable = false
 may_be_absent = true  # debt-free companies
 tags = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"]
 formulas = [
-    "LongTermDebt - LongTermDebtCurrent",
     "DebtLongtermAndShorttermCombinedAmount - DebtCurrent",  # e.g. Oracle
 ]
-coverage_pct = 66.4
+# Not "LongTermDebt - LongTermDebtCurrent": LongTermDebt means different things
+# at different companies (total debt, non-current debt, or one bond issue), so
+# it disagreed with reported non-current debt at Amazon, Alphabet, Costco, and
+# Pfizer (task 2.4 check, Nov 26).
+coverage_pct = 65.0
 
 [lease_liabilities]
 label = "Operating lease liabilities"
@@ -348,8 +369,12 @@ statement = "balance"
 period_type = "instant"
 unit = "USD"
 subtractable = false
-tags = ["OperatingLeaseLiability", "OperatingLeaseLiabilityNoncurrent"]
-coverage_pct = 88.3
+tags = ["OperatingLeaseLiability"]
+# Not OperatingLeaseLiabilityNoncurrent alone: it is only the long-term part
+# (Walmart FY2020-25). The two parts agree with the total in 94 of 98 checks
+# on 15 companies (task 2.4 step 4b, Nov 26).
+formulas = ["OperatingLeaseLiabilityCurrent + OperatingLeaseLiabilityNoncurrent"]
+coverage_pct = 86.6
 
 [total_liabilities]
 label = "Total liabilities"
@@ -374,8 +399,15 @@ statement = "balance"
 period_type = "instant"
 unit = "USD"
 subtractable = false
-tags = [
-    "StockholdersEquity",
+tags = ["StockholdersEquity"]
+# Equity of the company's own shareholders, without minority owners. The
+# first formula agrees with StockholdersEquity in 234 of 234 checks; the
+# second is for companies with no minority owners on the balance sheet
+# (J&J reports only the "including minority owners" tag). Before step 4b the
+# "including" tag was a plain fallback, so Walmart's equity switched meaning
+# between FY2024 and FY2025 (task 2.4 step 4b, Nov 26).
+formulas = [
+    "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest - MinorityInterest",
     "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
 ]
 coverage_pct = 97.5
@@ -441,9 +473,14 @@ tags = [
     "DepreciationDepletionAndAmortization",
     "DepreciationAndAmortization",
     "DepreciationAmortizationAndAccretionNet",
-    "Depreciation",
 ]
-coverage_pct = 91.2
+# Not Depreciation: it excludes amortization (Microsoft, IBM, Oracle, Alphabet
+# used it). Depreciation + AmortizationOfIntangibleAssets is not a safe
+# formula either: it differs from the reported total in 64 of 102 checks
+# (other amortization, e.g. Amazon, Deere). Companies whose cash-flow line is
+# a custom tag (Microsoft: "Depreciation, amortization, and other") have no
+# value (task 2.4 step 4b, Nov 26).
+coverage_pct = 79.9
 
 [stock_based_comp]
 label = "Stock-based compensation"
