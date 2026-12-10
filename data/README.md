@@ -26,4 +26,5 @@ and frames with `python scripts/check_catalog_coverage.py [--refresh]`
 (both need `SEC_USER_AGENT` in `~/.config/finsight-ai/sec.env`).
 
 Check the cleaned yearly data and its problem report (reads `raw/` only,
-writes nothing yet) with `python scripts/clean_annual_data.py <CIK> [--all]`.
+writes nothing yet) with `python scripts/clean_annual_data.py <CIK> [--all]`;
+quarterly data with `python scripts/clean_quarterly_data.py <CIK> [--year FY]`.

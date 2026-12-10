@@ -8,9 +8,9 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Task 2.4q: clean quarterly data (10-Qs), including derived Q4 |
+| **Next step** | Task 2.5: load annual and quarterly data into DuckDB (confirm the choice first) |
 | **Blockers** | None |
-| **Last updated** | November 26, 2026 |
+| **Last updated** | December 9, 2026 |
 
 ## Milestone Overview
 
@@ -75,7 +75,7 @@ analytical SQL works.
 | 2.3 | Choose the 3 metrics and their XBRL tags | Done | Revenue = 3 tags (see D008), `NetIncomeLoss`, `OperatingIncomeLoss`. Restatement policy: keep all versions, default latest annual report (D008) |
 | 2.3b | Build the metric catalog | Done | 40 metrics in `src/finsight/catalog/metrics.toml` (D010, D011, D012), measured across 2,057 large non-financial companies and spot-checked on 15 companies' own 10-Ks (results below). Re-runnable with `scripts/check_catalog_coverage.py` (`finsight.catalog.coverage`, frames download in `finsight.ingestion.sec`); 70 tests pass |
 | 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
-| 2.4q | Clean quarterly data | Not started | Quarterly rules below, including derived Q4; database designed for both annual and quarterly from the start |
+| 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
 | 2.5 | Load into DuckDB | Not started | DuckDB is still a candidate; confirm and record in `DECISIONS.md` |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
 | 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year |
@@ -439,6 +439,52 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   companies it lists e.g. Exxon diluted shares after FY2013, Deere operating
   income after FY2024, Apple interest expense after FY2023; some are real
   changes (Pfizer buybacks), others tag changes. 120 tests pass. Task 2.4 done.
+
+### November 28, 2026
+- Committed and pushed task 2.4 as `2a600f6`.
+- Task 2.4q step 1 (filter): `finsight.ingestion.quarterly.quarterly_facts`
+  keeps 3-month periods (10-Qs, and 10-Ks, which report each quarter until
+  about FY2020), 6- and 9-month year-to-date periods from 10-Qs starting on a
+  fiscal-year start, and balances on a 10-Q's own quarter-end;
+  `fiscal_quarter()` labels fiscal year and quarter (the year in progress is
+  counted on from the last year-end). Found: 10-Q cash-flow statements are
+  year-to-date only (Exxon: Q1 3-month values for cash-flow items, none for
+  Q2/Q3), so those quarters must be derived; Costco's year is 12-12-12-16
+  weeks, so period ranges were widened (quarter 80–115 days, 6 months
+  160–199, 9 months 245–289). Microsoft: 5,626 values kept; FY2025 revenue
+  Q1 65.6B + Q2 69.6B = 6-month 135.2B, + Q3 70.1B = 9-month 205.3B.
+  Labels checked on 15 companies (6-month always Q2, 9-month always Q3).
+  134 tests pass.
+- Found: since FY2021 10-Ks carry no stand-alone Q4 except dividends per
+  share (Microsoft: revenue, net income, EPS for Q4 through FY2020 only), so
+  Q4 must be derived and Q4 EPS after FY2020 is "not available".
+- Task 2.4q step 2 (build quarters): `name_quarterly` uses the annual naming
+  rules; `build_quarters` keeps reported 3-month values (all versions),
+  else derives from year-to-date totals (Q2 = 6 months − Q1, Q3 = 9 months
+  − 6 months or − (Q1 + Q2), Q4 = annual default − 9 months) using the latest
+  version of each input and recording every source filing; never for
+  per-share values or share counts; balances Q1–Q3 from 10-Qs, Q4 = the
+  year-end balance. Microsoft FY2025: revenue Q4 76.4B derived (281.7 −
+  205.3), operating cash flow Q4 42.6B derived, Q4 diluted EPS not available.
+  Check on 15 companies, deriving quarters that were also reported: Q2 2,554
+  of 2,623 agree (within 1%), Q3 2,609 of 2,659, Q4 392 of 421; about 109 of
+  the 148 differences involve restated values (inputs from different
+  reports), the rest mostly different tags. Step 3 will report them via
+  Q1+Q2+Q3+Q4 = year. 143 tests pass.
+
+### December 9, 2026
+- Task 2.4q step 3 (defaults + check): `mark_quarter_defaults` marks the
+  latest filed version of each quarter (D008); `quarters_add_up` warns where
+  default Q1+Q2+Q3+Q4 differs from the default year by more than 1% (and more
+  than $2.5 million, the most rounding to $1 million can explain);
+  `scripts/clean_quarterly_data.py`. 15 companies: 59 warnings out of 3,972
+  checked metric-years (1.5%): 50 involve restated values, 9 different tags.
+  Examples: Microsoft FY2016 quarters as first reported add to revenue 85.3B,
+  but the year was restated to 91.2B in the FY2018 10-K (new revenue rule);
+  Microsoft FY2009 dividends in the 10-K note are dividends declared (1.157B a
+  quarter), not cash paid (10-Q: 0.998B in Q1); Oracle's 10-Ks for FY2018–22
+  tag full-year revenue (e.g. 39.5B for FY2019) with 3-month dates, so it becomes Q4. Nothing
+  fixed, only reported; to look at in 2.6. 150 tests pass. Task 2.4q done.
 
 ### November 22, 2026
 - Expanded `docs/PROJECT.md` into the full project vision (15 sections).

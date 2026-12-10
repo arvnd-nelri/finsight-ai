@@ -48,6 +48,7 @@ finsight-ai/
 │   ├── catalog/         metric catalog: metrics.toml, loader, coverage checks
 │   └── ingestion/       sec.py: SEC EDGAR client and raw downloads;
 │                        annual.py, annual_checks.py: yearly (10-K) cleaning and problem report (task 2.4)
+│                        quarterly.py: quarterly cleaning and add-up check (task 2.4q)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── data/                local data; raw/ and processed/ are git-ignored
 ├── scripts/             helper scripts (e.g. start-notion-mcp.sh)
@@ -167,6 +168,30 @@ finsight.ingestion.annual_checks   step 4 (done): check_annual() -> list[Problem
 scripts/clean_annual_data.py CIK ... [--table N] [--all]   runs the cleaning, prints a
                            summary, optionally the default values for the last N
                            years, and the problem report (writes nothing yet; DB is 2.5)
+```
+
+### Quarterly cleaning (Milestone 2, task 2.4q)
+
+```text
+finsight.ingestion.quarterly
+  fiscal_quarter(end, year_ends)   -> (fiscal year, quarter 1-4)
+  quarterly_facts(facts, wanted)   step 1 (done): 3-month periods (10-Q, 10-K),
+                                   6/9-month year-to-date from 10-Qs, 10-Q
+                                   quarter-end balances -> list[QuarterFact]
+  name_quarterly(facts, catalog)   step 2 (done): our metric names (same rules as
+                                   annual) -> versions per (metric, FY, quarter, months)
+  build_quarters(named, catalog, annual)   reported 3-month values, else derived
+                                   from year-to-date (Q4 = annual default - 9 months)
+                                   -> list[QuarterValue] (kind, source, all filings)
+  mark_quarter_defaults(values)    step 3 (done): per metric and fiscal quarter, the
+                                   most recently filed version is_default=True
+  quarters_add_up(values, annual, catalog)   default Q1+Q2+Q3+Q4 vs the default
+                                   year, beyond 1% and rounding -> list[Problem]
+                                   (warning); reports only
+
+scripts/clean_quarterly_data.py CIK ... [--year FY] [--all]   runs annual + quarterly
+                                   cleaning, prints a summary, optionally one year by
+                                   quarter, and the add-up warnings (writes nothing yet)
 ```
 
 ## Architecture Changes
