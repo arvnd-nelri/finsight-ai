@@ -371,6 +371,73 @@ lease liabilities 88.3% → 86.6%, D&A 91.2% → 79.9%.
 
 Status: Accepted
 
+### D015 — PostgreSQL for the Financial Database
+
+Date: December 9, 2026
+
+Decision:
+Store the cleaned financial data in PostgreSQL, run locally on the
+development Mac first. Connection settings live outside the repo
+(`~/.config/finsight-ai/`).
+
+Reason:
+- Industry standard: the user wants to learn the database most used in jobs.
+- Portable: every major cloud offers managed PostgreSQL (Google Cloud SQL,
+  AWS RDS, Azure Database for PostgreSQL, Supabase, Neon), so deployment
+  (Milestone 8) is not tied to one provider.
+- Safety for Text-to-SQL (Milestone 3): a read-only database user with
+  limited permissions can run the SQL an AI writes.
+
+Alternatives:
+DuckDB (the earlier candidate: one local file, no server, built for
+analysis; no managed service on the big clouds, only coarse read-only
+mode). SQLite (simple file, weaker for analysis queries).
+
+Trade-offs:
+A server must be installed and running, also for the database tests; one
+more setting to keep outside the repo; managed cloud PostgreSQL has a monthly
+cost unless a free tier is used. The data is small (thousands of rows per
+company), so speed is not a factor either way.
+
+Status: Accepted
+
+### D016 — Validation Gate Before the Database
+
+Date: December 12, 2026
+
+Decision:
+Cleaned data is loaded into the database only after it passes a validation
+gate (`finsight.validation`, `scripts/validate_data.py`), run per company:
+1. **Errors** (cannot be true: untraceable value, impossible negative, wrong
+   sign, value from another period, version-mixed derived value, golden value
+   mismatch) block the company until fixed or reviewed.
+2. **Warnings** (real-world reporting differences such as restatements)
+   never block.
+3. A reviewed finding can be accepted in `exceptions.toml`, only with a
+   written reason.
+4. **Golden values** (`golden.toml`) are numbers read from the filed
+   statements; any change in them fails the gate.
+5. Checks use independent evidence, never the calculation they check.
+
+Reason:
+The data audit (docs/AUDIT.md) found bugs that passed our earlier checks
+(the add-up check is blind to wrong derived Q4 values). Accuracy is the core
+promise of FinSight AI, so wrong numbers must be stopped before they reach
+answers.
+
+Alternatives:
+A data-quality library (Great Expectations, Pandera): more features, but a
+new dependency and our checks need SEC-specific logic (filings, versions).
+SQL checks after loading (dbt style): useful later, but bad rows would
+already be in the database.
+
+Trade-offs:
+Errors must be resolved or reviewed one by one; the accepted-exceptions list
+needs care so it does not hide real problems. Every check is unit-tested on
+made-up data so the gate itself can be trusted.
+
+Status: Accepted
+
 ## Future Decisions
 
 New decisions should include:

@@ -208,7 +208,7 @@ All choices below are **candidates unless explicitly recorded as selected in `do
 | --- | --- | --- | --- |
 | Main language | Python | Data processing, ML tools, APIs, and orchestration | Initial development choice |
 | Financial data | SEC EDGAR APIs and filings | Official public-company source | Start with a limited set and cache locally |
-| Structured analytics | DuckDB + SQL | Lightweight, local, good for analytical queries | PostgreSQL may fit later multi-user needs |
+| Structured analytics | PostgreSQL + SQL (selected, D015) | Industry standard, managed on every major cloud, read-only users for AI-written SQL | DuckDB was the earlier candidate (simpler local file) |
 | LLM | A suitable hosted API initially | Fast path to building and testing the workflow | Provider/model/cost not selected yet; local model possible |
 | User interface | Streamlit | Quick interactive prototype | Can change if requirements expand |
 | Agent orchestration | LangGraph, when needed | Explicit multi-step tool workflows | Simple function-based flow is also valid early |
@@ -229,7 +229,7 @@ The project has one ordered sequence of **eight milestones**. Each milestone con
 | # | Milestone | Core outcome |
 | --- | --- | --- |
 | 1 | Project setup | Working environment, repo, and documentation |
-| 2 | Financial data collection and database | Verified, provenance-linked financial facts in DuckDB |
+| 2 | Financial data collection and database | Verified, provenance-linked financial facts in PostgreSQL |
 | 3 | Text-to-SQL | Plain-English numerical questions answered from the database |
 | 4 | RAG over filings | Explanations grounded in cited filing passages |
 | 5 | Tool-using agent and verification | One system handling numeric, narrative, and mixed questions |
@@ -264,7 +264,7 @@ Likely work:
 - Start with non-financial companies; banks and insurers are a later extension.
 - Normalize period, units, company identifiers, filings, and source links.
 - Validate extracted figures against source filings.
-- Store data in DuckDB and query it with SQL.
+- Store data in PostgreSQL and query it with SQL (D015).
 - Expand to a second company, likely Apple, after the first ingestion is reliable.
 
 **Definition of done:** A reproducible pipeline and database containing verified, provenance-linked financial data for initial companies; basic analytical SQL works.

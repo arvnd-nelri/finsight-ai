@@ -1,0 +1,12 @@
+# exceptions.toml — reviewed validation findings that are accepted, each with a reason.
+#
+# A finding listed here no longer blocks loading (errors) or no longer shows
+# as new (warnings). Add an entry only after looking at the real filing.
+# Match: cik + check + metric + fiscal_year (+ quarter, for quarterly findings).
+#
+# [[exception]]
+# cik = 789019
+# check = "quarters do not add up"
+# metric = "revenue"
+# fiscal_year = 2016
+# reason = "Year restated in the FY2018 10-K (new revenue rule); quarters never restated."

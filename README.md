@@ -7,8 +7,9 @@ and citations to the filings they came from.
 
 Master's-level AI Engineering capstone.
 
-> **Status:** Milestone 1 (Project Setup) is complete; Milestone 2 (data
-> collection) is next. No application features are implemented yet.
+> **Status:** Milestone 2 (data collection and database) is in progress:
+> SEC download and yearly/quarterly cleaning work; the database is being
+> built. No question-answering features yet.
 > See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Planned Capabilities
@@ -39,6 +40,7 @@ finsight-ai/
 | [`docs/PROGRESS.md`](docs/PROGRESS.md) | Current milestone and next steps |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components and repository layout |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Technical decisions and trade-offs |
+| [`docs/AUDIT.md`](docs/AUDIT.md) | Data consistency audit: verified results and open issues |
 
 ## Setup
 
@@ -50,3 +52,23 @@ source .venv/bin/activate
 pip install -e ".[dev]"   # installs finsight in editable mode, plus pytest
 pytest                    # runs the test suite
 ```
+
+### Database (PostgreSQL, decision D015)
+
+On macOS with [Homebrew](https://brew.sh):
+
+```bash
+brew install postgresql@18
+brew services start postgresql@18      # runs in the background, also after login
+/opt/homebrew/opt/postgresql@18/bin/createdb finsight
+```
+
+Tell FinSight where the database is, in a file outside the repository:
+
+```bash
+mkdir -p ~/.config/finsight-ai
+echo "DATABASE_URL=postgresql:///finsight" > ~/.config/finsight-ai/db.env
+```
+
+`postgresql:///finsight` means: this computer, your own user, no password
+(Homebrew's local default). A cloud database only needs a different URL.

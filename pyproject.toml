@@ -13,6 +13,7 @@ requires-python = ">=3.12"
 # Runtime libraries are added here as each milestone needs them.
 dependencies = [
     "httpx>=0.28",  # HTTP client for SEC EDGAR (Milestone 2)
+    "psycopg[binary]>=3.2",  # PostgreSQL driver (Milestone 2, D015)
 ]
 
 [project.optional-dependencies]
@@ -23,8 +24,8 @@ dev = ["pytest>=8"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-# Data files that live inside the package (the metric catalog).
-finsight = ["catalog/*.toml"]
+# Data files that live inside the package (metric catalog, validation lists).
+finsight = ["catalog/*.toml", "validation/*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

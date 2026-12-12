@@ -24,6 +24,7 @@ The full vision lives in `docs/PROJECT.md`. Do not duplicate it here.
 | `docs/PROJECT.md` | Starting a new milestone, making a design or technology choice, or when the project's goals or scope matter. Read only the relevant sections. |
 | `docs/ARCHITECTURE.md` | Adding or changing components or how they connect |
 | `docs/DECISIONS.md` | Before making a choice that may already have been decided |
+| `docs/AUDIT.md` | Before changing cleaning rules, defaults, or loading data into the database |
 | `docs/NOTION.md` | Before writing anything to Notion |
 
 Skip these for small tasks (bug fixes, renames, single edits).

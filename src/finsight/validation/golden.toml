@@ -1,0 +1,471 @@
+# golden.toml — values read from filed statements (independent of our code).
+#
+# Each value was read from the statement pages SEC EDGAR shows for the filing
+# (in millions, as printed). The validation gate fails if our default differs.
+# Added December 12, 2026 from the data audit (docs/AUDIT.md, check 8).
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2026
+millions = 331839
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2025
+millions = 281724
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2024
+millions = 245122
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "cost_of_revenue"
+fiscal_year = 2026
+millions = 106374
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "cost_of_revenue"
+fiscal_year = 2025
+millions = 87831
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "cost_of_revenue"
+fiscal_year = 2024
+millions = 74114
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "gross_profit"
+fiscal_year = 2026
+millions = 225465
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "gross_profit"
+fiscal_year = 2025
+millions = 193893
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "gross_profit"
+fiscal_year = 2024
+millions = 171008
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "r_and_d"
+fiscal_year = 2026
+millions = 35562
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "r_and_d"
+fiscal_year = 2025
+millions = 32488
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "r_and_d"
+fiscal_year = 2024
+millions = 29510
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "operating_income"
+fiscal_year = 2026
+millions = 155237
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "operating_income"
+fiscal_year = 2025
+millions = 128528
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "operating_income"
+fiscal_year = 2024
+millions = 109433
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "pretax_income"
+fiscal_year = 2026
+millions = 165934
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "pretax_income"
+fiscal_year = 2025
+millions = 123627
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "pretax_income"
+fiscal_year = 2024
+millions = 107787
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "income_tax"
+fiscal_year = 2026
+millions = 32185
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "income_tax"
+fiscal_year = 2025
+millions = 21795
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "income_tax"
+fiscal_year = 2024
+millions = 19651
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "net_income"
+fiscal_year = 2026
+millions = 133749
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "net_income"
+fiscal_year = 2025
+millions = 101832
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "net_income"
+fiscal_year = 2024
+millions = 88136
+source = "FY2026 10-K 0001193125-26-323660, income statement"
+
+[[value]]
+cik = 789019
+metric = "total_assets"
+fiscal_year = 2026
+millions = 758376
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "total_assets"
+fiscal_year = 2025
+millions = 619003
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "total_liabilities"
+fiscal_year = 2026
+millions = 315989
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 275524
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "current_assets"
+fiscal_year = 2026
+millions = 207710
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "current_assets"
+fiscal_year = 2025
+millions = 191131
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "cash"
+fiscal_year = 2026
+millions = 20935
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "cash"
+fiscal_year = 2025
+millions = 30242
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "goodwill"
+fiscal_year = 2026
+millions = 119651
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "goodwill"
+fiscal_year = 2025
+millions = 119509
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "long_term_debt"
+fiscal_year = 2026
+millions = 31067
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 40152
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "total_equity"
+fiscal_year = 2026
+millions = 442387
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "total_equity"
+fiscal_year = 2025
+millions = 343479
+source = "FY2026 10-K 0001193125-26-323660, balance sheet"
+
+[[value]]
+cik = 789019
+metric = "operating_cash_flow"
+fiscal_year = 2026
+millions = 182935
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "operating_cash_flow"
+fiscal_year = 2025
+millions = 136162
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "operating_cash_flow"
+fiscal_year = 2024
+millions = 118548
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "capex"
+fiscal_year = 2026
+millions = 115948
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "capex"
+fiscal_year = 2025
+millions = 64551
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "capex"
+fiscal_year = 2024
+millions = 44477
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "investing_cash_flow"
+fiscal_year = 2026
+millions = -139500
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "investing_cash_flow"
+fiscal_year = 2025
+millions = -72599
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "investing_cash_flow"
+fiscal_year = 2024
+millions = -96970
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "financing_cash_flow"
+fiscal_year = 2026
+millions = -52546
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "financing_cash_flow"
+fiscal_year = 2025
+millions = -51699
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "financing_cash_flow"
+fiscal_year = 2024
+millions = -37757
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "dividends_paid"
+fiscal_year = 2026
+millions = 26445
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "dividends_paid"
+fiscal_year = 2025
+millions = 24082
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "dividends_paid"
+fiscal_year = 2024
+millions = 21771
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "share_buybacks"
+fiscal_year = 2026
+millions = 22271
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "share_buybacks"
+fiscal_year = 2025
+millions = 18420
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "share_buybacks"
+fiscal_year = 2024
+millions = 17254
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "stock_based_comp"
+fiscal_year = 2026
+millions = 12405
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "stock_based_comp"
+fiscal_year = 2025
+millions = 11974
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "stock_based_comp"
+fiscal_year = 2024
+millions = 10734
+source = "FY2026 10-K 0001193125-26-323660, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2016
+millions = 91154
+source = "FY2018 10-K 0001564590-18-019062, income statement (FY2016 restated)"
+
+[[value]]
+cik = 789019
+metric = "net_income"
+fiscal_year = 2016
+millions = 20539
+source = "FY2018 10-K 0001564590-18-019062, income statement (FY2016 restated)"
+
+[[value]]
+cik = 789019
+metric = "operating_income"
+fiscal_year = 2016
+millions = 26078
+source = "FY2018 10-K 0001564590-18-019062, income statement (FY2016 restated)"
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2026
+quarter = 3
+millions = 82886
+source = "Q3 FY2026 10-Q 0001193125-26-191507, income statement"
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2025
+quarter = 3
+millions = 70066
+source = "Q3 FY2026 10-Q 0001193125-26-191507, income statement (prior-year column)"
+
+[[value]]
+cik = 789019
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 3
+millions = 46679
+source = "Q3 FY2026 10-Q 0001193125-26-191507, cash flow statement"
+
+[[value]]
+cik = 789019
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 3
+millions = 37044
+source = "Q3 FY2026 10-Q 0001193125-26-191507, cash flow statement (prior-year column)"

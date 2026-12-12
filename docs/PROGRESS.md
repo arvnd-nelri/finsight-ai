@@ -8,9 +8,9 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Task 2.5: load annual and quarterly data into DuckDB (confirm the choice first) |
-| **Blockers** | None |
-| **Last updated** | December 9, 2026 |
+| **Next step** | Fix bug I1 (derived quarters from same-era inputs) until the gate's "derived quarter same era" check passes; then I12/I13 (splits, scale), I2, I3, I11, I14 |
+| **Blockers** | Validation gate fails 14 of 15 companies (232 errors from bugs I1, I2, I3, I11); data is loaded only after it passes |
+| **Last updated** | December 12, 2026 |
 
 ## Milestone Overview
 
@@ -62,7 +62,7 @@ runs, files organized, docs updated locally and in Notion, setup checks pass).
 EDGAR data into a database of verified financial facts, each linked to its
 source filing.
 
-**Definition of done:** a reproducible pipeline and a DuckDB database (candidate)
+**Definition of done:** a reproducible pipeline and a PostgreSQL database (D015)
 with verified, provenance-linked data for the initial companies; basic
 analytical SQL works.
 
@@ -76,7 +76,7 @@ analytical SQL works.
 | 2.3b | Build the metric catalog | Done | 40 metrics in `src/finsight/catalog/metrics.toml` (D010, D011, D012), measured across 2,057 large non-financial companies and spot-checked on 15 companies' own 10-Ks (results below). Re-runnable with `scripts/check_catalog_coverage.py` (`finsight.catalog.coverage`, frames download in `finsight.ingestion.sec`); 70 tests pass |
 | 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
-| 2.5 | Load into DuckDB | Not started | DuckDB is still a candidate; confirm and record in `DECISIONS.md` |
+| 2.5 | Load into PostgreSQL | In progress | PostgreSQL chosen (D015); PostgreSQL 18.7 running locally (Homebrew), database `finsight`, `get_database_url()` + psycopg 3 connect. Table design proposed (6 tables, two value tables), on hold. Validation gate built (D016, `scripts/validate_data.py`): 1 of 15 companies pass before fixes |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
 | 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
@@ -485,6 +485,79 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   quarter), not cash paid (10-Q: 0.998B in Q1); Oracle's 10-Ks for FY2018–22
   tag full-year revenue (e.g. 39.5B for FY2019) with 3-month dates, so it becomes Q4. Nothing
   fixed, only reported; to look at in 2.6. 150 tests pass. Task 2.4q done.
+- Committed and pushed task 2.4q as `0b97ba1`.
+- Task 2.5: compared DuckDB, SQLite, and PostgreSQL. Chose PostgreSQL (D015):
+  industry standard, managed on every major cloud, read-only users for
+  AI-written SQL. Found no Homebrew or PostgreSQL on the Mac yet; installing
+  needs the user's password, so it is a user step.
+
+### December 10, 2026
+- Installed Homebrew (user step: needs the Mac password for `sudo`) and
+  PostgreSQL 18.7 (`brew install postgresql@18`; 18 rather than the brand-new
+  19.0, so local matches what cloud services offer). Runs as a background
+  service on `localhost:5432` only; local connections need no password
+  (Homebrew default). Created database `finsight`.
+- `finsight.config.get_database_url()` reads `DATABASE_URL` from the
+  environment or `~/.config/finsight-ai/db.env` (outside the repo); added
+  `psycopg[binary]` 3 as a dependency. Python connected and ran a query.
+  Setup steps in `README.md`. 154 tests pass.
+- Proposed the table design (6 tables; separate yearly and quarterly value
+  tables to avoid double counting). Not built.
+
+### December 11, 2026
+- Data consistency audit before the schema (read-only; full report in
+  `docs/AUDIT.md`). Verified: Microsoft periods and labels (the FY2025
+  quarterly defaults are FY2026 10-Qs' comparison columns, same values);
+  exactly one default everywhere; every reported value traceable to its raw
+  SEC entry (21,527 annual, 59,780 quarterly); annual formulas recompute
+  exactly; no precision loss; no duplicates; 68 of 68 Microsoft values match
+  the filed 10-K/10-Q statements; 5,663 of 5,673 defaults match the SEC's
+  own `frame` marker (the rest come from forms we exclude).
+- Confirmed bugs: I1 183 derived Q4 values mix a restated year with an
+  original 9 months (e.g. IBM FY2019 Q4 cost of revenue −3.8B); I2 203
+  quarterly defaults taken from 10-K quarterly tables that differ from the
+  10-Q, including filer errors (Amazon's FY2012 10-K swapped 2011/2012
+  quarters, AT&T's FY2019 10-K repeats 2018 under 2017 dates, Oracle Q4
+  revenue); I3 J&J R&D FY2021–25 uses a sub-item tag (0.48B instead of
+  15.1B). Also: derived inputs not stored (I4), defaults mix reporting
+  versions (I5), the add-up check cannot see I1 (I6). Fixes proposed, not
+  applied.
+
+### December 12, 2026
+- Agreed: a validation gate runs after cleaning and before loading; data
+  enters the database only if it passes (D016). Built
+  `finsight.ingestion.pipeline.clean_company()` (one entry point for all
+  cleaning steps), `finsight.validation` (checks, golden values, accepted
+  exceptions with reasons), and `scripts/validate_data.py` (PASS/FAIL per
+  company, exit code 1 on failure).
+- Error checks: one default, filing consistent, traceable to raw, never
+  negative, sign flip, chosen tag too small, quarter from another period,
+  derived Q4 same era, golden values (66 Microsoft values read from the
+  filed statements). Warning checks: quarters add up, 10-K quarter differs
+  from 10-Q, accounting rules, sudden jumps, the annual problem report.
+- Tuned against false alarms: tiny negatives from rounding are warnings;
+  "another period" only counts neighbouring columns; a sign flip is an error
+  only when the default is the odd one out.
+- Baseline before fixes: 1 of 15 companies pass (Costco); 232 errors, all
+  known bugs plus a new one, I11 (wrong signs: Walmart FY2009 income tax
+  default −7.13B, original +7.15B). All 66 golden values pass.
+  21 new tests; 175 tests pass.
+- Reviewed what the gate does not cover yet and probed the riskiest gap.
+  Two more confirmed bugs:
+  - I12, stock splits: per-share series mix pre- and post-split values, e.g.
+    Amazon diluted EPS FY2019 23.01 → FY2020 2.09 (20-for-1 split); also
+    Apple, NVIDIA, Walmart, Alphabet.
+  - I13, scale error: NVIDIA FY2009 diluted shares 548,126 instead of
+    548,126,000.
+  The list of further checks is in `docs/AUDIT.md`.
+- Researched common SEC XBRL data problems (XBRL US Data Quality Committee,
+  SEC staff observations, practitioner notes) and added 8 gate checks:
+  mixed basis (splits and scale), versions in scale, EPS 1,000x, same-era
+  for Q2/Q3 too, derivation vs reported, period dates, diluted vs basic,
+  balance sheet balances, inconsistent duplicates. New bugs found: AT&T
+  quarterly diluted shares 1,000,000x too small (I13); Nike liabilities
+  almost equal to assets (I14). Gate: 1 of 15 pass, 406 errors.
+  13 new tests; 188 tests pass.
 
 ### November 22, 2026
 - Expanded `docs/PROJECT.md` into the full project vision (15 sections).

@@ -1,0 +1,410 @@
+<!-- AUDIT.md — data consistency audit of the ingestion pipeline (before the database schema) -->
+
+# Data Consistency Audit (December 11, 2026)
+
+**Scope:** the annual and quarterly cleaning code (`finsight.ingestion.annual`,
+`annual_checks`, `quarterly`) and its output for the 15 downloaded companies,
+with Microsoft in detail. **Read-only:** no project code or data was changed.
+The audit scripts are temporary (session scratchpad), not part of the repo.
+
+**Data audited:** 15 company-facts files (downloaded Nov 25, 2026); 9,547
+annual metric-years and 34,967 metric-quarters with defaults.
+
+## Summary
+
+| # | Check | Result |
+| --- | --- | --- |
+| 1 | Fiscal years and periods | **PASS** (3 harmless date quirks) |
+| 2 | Default selection | Annual **PASS**; quarterly **FAIL** (issue I2) |
+| 3 | Quarters add up to the year | **WARNING** (59 of 3,972; the check cannot see issue I1) |
+| 4 | Derived values | **FAIL** (issue I1: 183 wrong Q4 values; inputs not stored, I4) |
+| 5 | Source references | **PASS** for traceability; **WARNING** for fields not kept (I4) |
+| 6 | Precision and data types | **PASS** |
+| 7 | Completeness and duplicates | **PASS** for duplicates and nulls; **FAIL** for one tag choice (I3) |
+| 8 | Cross-checks | **PASS**: 68 of 68 Microsoft values match the filed statements |
+
+**Ready to load into the database?** **Not yet.**
+- **Annual data:** verified for Microsoft, except one confirmed bug at J&J (I3).
+- **Quarterly data:** has two confirmed bugs (I1, I2) affecting 386 default
+  values.
+- **Schema:** issue I4 changes what the schema must store (calculation
+  inputs), so it should be decided first.
+
+---
+
+## 1. Fiscal years and reporting periods: PASS
+
+**Why it matters:** "FY2025 revenue" must mean Microsoft's year July 2024 –
+June 2025, not the calendar year and not the year of the report that
+contains the number.
+
+**Evidence:**
+- All 20 Microsoft year-ends found are June 30 (2007–2026). Each fiscal year
+  has 4 contiguous quarters; e.g. FY2025 = Jul 1–Sep 30, Oct 1–Dec 31,
+  Jan 1–Mar 31, Apr 1–Jun 30.
+- **The FY2025 question:** the FY2025 quarterly revenue *defaults* show
+  filing dates from October 2025 to July 2026, because each FY2026 10-Q
+  repeats last year's quarter as a comparison column, and "latest filed"
+  picks that copy. The periods are genuinely FY2025, and the values are
+  identical to the original 10-Qs:
+
+  | Quarter | Period | Value | First reported | Default copy from |
+  | --- | --- | --- | --- | --- |
+  | Q1 | 2024-07-01 – 2024-09-30 | 65,585,000,000 | 10-Q filed 2024-10-30 | 10-Q filed 2025-10-29 |
+  | Q2 | 2024-10-01 – 2024-12-31 | 69,632,000,000 | 10-Q filed 2025-01-29 | 10-Q filed 2026-01-28 |
+  | Q3 | 2025-01-01 – 2025-03-31 | 70,066,000,000 | 10-Q filed 2025-04-30 | 10-Q filed 2026-04-29 |
+
+  So filing year and value year are not confused. Citing the latest copy is
+  correct but less natural than the first report (issue I8).
+- The labels come from the period's end date, never from the SEC `fy` field.
+- Across 65,928 kept quarterly facts (15 companies), every 6-month period is
+  Q2 and every 9-month period Q3.
+- **Harmless quirks** (right quarter, odd dates):
+  - Deere dates its year start Nov 1 while the year ended Nov 2.
+  - Oracle has a stray 2019-06-01 year-end from a start-date typo.
+  - Microsoft's FY2018 10-K dates Q1 FY2017 as starting July 2.
+
+## 2. Default selection: annual PASS, quarterly FAIL
+
+**How the code picks `is_default`:** among all versions of one metric for one
+fiscal year (annual) or one fiscal quarter (quarterly), the one from the
+**most recently filed report** wins. Ties are broken by accession number,
+then period end (`mark_defaults`, `mark_quarter_defaults`). Older versions
+are kept (D008).
+
+**Evidence:**
+- **Exactly one default:** 9,547 of 9,547 annual metric-years and 34,967 of
+  34,967 metric-quarters have exactly one. There are no same-day ties with
+  different values, and no same-filing conflicts in the quarterly facts.
+- **Restatements:** 939 annual metric-years have more than one value; the
+  default is the restated one, as D008 intends. In 68 of them the restated
+  version uses a different tag than the original.
+- **Annual:** 83 metric-years have versions with different period dates
+  (Deere's 52/53-week dating); only 7 also differ in value, and those are
+  real restatements.
+- **Quarterly (FAIL):** 2,813 quarterly defaults come from a **10-K's
+  quarterly table**. In 203 of them, the value differs from the company's
+  own 10-Q. Many are legitimate later corrections:
+  - J&J 2022, recast after the Kenvue spin-off.
+  - Apple 2013 EPS, adjusted for the 7-for-1 split.
+  - Deere, rounding to $0.1 million.
+
+  But some are **confirmed filing errors** that "latest filed" turned into
+  defaults (issue I2).
+
+## 3. Quarters add up to the year: WARNING
+
+**Why it matters:** for amounts that add up (revenue, costs, cash flows), the
+four quarters should equal the full year. A gap means something is
+inconsistent. The check is applied only to the 19 metrics that can be added
+up: never to balances, per-share values or share counts.
+
+**Evidence:**
+- 59 of 3,972 checked metric-years (1.5%) do not add up:
+  - 50 involve restated values, e.g. Microsoft FY2016 revenue: the quarters
+    as first reported total 85.3B, but the FY2018 10-K restated the year to
+    91.2B.
+  - 9 involve different tags or meanings, e.g. Oracle's revenue error (I2).
+- **Mixing versions, confirmed:** the defaults combine original quarters with
+  a restated year. That is legitimate reporting (Microsoft never restated
+  its FY2016 quarters), but answers must say which version they use (I5).
+- **Limit of the check:** a Q4 calculated as year − 9 months always makes the
+  sum equal the year, so the check cannot detect wrong derived Q4 values
+  (issue I1, I6).
+
+## 4. Derived values: FAIL
+
+**Why it matters:** a calculated number is only correct if both inputs
+describe the same thing under the same accounting.
+
+**Evidence:**
+- 6,830 derived quarters: 1,513 Q2, 1,562 Q3, 3,755 Q4.
+- **Q4 = (latest) year − (latest) 9 months mixes versions.** In 258 cases
+  the year was restated *after* the 9-month figure was filed. In **183** of
+  them, Q4 changes by more than 1% when computed from the same-era pair
+  (issue I1). Examples:
+
+  | Company, metric | Our Q4 | Same-era Q4 | Why |
+  | --- | --- | --- | --- |
+  | IBM cost of revenue FY2019 | **−3.80B** (impossible) | 10.68B | Year recast after the Kyndryl spin-off; 9 months not |
+  | Microsoft pretax income FY2016 | 9.23B | 3.35B | Year restated in the FY2018 10-K (new revenue rule) |
+  | Exxon revenue FY2020 | 48.67B | 45.74B | Year restated in the FY2022 10-K |
+
+- Annual formulas: all 1,036 derived annual values recompute exactly from
+  the raw parts of their own filing.
+- **Not kept:** derived quarters store their filings but **not their input
+  values, input tags or start dates** (issue I4).
+
+## 5. Source references and provenance: PASS (traceability), WARNING (fields)
+
+**Why it matters:** every number in an answer must be citable to the SEC
+filing it came from.
+
+**Evidence:**
+- **Traceable:** all 21,527 reported annual values and all 59,780 reported
+  quarterly values match one raw SEC entry exactly (tag, unit, accession
+  number, start, end, value). Form and filed date match too.
+- **Formats:** every accession number has the SEC format
+  `##########-##-######`, and no filing has two different forms or filing
+  dates in the raw data.
+- **Kept fields:**
+  - Annual records keep tag or formula, accession number, form, filed date,
+    start and end.
+  - Quarterly records keep only the end date, the filings and the latest
+    filing date: the start date, form and unit are dropped.
+  - Derived records drop their input values (issue I4).
+
+## 6. Precision and data types: PASS
+
+**Why it matters:** money must not pick up rounding errors such as
+0.30000000000000004.
+
+**Evidence:**
+- All 94,344 USD values and all 6,541 share counts are whole numbers
+  (Python `int`), and every calculation on them is exact integer arithmetic.
+- The 11,802 per-share values (EPS, dividends per share) are decimals
+  (`float`). Each one prints back exactly as in the SEC file, and none is
+  ever used in arithmetic.
+- Division only happens for display, in the scripts.
+- **For the database:** store amounts as `NUMERIC` and read the JSON with
+  `parse_float=Decimal`, so per-share values stay exact (issue I9).
+
+## 7. Completeness and duplicates: PASS, one FAIL (I3)
+
+**Why it matters:** gaps must be real (the company did not report the item),
+not losses in our code. Two copies of one fact must not be counted twice.
+
+**Evidence:**
+- **Clean:** no exact duplicate rows, no empty values. 41 entries in another
+  unit ("pure") are ignored by design.
+- **Microsoft gaps, all explained:**
+  - FY2008 balances: the first machine-readable 10-K is FY2010, and its
+    balance sheet only goes back to FY2009.
+  - D&A and acquisitions after FY2011: custom tags.
+  - Quarterly Q4 EPS after FY2020, and Q4 share counts: not reported and
+    cannot be calculated.
+  - Lease liabilities before FY2016: not reported under catalog tags.
+- **Catalog gap:** Microsoft's short-term investments FY2009–FY2017 are
+  missing because Microsoft used the older tag
+  `AvailableForSaleSecuritiesCurrent`, which is not in the catalog (I7).
+- **Several tags for one metric in one filing:** 594 annual and 1,046
+  quarterly cases. The first tag in priority order is used.
+  - **Usually right:** the first tag is the total and the other a part
+    (inventory vs finished goods; cash and equivalents vs cash).
+  - **One confirmed wrong choice (I3):** J&J tags a small sub-item as
+    `ResearchAndDevelopmentExpense` (e.g. 0 in FY2021, 0.48B in FY2023) and
+    its real R&D total as `ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost`
+    (14.3B, 15.1B).
+  - **Open definition question (I10):** Exxon revenue uses contract revenue
+    (237B) rather than total revenues (244B).
+
+## 8. Additional checks: PASS, with findings
+
+- **Against Microsoft's filed statements:** 68 of 68 values match exactly.
+  Sources: the FY2026 10-K (income statement, balance sheet and cash flow
+  for FY2024–FY2026), the FY2018 10-K (restated FY2016: net income 20,539M,
+  operating income 26,078M, revenue 91,154M) and the Q3 FY2026 10-Q (3- and
+  9-month revenue and operating cash flow, FY2026 and FY2025). Pages were
+  fetched from SEC EDGAR, read-only.
+- **Against the SEC's own de-duplication (`frame`):** 5,663 of 5,673 annual
+  defaults agree. The 10 differences all come from forms we exclude on
+  purpose (a later 10-Q, 8-K or DEF 14A).
+- **Accounting identity across metrics:** gross profit = revenue − cost of
+  revenue holds in 98 of 99 years. The exception, Nike FY2011, mixes a
+  restated revenue (FY2013 10-K) with an original cost (FY2011 10-K)
+  (issue I5).
+- **Impossible negatives:** 7, all derived Q4 values (IBM cost of revenue,
+  J&J R&D), caused by I1 and I3.
+
+---
+
+## Issues
+
+Confirmed bugs are marked **bug**. Legitimate reporting differences are
+marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
+
+| ID | Type | Severity | Affected | Short description |
+| --- | --- | --- | --- | --- |
+| I1 | bug | High | 183 derived Q4 values (Microsoft 8) | Q4 = restated year − original 9 months |
+| I2 | bug | High | 203 quarterly defaults from 10-K tables (Microsoft 3) | Filer errors in 10-K quarterly tables become defaults |
+| I3 | bug | High | J&J R&D FY2021–FY2025 (5 years + 5 Q4 values) | "First tag wins" picks a sub-item |
+| I4 | gap | Medium | All 6,830 derived quarters, 1,036 derived annual values | Inputs (values, tags, periods) not stored |
+| I5 | reporting | Medium | e.g. Microsoft FY2016, Nike FY2011 | Defaults mix original and restated versions |
+| I6 | check gap | Medium | Add-up check | Blind to wrong derived Q4 values |
+| I7 | catalog gap | Low | Microsoft short-term investments FY2009–FY2017 | Older tag not in catalog |
+| I8 | design | Low | Unchanged quarterly values | Default cites the latest copy, not the first report |
+| I9 | design | Low | 11,802 per-share values | Stored as binary floats |
+| I10 | open question | Low | Revenue definition (e.g. Exxon) | Contract revenue vs total revenues |
+| I11 | bug (found by the gate, Dec 12) | High | 6 defaults with the wrong sign | A later filing flips the sign and becomes the default |
+| I12 | bug (found Dec 12) | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
+| I13 | bug (found Dec 12) | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
+| I14 | bug (found Dec 12) | High | Nike total liabilities FY2014, FY2015, FY2017 Q1 (18.5B of 18.6B assets) | The formula's "equity incl. minority owners" value in those filings is a small sub-item |
+
+**I1. Derived Q4 mixes versions (bug, High).**
+- **Root cause:** `build_quarters` uses the *default* (latest) annual value
+  and the latest 9-month value. When the year is restated later (a spin-off
+  recast or a new accounting rule) and the 9-month figure is not, Q4 absorbs
+  the whole restatement.
+- **Proposed fix:** compute Q4 from a same-era pair: the latest 9-month value
+  and the first annual value filed on or after it. Store both inputs. Report
+  any derived value that is negative where impossible, or that differs from
+  a reported quarter.
+
+**I2. 10-K quarterly tables override 10-Qs (bug, High).**
+- **Root cause:** "latest filed wins" lets a later 10-K's unaudited quarterly
+  table replace the 10-Q values. Confirmed filer errors:
+  - Amazon's FY2012 10-K swapped its 2011 and 2012 quarterly columns:
+    "2011 Q1" revenue shows 13.19B instead of 9.86B. Even the SEC's `frame`
+    marks the wrong value.
+  - AT&T's FY2019 10-K repeats 2018's quarterly values under 2017 dates.
+  - Oracle's FY2018–FY2022 10-Ks tag the full year's revenue with 3-month
+    dates.
+  - Microsoft FY2009–FY2010 dividends: the 10-K table holds dividends
+    declared, not paid.
+- **Proposed fix:** for Q1–Q3, prefer 10-Q values, including later 10-Q
+  comparatives. Use a 10-K quarterly value only for Q4, and only when it
+  does not equal another period's value in the same filing.
+- **Trade-off:** a few legitimate recasts that appear only in 10-K tables
+  (J&J Kenvue, Apple's split) stay as non-default versions.
+
+**I3. Wrong tag for J&J R&D (bug, High).**
+- **Root cause:** the catalog's first R&D tag is the general
+  `ResearchAndDevelopmentExpense`, which J&J uses for a small sub-item.
+- **Proposed fix:** a rule that a total cannot be smaller than one of its
+  parts. When a filing's "total" tag is smaller than its
+  "excluding acquired in-process R&D" tag, use the larger, and report it.
+  All other large tag disagreements were checked and are correct choices.
+
+**I4. Calculation inputs not stored (gap, Medium).**
+- `QuarterValue` keeps filings but not input values, input tags, start date,
+  form or unit.
+- Derived annual values keep the formula but not the part values.
+- **Proposed fix:** keep an inputs list per derived value (metric or tag,
+  value, filing, period) and the start date and form for quarterly values.
+  The database schema needs a table for these inputs.
+
+**I5. Defaults mix reporting versions (reporting, Medium).**
+- Examples:
+  - Microsoft's FY2016 quarters are original; its FY2016 year is restated.
+  - Nike FY2011 combines a restated revenue with an original cost.
+  - In 240 of 280 company-years, the defaults come from more than one
+    filing (mostly harmless: identical values repeated in later reports).
+- **Proposed handling:** keep the filing on every value. Answers state the
+  version ("as restated in the FY2018 10-K"), and the add-up warning stays.
+
+**I6. The add-up check cannot see wrong derived Q4 values (check gap,
+Medium).**
+- **Proposed fix:** add checks for impossible negatives, derived vs
+  reported (where both exist) and same-era inputs (see I1).
+
+**I7. Catalog gap (Low).**
+- `AvailableForSaleSecuritiesCurrent` holds Microsoft's short-term
+  investments for FY2009–FY2017.
+- **Proposed fix:** check it means the same thing (D011) before adding it.
+
+**I8. Citation of unchanged values (design, Low).**
+- **Proposed fix:** also store the first filing that reported the same
+  value, so answers can say "first reported in the Q1 FY2025 10-Q".
+
+**I9. Per-share values as floats (design, Low).**
+- **Proposed fix:** use `NUMERIC` in the database and `Decimal` when reading
+  the JSON.
+
+**I10. Revenue definition (open question, Low).**
+- Already listed for task 2.6.
+
+**I11. Sign errors in filings (bug, High; found by the validation gate on
+Dec 12).**
+- Some filings report a number with the wrong sign. Walmart's FY2011 10-K
+  gives FY2009 income tax as −7,133 million; the original says +7,145
+  million. Being the newest, the wrong sign became the default.
+- Similar cases:
+  - Amazon FY2013 quarterly income tax (10-K table vs 10-Q).
+  - Oracle interest expense, negative in its FY2010 filings.
+  - AT&T buybacks in one 10-Q.
+- **Status:** 6 defaults are wrong ("sign flip" errors). 11 more flips are
+  in older versions only, where the default is right (warnings).
+- **Proposed fix:** decide per case after looking at the filing; partly
+  solved by I2's fix (prefer 10-Q values).
+
+**I12. Stock splits mix per-share series (bug, High; found Dec 12).**
+- Each year's default comes from the latest report that contains that year.
+  Reports before a split give pre-split numbers; later ones give
+  split-adjusted numbers.
+- So one series mixes both. Amazon diluted EPS: FY2019 **23.01** (pre-split,
+  10-K filed 2022) then FY2020 **2.09** (after the 20-for-1 split, 10-K filed
+  2023). Diluted shares jump 0.50B → 10.20B.
+- Same pattern at Apple (FY2011→12, FY2017→18), NVIDIA (FY2019→20,
+  FY2022→23), Walmart (FY2021→22) and Alphabet (EPS 49.16 → 2.93).
+- "EPS growth" across a split would be wildly wrong. The "sudden jump" check
+  (10x) misses splits of 2–7x.
+- **Proposed fix (to decide):** detect splits (share counts and EPS jumping
+  by the same ratio; the SEC tag `StockholdersEquityNoteStockSplitConversionRatio1`
+  where reported). Then either adjust older per-share values to today's
+  share basis, labelled derived with the split as the source, or mark the
+  series as not comparable across the split.
+
+**I13. Share count 1,000x too small (bug, High; found Dec 12).**
+- NVIDIA's FY2010 and FY2011 10-Ks report FY2009 diluted shares as 548,126
+  (the number is in thousands, tagged as units). Later reports give
+  549,574,000 for FY2010.
+- The FY2009 default stays at 548,126. The "EPS rule" check shows it only as
+  a warning (net income / shares = −54.8 vs EPS −0.05).
+- **Proposed fix:** an error check for versions or neighbouring years that
+  differ by about 1,000x, and for EPS-rule gaps of about 1,000x.
+
+## Gate Checks Added After Research (Dec 12)
+
+Sources: common problems that others report with SEC XBRL data (XBRL US
+Data Quality Committee rules on negative values and scale; SEC staff
+observations on sign and cash-flow tagging errors; practitioner notes from
+EdgarTools, Altova and others). Each check has a firing and a quiet test.
+
+| Check | Catches | Result on 15 companies |
+| --- | --- | --- |
+| mixed basis (error) | Stock splits (I12) and 1,000x / 1,000,000x scale errors (I13) between neighbouring periods; evidence is a filing that reports both | 173 errors: Apple, NVIDIA, Walmart, Amazon, Alphabet, Nike splits; NVIDIA and AT&T scale |
+| versions differ in scale | Two versions of one dollar amount about 1,000x apart | 0 |
+| EPS rule, 1,000x off (now an error) | Shares or income in the wrong scale | 2 (NVIDIA FY2008, FY2009) |
+| derived quarter same era (was Q4 only, now Q2-Q4) | I1 in year-to-date cash flows too | 178 errors |
+| derivation differs from reported (warning) | Tests the subtraction rule where the quarter is also reported | 89 warnings (mostly restatements) |
+| period dates | Years not 52/53 weeks, Q4 not ending at year-end, quarters out of order (wrong fiscal-year labels) | 0 (after allowing Costco's 17-week Q4) |
+| diluted vs basic | Diluted shares < basic, or diluted EPS > basic EPS | 0 |
+| balance sheet balances | Assets ≠ liabilities + equity + minority owners | 4 errors (Nike, I14), 2 warnings |
+| inconsistent duplicate | One filing giving two values for one fact | 0 |
+
+**Still not covered:**
+- Golden values for the other 14 companies (High; only Microsoft is
+  checked against its filed statements).
+- Cash flow: operating + investing + financing + FX = change in cash
+  (needs a change-in-cash tag in the catalog).
+- Quarterly accounting rules; SEC frame cross-check; data freshness.
+- Company-specific (custom) tags: invisible by design.
+
+## Validation Gate (Dec 12)
+
+The checks from this audit, plus new ones, now run as a gate before loading
+(D016, `scripts/validate_data.py`).
+
+**Baseline before any fix:** 1 of 15 companies pass (Costco).
+- 232 errors: 183 derived Q4 same era (= I1), 26 quarter from another period
+  (I2), 12 never negative (I1, I3, Oracle signs), 6 sign flip (I11),
+  5 chosen tag too small (I3).
+- 0 golden-value errors: all 66 Microsoft values match.
+
+**After adding the research-based checks (same day):** 1 of 15 pass
+(Costco). 406 errors: 178 derived quarter same era (I1), 173 mixed basis
+(I12, I13), 26 quarter from another period (I2), 12 never negative,
+6 sign flip (I11), 5 chosen tag too small (I3), 4 balance sheet (I14),
+2 EPS rule (I13). 188 tests pass.
+
+## Verified vs Not Verified
+
+- **Verified (this audit):** Microsoft periods, labels, defaults and 68
+  filed values; traceability of every reported value for 15 companies;
+  exact recomputation of every annual formula; precision; duplicates.
+- **Not verified:**
+  - Values for the other 14 companies against their own filed statements
+    (only internal and SEC-frame checks).
+  - Microsoft balance-sheet items that rely on "a missing line is zero"
+    (intangibles, short-term debt; task 2.6).
+  - The proposed fixes themselves.

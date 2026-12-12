@@ -10,6 +10,7 @@ from pathlib import Path
 
 CONFIG_DIR = Path.home() / ".config" / "finsight-ai"
 SEC_ENV_FILE = CONFIG_DIR / "sec.env"
+DB_ENV_FILE = CONFIG_DIR / "db.env"
 
 # The placeholder written into sec.env; a real value must replace it.
 SEC_USER_AGENT_PLACEHOLDER = "Your Name your.email@example.com"
@@ -48,4 +49,22 @@ def get_sec_user_agent(env_file: Path = SEC_ENV_FILE) -> str:
         )
     if "@" not in value:
         raise ConfigError("SEC_USER_AGENT must include an email address.")
+    return value
+
+
+def get_database_url(env_file: Path = DB_ENV_FILE) -> str:
+    """Return the PostgreSQL connection URL (D015).
+
+    Looks in the DATABASE_URL environment variable, then in `env_file`.
+    Locally this is e.g. "postgresql:///finsight" (this Mac, current user,
+    no password); a cloud database later only needs a different URL.
+    """
+    value = os.environ.get("DATABASE_URL") or read_env_file(env_file).get("DATABASE_URL", "")
+    if not value:
+        raise ConfigError(
+            f"DATABASE_URL is not set. Add a line like DATABASE_URL=postgresql:///finsight "
+            f"to {env_file}."
+        )
+    if not value.startswith(("postgresql://", "postgres://")):
+        raise ConfigError("DATABASE_URL must start with postgresql://")
     return value

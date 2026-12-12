@@ -15,7 +15,7 @@ User
   v
 AI Financial Agent
   |
-  +-- SQL Tool --> Financial Database
+  +-- SQL Tool --> Financial Database (PostgreSQL)
   |
   +-- RAG Tool --> SEC Financial Reports
   |
@@ -49,6 +49,8 @@ finsight-ai/
 │   └── ingestion/       sec.py: SEC EDGAR client and raw downloads;
 │                        annual.py, annual_checks.py: yearly (10-K) cleaning and problem report (task 2.4)
 │                        quarterly.py: quarterly cleaning and add-up check (task 2.4q)
+│                        pipeline.py: clean_company(), every cleaning step for one company
+│   └── validation/      data quality gate before the database (D016)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── data/                local data; raw/ and processed/ are git-ignored
 ├── scripts/             helper scripts (e.g. start-notion-mcp.sh)
@@ -64,7 +66,7 @@ finsight-ai/
 | Path | Milestone | Purpose |
 | --- | --- | --- |
 | `src/finsight/ingestion/` (more modules) | 2 | Parse and normalize SEC data |
-| `src/finsight/db/` | 2 | Database schema, loading, read-only queries |
+| `src/finsight/db/` | 2 | PostgreSQL (D015): schema, loading, read-only queries |
 | `src/finsight/sql/` | 3 | Text-to-SQL: schema context, generation, validation |
 | `src/finsight/rag/` | 4 | Filing text chunking, indexing, retrieval |
 | `src/finsight/agent/` | 5 | Tool orchestration and evidence checks |
@@ -192,6 +194,33 @@ finsight.ingestion.quarterly
 scripts/clean_quarterly_data.py CIK ... [--year FY] [--all]   runs annual + quarterly
                                    cleaning, prints a summary, optionally one year by
                                    quarter, and the add-up warnings (writes nothing yet)
+```
+
+### Validation gate (Milestone 2, task 2.5, D016)
+
+Cleaned data enters the database only if it passes. Every check compares our
+values with independent evidence (raw SEC entry, another version, an
+accounting rule, a value from the filed statements).
+
+```text
+raw company facts --> finsight.ingestion.pipeline.clean_company() --> CleanedCompany
+                      (annual facts + values, quarterly facts + named versions + quarters)
+                          |
+                          v
+finsight.validation.validate(company, catalog) --> GateResult (passed = no open errors)
+  checks.py      error checks: one default, filing consistent, traceable to raw,
+                 never negative, sign flip, chosen tag too small, quarter from
+                 another period, derived quarter same era, period dates, mixed
+                 basis (stock splits, scale), diluted vs basic, balance sheet
+                 balances, inconsistent duplicate, golden values
+                 warning checks: quarters add up, 10-K quarter differs from 10-Q,
+                 derivation differs from reported, versions differ in scale,
+                 accounting rules (gross profit, EPS), sudden jumps, annual report
+  golden.toml    values read from filed statements (66 Microsoft values)
+  exceptions.toml  reviewed findings accepted with a reason (empty so far)
+
+scripts/validate_data.py CIK ... | --downloaded [--all]   prints PASS/FAIL per company;
+                 exit code 1 if any company fails (the loader will refuse those)
 ```
 
 ## Architecture Changes

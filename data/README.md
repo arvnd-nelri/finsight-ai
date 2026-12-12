@@ -28,3 +28,5 @@ and frames with `python scripts/check_catalog_coverage.py [--refresh]`
 Check the cleaned yearly data and its problem report (reads `raw/` only,
 writes nothing yet) with `python scripts/clean_annual_data.py <CIK> [--all]`;
 quarterly data with `python scripts/clean_quarterly_data.py <CIK> [--year FY]`.
+Run the validation gate (must pass before loading) with
+`python scripts/validate_data.py --downloaded`.
