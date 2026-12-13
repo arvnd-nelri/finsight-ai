@@ -27,9 +27,11 @@ from finsight.validation.checks import (
     one_default,
     period_dates,
     quarter_from_another_period,
+    scale_corrections,
     sign_flip,
     traceable,
     unresolved_quarters,
+    unresolved_scale,
     versions_scale,
 )
 
@@ -443,3 +445,50 @@ def test_a_quarter_with_only_rejected_values_is_an_unresolved_error():
     c = company(quarters=[rejected])
     assert levels(unresolved_quarters(c)) == [("error", "unresolved quarter", "revenue", 2025, 1)]
     assert one_default(c) == []  # reported once, not also as "0 defaults"
+
+
+# --- scale corrections (D020) -------------------------------------------------------
+
+
+def scale_company(correction, rescaled_value):
+    from finsight.ingestion.scale import ScaleReview
+    raw = raw_with("WeightedAverageNumberOfSharesOutstandingBasic", FY_START, FY_END, 548_126, unit="shares")
+    shares = year("basic_shares", rescaled_value, source="x", kind="rescaled")
+    c = company(annual=[shares], raw=raw)
+    return CleanedCompany(**{**c.__dict__, "scale": ScaleReview(corrections=(correction,))})
+
+
+def correction(**changes):
+    from finsight.ingestion.scale import ScaleCorrection
+    base = dict(metric="basic_shares", fiscal_year=2025, quarter=None,
+                tag="WeightedAverageNumberOfSharesOutstandingBasic", start=FY_START, end=FY_END,
+                accn="K25", original=548_126, corrected=548_126_000, factor=1000,
+                method="statement", evidence=("statement says in thousands",))
+    return ScaleCorrection(**{**base, **changes})
+
+
+def test_a_traceable_scale_correction_is_info_only():
+    assert [f.level for f in scale_corrections(scale_company(correction(), 548_126_000))] == ["info"]
+
+
+def test_a_tampered_scale_correction_is_an_error():
+    bad = correction(corrected=548_126_001)
+    [f] = scale_corrections(scale_company(bad, 548_126_001))
+    assert (f.level, f.check) == ("error", "scale correction traceable") and "is not" in f.detail
+    [f] = scale_corrections(scale_company(correction(original=999), 548_126_000))
+    assert "not in the raw SEC file" in f.detail
+
+
+def test_a_scale_correction_without_the_statement_is_a_warning():
+    [f] = scale_corrections(scale_company(correction(method="EPS + history"), 548_126_000))
+    assert (f.level, f.check) == ("warning", "scale correction without statement")
+
+
+def test_a_share_count_year_left_empty_is_an_unresolved_error():
+    from finsight.ingestion.scale import ScaleReview
+    shares = year("basic_shares", 548_126, default=False)
+    key = (shares.metric, shares.accn, shares.start, shares.end, shares.value)
+    c = company(annual=[shares])
+    c = CleanedCompany(**{**c.__dict__, "scale": ScaleReview(unresolved={key: "scale unresolved: ..."})})
+    assert levels(unresolved_scale(c)) == [("error", "unresolved scale", "basic_shares", 2025, None)]
+    assert one_default(c) == []  # reported once

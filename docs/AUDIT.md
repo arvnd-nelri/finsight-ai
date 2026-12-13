@@ -237,7 +237,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I10 | open question | Low | Revenue definition (e.g. Exxon) | Contract revenue vs total revenues |
 | I11 | bug (found by the gate, Dec 12) | High | 6 defaults with the wrong sign | A later filing flips the sign and becomes the default |
 | I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
-| I13 | bug (found Dec 12) | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
+| I13 | bug, **fixed Dec 12** | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
 | I14 | bug (found Dec 12) | High | Nike total liabilities FY2014, FY2015, FY2017 Q1 (18.5B of 18.6B assets) | The formula's "equity incl. minority owners" value in those filings is a small sub-item |
 
 **I1. Derived Q4 mixes versions (bug, High).**
@@ -395,6 +395,30 @@ Dec 12).**
   a warning (net income / shares = −54.8 vs EPS −0.05).
 - **Proposed fix:** an error check for versions or neighbouring years that
   differ by about 1,000x, and for EPS-rule gaps of about 1,000x.
+- **Fixed (Dec 12, D020, option C):** `ingestion/scale.py` reviews every
+  as-filed share count with four kinds of evidence: the EPS check (net
+  income / shares vs the reported EPS of the same filing and period, basic
+  with basic and diluted with diluted, ±$0.005 + 3%), history (EPS-checked
+  neighbouring periods on today's split basis), a sibling copy about
+  1,000x larger, and the scale printed in the filed statement
+  (`scripts/fetch_scale_evidence.py` downloads only the filings needed).
+  A correct filed copy always wins; otherwise the statement decides
+  (unless the EPS check contradicts it); otherwise EPS and history must
+  agree; otherwise the year or quarter stays empty ("unresolved").
+- **Results:** 18 corrections (NVIDIA 16, AT&T 2), every one by the filed
+  statement ("In thousands, except per share data"; "(in millions)"),
+  each also confirmed by the EPS check and history; 16 more wrong copies
+  replaced by correct filed copies. 0 unresolved. Gate: 39 → 23 errors
+  (14 mixed basis + 2 EPS rule resolved; 2 sudden-jump warnings gone);
+  0 new errors or warnings. Of 44,514 defaults, exactly 16 changed, all
+  NVIDIA/AT&T share counts, each exactly x1,000 or x1,000,000. Scale is
+  fixed before splits: NVIDIA FY2009 basic shares 548,126 x 1,000 x 40 =
+  21,925,040,000. 8 of 15 pass (+ NVIDIA, AT&T). 235 tests pass.
+- **Limits:** only share counts are corrected (they have the EPS check);
+  dollar amounts in the wrong scale are reported by the gate, not fixed.
+  The statement reader matches the printed number in a sentence about
+  shares and the nearest scale label above it; it gives no answer if
+  places disagree.
 
 ## Gate Checks Added After Research (Dec 12)
 
@@ -448,6 +472,10 @@ The checks from this audit, plus new ones, now run as a gate before loading
 errors: 26 quarter from another period, 14 mixed basis (all scale errors,
 I13: NVIDIA, AT&T), 11 never negative, 6 sign flip, 5 chosen tag too
 small, 4 balance sheet, 2 EPS rule. 200 tests pass.
+
+**After fixing I13 (scale):** 8 of 15 pass (+ NVIDIA, AT&T). 23 errors:
+11 never negative, 5 chosen tag too small (I3), 4 balance sheet (I14),
+3 sign flip (I11). 235 tests pass.
 
 **After fixing I2 (10-K quarter tables):** 6 of 15 pass (+ Microsoft).
 39 errors: 14 mixed basis (scale, I13), 11 never negative, 5 chosen tag

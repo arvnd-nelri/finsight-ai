@@ -24,6 +24,7 @@ from finsight.ingestion.quarterly import (
     name_quarterly,
     quarterly_facts,
 )
+from finsight.ingestion.scale import ScaleReview, apply_to_annual, quarterly_overrides, review_share_scale
 from finsight.ingestion.splits import Split, adjust_annual, adjust_quarters, find_splits
 
 
@@ -40,16 +41,26 @@ class CleanedCompany:
     named_quarterly: dict[Key, list[MetricValue]]  # every reported version per quarter
     quarters: list[QuarterValue]  # every version; defaults marked
     splits: tuple[Split, ...] = ()  # stock splits found; per-share defaults adjusted (D018)
+    scale: ScaleReview = ScaleReview()  # share counts in the wrong scale: corrections, evidence (D020)
 
 
-def clean_company(raw: dict, catalog: dict[str, Metric]) -> CleanedCompany:
+def clean_company(raw: dict, catalog: dict[str, Metric],
+                  documents: dict[str, str] | None = None) -> CleanedCompany:
+    """`documents`: downloaded filed statements (accession number -> HTML),
+    used only as evidence for share counts in the wrong scale."""
     wanted = wanted_tags(catalog)
     facts = annual_facts(raw, wanted)
     annual = mark_defaults(map_to_metrics(facts, catalog))
     qfacts = quarterly_facts(raw, wanted)
     named = name_quarterly(qfacts, catalog)
-    quarters = mark_quarter_defaults(build_quarters(named, catalog, annual))
+    # Splits first (scale errors of about 1,000x are never taken for splits),
+    # then scale corrections on the as-filed values, then split adjustment of
+    # the corrected defaults: each factor is applied once.
     splits = find_splits(annual, named)
+    scale = review_share_scale(annual, named, splits, documents)
+    annual = apply_to_annual(annual, scale)
+    built, overrides = quarterly_overrides(named, scale)
+    quarters = mark_quarter_defaults(build_quarters(built, catalog, annual, overrides))
     return CleanedCompany(int(raw.get("cik", 0)), raw.get("entityName", ""), raw,
                           facts, adjust_annual(annual, splits), qfacts, named,
-                          adjust_quarters(quarters, splits), tuple(splits))
+                          adjust_quarters(quarters, splits), tuple(splits), scale)

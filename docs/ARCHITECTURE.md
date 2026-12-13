@@ -50,6 +50,7 @@ finsight-ai/
 │                        annual.py, annual_checks.py: yearly (10-K) cleaning and problem report (task 2.4)
 │                        quarterly.py: quarterly cleaning and add-up check (task 2.4q)
 │                        splits.py: find stock splits, add split-adjusted defaults (D018)
+│                        scale.py: share counts in the wrong scale: review, correct (D020)
 │                        pipeline.py: clean_company(), every cleaning step for one company
 │   └── validation/      data quality gate before the database (D016)
 ├── tests/               pytest tests, mirroring src/finsight/
@@ -220,6 +221,8 @@ finsight.validation.validate(company, catalog) --> GateResult (passed = no open 
   golden.toml    values read from filed statements (66 Microsoft values)
   exceptions.toml  reviewed findings accepted with a reason (empty so far)
 
+scripts/fetch_scale_evidence.py CIK ... | --downloaded   downloads only the filed
+                 statements the scale review asks for (data/raw/sec/filings/)
 scripts/validate_data.py CIK ... | --downloaded [--all]   prints PASS/FAIL per company;
                  exit code 1 if any company fails (the loader will refuse those)
 ```

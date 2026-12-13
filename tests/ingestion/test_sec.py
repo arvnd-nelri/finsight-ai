@@ -211,3 +211,27 @@ def test_download_frame_other_http_errors_still_raise(tmp_path):
     with make_client(Recorder(status=503, body=b"busy")) as client:
         with pytest.raises(httpx.HTTPStatusError):
             download_frame("Revenues", "USD", "CY2025", client, tmp_path)
+
+
+# --- Filed documents (scale evidence, D020) ---------------------------------------
+
+
+def test_primary_document_is_the_10k_or_10q_row_of_the_index():
+    from finsight.ingestion.sec import primary_document
+    index = ("<table><tr><th>Seq</th></tr>"
+             "<tr><td>1</td><td>ANNUAL REPORT</td><td><a href=\"/Archives/x/fy2011form10k.htm\">fy2011form10k.htm</a></td>"
+             "<td>10-K</td><td>3078290</td></tr>"
+             "<tr><td>2</td><td>CONSENT</td><td><a href=\"/Archives/x/consent.htm\">consent.htm</a></td>"
+             "<td>EX-23.1</td><td>4441</td></tr></table>")
+    assert primary_document(index) == "/Archives/x/fy2011form10k.htm"
+    assert primary_document("<table><tr><td>EX-21</td><td><a href=\"a.htm\">a</a></td></tr></table>") is None
+
+
+def test_filing_index_url_and_document_loading(tmp_path):
+    from finsight.ingestion.sec import filing_dir, filing_index_url, load_filing_documents
+    assert filing_index_url(1045810, "0001045810-11-000015") == (
+        "https://www.sec.gov/Archives/edgar/data/1045810/000104581011000015/0001045810-11-000015-index.htm")
+    folder = filing_dir(1045810, "0001045810-11-000015", tmp_path)
+    folder.mkdir(parents=True)
+    (folder / "fy2011form10k.htm").write_text("<p>(In thousands)</p>")
+    assert load_filing_documents(1045810, tmp_path) == {"0001045810-11-000015": "<p>(In thousands)</p>"}

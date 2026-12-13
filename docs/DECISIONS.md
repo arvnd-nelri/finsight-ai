@@ -544,6 +544,50 @@ gate still reports it).
 
 Status: Accepted
 
+## D020 — Share Counts in the Wrong Scale: Filed Copy, Then Statement, Then Two Checks
+
+Date: December 12, 2026
+
+Decision:
+Review every as-filed share count for scale errors (thousands or millions
+tagged as units). Evidence, none of it our own output: the EPS check (net
+income / shares vs the reported EPS of the same filing and period; basic
+with basic, diluted with diluted; ±$0.005 rounding + 3% scope), history
+(EPS-checked neighbouring periods on today's split basis), a sibling copy
+about 1,000x larger, and the scale printed in the filed statement.
+1. A correct filed copy of the same period wins; the wrong copy is never
+   used (needs two pieces of evidence).
+2. Else the filed statement's scale ("in thousands") decides, unless the
+   EPS check contradicts it.
+3. Else the EPS check and history must give the same factor.
+4. Else the period stays empty and the gate reports it as unresolved.
+Corrections are new versions (kind "rescaled", factor and method in the
+source) with a full record (original, corrected, factor, method,
+evidence); originals are kept. Scale is fixed before stock splits are
+adjusted; split detection ignores jumps of about 1,000x and anything above
+100x, so no factor is applied twice.
+
+Reason:
+NVIDIA (2010-2011) and AT&T (2010) tagged printed share counts in
+thousands or millions as full counts (548,126 for 548 million), and newer
+wrong copies became defaults (16 gate errors, bug I13).
+
+Alternatives:
+A. Multiply by 1,000 whenever a value looks small: a guess without proof.
+B. Use only correct filed copies, leave the rest empty: 5 periods
+   (NVIDIA FY2008, FY2009, FY2010 Q1; AT&T FY2009 Q2, Q3) would stay empty
+   although their statements state the scale.
+D. A hand-made correction list: explicit, but every new company needs
+   manual work.
+
+Trade-offs:
+Needs the filed statements downloaded (a small, targeted fetch). Only
+share counts are corrected; dollar amounts in the wrong scale are left to
+the gate. The statement reader is text-based and refuses to answer when
+places disagree.
+
+Status: Accepted
+
 ## Future Decisions
 
 New decisions should include:

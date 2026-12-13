@@ -11,6 +11,7 @@ SEC access rules (https://www.sec.gov/os/accessing-edgar-data):
 
 import hashlib
 import json
+import re
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -193,3 +194,60 @@ def load_frame(path: Path | None) -> dict[int, float]:
     if path is None:
         return {}
     return {row["cik"]: row["val"] for row in json.loads(path.read_bytes())["data"]}
+
+
+# --- Filed documents: the original statements, for scale evidence (D020) -------
+
+ARCHIVES_BASE = "https://www.sec.gov/Archives/edgar/data"
+PRIMARY_FORMS = frozenset({"10-K", "10-K/A", "10-KT", "10-Q", "10-Q/A"})
+
+
+def filing_index_url(cik: int | str, accn: str) -> str:
+    """The EDGAR index page of one filing (lists its documents and their types)."""
+    return f"{ARCHIVES_BASE}/{int(normalize_cik(cik))}/{accn.replace('-', '')}/{accn}-index.htm"
+
+
+def filing_dir(cik: int | str, accn: str, raw_dir: Path) -> Path:
+    return raw_dir / "sec" / "filings" / f"CIK{normalize_cik(cik)}" / accn
+
+
+def primary_document(index_html: str) -> str | None:
+    """The link to the main document (type 10-K or 10-Q) on a filing index page."""
+    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", index_html, re.S | re.I):
+        cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)]
+        links = re.findall(r'href="([^"]+\.htm[l]?)"', row, re.I)
+        if links and any(c in PRIMARY_FORMS for c in cells):
+            return links[0]
+    return None
+
+
+def download_filing_document(cik: int | str, accn: str, client: SecClient, raw_dir: Path,
+                             *, force: bool = False) -> Path | None:
+    """Download the primary document (the 10-K or 10-Q itself) of one filing
+    into data/raw/sec/filings/CIK.../<accn>/, with a .meta.json next to it.
+    Returns its path, or None if the index lists no primary document."""
+    folder = filing_dir(cik, accn, raw_dir)
+    existing = [p for p in folder.glob("*.htm*")] if folder.exists() else []
+    if existing and not force:
+        return existing[0]
+    index_url = filing_index_url(cik, accn)
+    link = primary_document(client.get(index_url).text)
+    if link is None:
+        return None
+    url = link if link.startswith("http") else f"https://www.sec.gov{link}"
+    response = client.get(url)
+    path = folder / url.rsplit("/", 1)[-1]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(response.content)
+    _write_metadata(path, url, response.status_code, response.content,
+                    cik=normalize_cik(cik), accession_number=accn, index_url=index_url)
+    return path
+
+
+def load_filing_documents(cik: int | str, raw_dir: Path) -> dict[str, str]:
+    """Every downloaded primary document of a company: accession number -> HTML."""
+    root = raw_dir / "sec" / "filings" / f"CIK{normalize_cik(cik)}"
+    docs: dict[str, str] = {}
+    for path in sorted(root.glob("*/*.htm*")) if root.exists() else []:
+        docs[path.parent.name] = path.read_text(errors="replace")
+    return docs

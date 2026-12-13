@@ -8,8 +8,8 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Fix I13 (scale errors: shares 1,000x / 1,000,000x too small, 16 gate errors); then I3, I11, I14, and the 11 never-negative errors |
-| **Blockers** | Validation gate fails 9 of 15 companies (39 errors from bugs I3, I11, I13, I14); data is loaded only after it passes |
+| **Next step** | Fix the 11 never-negative errors and I3 (J&J R&D tag); then I11 (sign typos), I14 (Nike liabilities) |
+| **Blockers** | Validation gate fails 7 of 15 companies (23 errors from bugs I3, I11, I14 and never-negative values); data is loaded only after it passes |
 | **Last updated** | December 12, 2026 |
 
 ## Milestone Overview
@@ -584,7 +584,16 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   "mixed basis" check uses a vote of every filing reporting both periods
   instead of the best-agreeing one (no circular validation). Same 39
   errors; 3 honest contradiction warnings (Amazon, Costco special
-  dividend). 214 tests pass.
+  dividend). 214 tests pass. Committed (9109ef4).
+- Fixed bug I13, share counts in the wrong scale (D020, option C): new
+  `ingestion/scale.py` and `scripts/fetch_scale_evidence.py`. A correct
+  filed copy wins; else the filed statement's printed scale decides
+  (checked first); else EPS check + history must agree; else unresolved.
+  18 corrections (NVIDIA 16, AT&T 2), all by the statement and confirmed
+  by EPS and history; 0 unresolved. Gate: 39 → 23 errors, 0 new findings;
+  exactly 16 of 44,514 defaults changed (all x1,000 / x1,000,000 share
+  counts); scale applied before splits, once. 8 of 15 pass (+ NVIDIA,
+  AT&T). 21 new tests; 235 tests pass.
 
 ### November 22, 2026
 - Expanded `docs/PROJECT.md` into the full project vision (15 sections).

@@ -33,6 +33,7 @@ from finsight.ingestion.quarterly import Key, QuarterValue
 SHARE_COUNTS = ("basic_shares", "diluted_shares")
 PER_SHARE = ("eps_basic", "eps_diluted", "dividends_per_share")
 MIN_FACTOR = 1.4  # smaller changes between versions are restatements, not splits
+MAX_FACTOR = 100  # bigger jumps are scale errors (e.g. 1,000x combined with a split), not splits
 MIN_PER_SHARE = 0.5  # per-share values below $0.50 are too rounded to use as evidence
 MIN_EVIDENCE = 2  # a split must show in at least 2 periods (one odd restatement is not enough)
 MATCH = 0.03  # the ratio must be within 3% of a simple fraction
@@ -62,7 +63,7 @@ def _split_factor(ratio: float) -> Fraction | None:
     if ratio <= 0:
         return None
     big = max(ratio, 1 / ratio)
-    if big < MIN_FACTOR or any(lo <= big <= hi for lo, hi in SCALE_ERRORS):
+    if big < MIN_FACTOR or big > MAX_FACTOR or any(lo <= big <= hi for lo, hi in SCALE_ERRORS):
         return None
     f = Fraction(big).limit_denominator(4)
     if abs(float(f) - big) > MATCH * big:

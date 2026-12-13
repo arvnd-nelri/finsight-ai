@@ -18,7 +18,7 @@ from pathlib import Path
 
 from finsight.catalog import load_catalog
 from finsight.ingestion.pipeline import clean_company
-from finsight.ingestion.sec import raw_company_facts_path
+from finsight.ingestion.sec import load_filing_documents, raw_company_facts_path
 from finsight.validation import load_exceptions, load_golden, validate
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
@@ -43,7 +43,9 @@ def main(argv: list[str] | None = None) -> int:
         if not path.exists():
             print(f"{path.name}: not downloaded; run download_sec_data.py first", file=sys.stderr)
             return 1
-        result = validate(clean_company(json.loads(path.read_text()), catalog), catalog,
+        raw = json.loads(path.read_text())
+        documents = load_filing_documents(raw.get("cik", 0), RAW_DIR)  # scale evidence (D020)
+        result = validate(clean_company(raw, catalog, documents), catalog,
                           golden, exceptions)
         failed += not result.passed
         shown = [f for f in result.open if args.all or f.level != "info"]

@@ -183,7 +183,8 @@ MIN_AMOUNT = 10_000_000  # smaller equal values are often coincidence (rounding,
 
 
 def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metric],
-                   annual: list[MetricValue]) -> list[QuarterValue]:
+                   annual: list[MetricValue],
+                   trust_overrides: dict[int, tuple[int, str]] | None = None) -> list[QuarterValue]:
     """Every version of every quarter, each with a trust level (D019).
 
     - Reported 3-month values: every version is kept. 10-Q values (trust 3)
@@ -197,13 +198,15 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
       full year - 9 months), from the same era (`_same_era`, bug I1).
     - Per-share values and share counts are never subtracted.
     - Balances: Q1-Q3 from the 10-Q; Q4 is the fiscal year-end balance.
+    - `trust_overrides` (id of a version -> (trust, note)) come from earlier
+      reviews, e.g. share counts in the wrong scale (D020); they are kept.
     """
     year = {(v.metric, v.fiscal_year): v for v in annual if v.is_default}
     years: dict[tuple[str, int], list[MetricValue]] = defaultdict(list)
     for v in annual:
         years[v.metric, v.fiscal_year].append(v)
     out: list[QuarterValue] = []
-    trust: dict[int, tuple[int, str]] = {}  # id(version) -> (trust, note)
+    trust: dict[int, tuple[int, str]] = dict(trust_overrides or {})  # id(version) -> (trust, note)
 
     def row(v: MetricValue, fy: int, q: int) -> QuarterValue:
         level, note = trust.get(id(v), (3 if v.form in QUARTERLY_FORMS else 2, ""))
@@ -229,10 +232,11 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
     for (metric, fy, q, months), versions in named.items():
         if months != 3:
             continue
-        tenq = [v for v in versions if v.form in QUARTERLY_FORMS]
+        tenq = [v for v in versions if v.form in QUARTERLY_FORMS and trust.get(id(v), (3,))[0] > 0
+                and v.kind != "rescaled"]
         best_tenq = max(tenq, key=_order) if tenq else None
         for v in versions:
-            if v.form in QUARTERLY_FORMS:
+            if v.form in QUARTERLY_FORMS or id(v) in trust:
                 continue
             problem = _table_problem(v, metric, fy, q, named, years, tenq,
                                      same_era_quarter(metric, fy, q))

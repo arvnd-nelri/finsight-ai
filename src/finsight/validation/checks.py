@@ -64,6 +64,7 @@ def one_default(c: CleanedCompany) -> list[Finding]:
     out = []
     unresolved = {(v.metric, v.fiscal_year, v.quarter) for v in c.quarters if v.trust == 0}
     unresolved -= {(v.metric, v.fiscal_year, v.quarter) for v in c.quarters if v.trust > 0}
+    unresolved |= {(m, fy, None) for m, fy in _unresolved_years(c)}
     for rows, key in ((c.annual, lambda v: (v.metric, v.fiscal_year, None)),
                       (c.quarters, lambda v: (v.metric, v.fiscal_year, v.quarter))):
         count: dict[tuple, int] = defaultdict(int)
@@ -72,6 +73,64 @@ def one_default(c: CleanedCompany) -> list[Finding]:
         for (m, fy, q), n in count.items():
             if n != 1 and (m, fy, q) not in unresolved:  # those: see unresolved_quarters
                 out.append(Finding("error", "one default", c.cik, m, fy, q, f"{n} defaults"))
+    return out
+
+
+def _scale_key(v) -> tuple:
+    return (v.metric, v.accn, v.start, v.end, v.value)
+
+
+def _unresolved_years(c: CleanedCompany) -> dict[tuple[str, int], list]:
+    """Share-count years with no default because every version is in the wrong
+    scale or unresolved, and none could be corrected (D020)."""
+    blocked = {**c.scale.wrong, **c.scale.unresolved}
+    groups = defaultdict(list)
+    for v in c.annual:
+        groups[v.metric, v.fiscal_year].append(v)
+    return {k: vs for k, vs in groups.items()
+            if not any(v.is_default for v in vs) and all(_scale_key(v) in blocked for v in vs)}
+
+
+def unresolved_scale(c: CleanedCompany) -> list[Finding]:
+    """A share-count year left empty: its only versions look like the wrong
+    scale but the evidence was not enough to correct them (D020)."""
+    blocked = {**c.scale.wrong, **c.scale.unresolved}
+    return [Finding("error", "unresolved scale", c.cik, m, fy, None,
+                    "no trusted value; " + "; ".join(f"{v.value:,}: {blocked[_scale_key(v)]}" for v in vs))
+            for (m, fy), vs in _unresolved_years(c).items()]
+
+
+def scale_corrections(c: CleanedCompany) -> list[Finding]:
+    """Every scale correction must be traceable: the original value is in the
+    raw SEC file (same tag, filing and dates), corrected = original x factor
+    (1,000 or 1,000,000), the evidence is recorded, and the corrected version
+    exists. A correction made without reading the filed statement is a
+    warning: run scripts/fetch_scale_evidence.py."""
+    gaap = c.raw.get("facts", {}).get("us-gaap", {})
+    out = []
+    present = {(v.metric, v.end, v.value) for v in c.annual} | {(v.metric, v.end, v.value) for v in c.quarters}
+    for x in c.scale.corrections:
+        entries = gaap.get(x.tag, {}).get("units", {}).get("shares", [])
+        in_raw = any(e["accn"] == x.accn and e["end"] == str(x.end) and e.get("start") == (str(x.start) if x.start else None)
+                     and e["val"] == x.original for e in entries)
+        problems = []
+        if not in_raw:
+            problems.append("original value not in the raw SEC file")
+        if x.factor not in (1000, 1_000_000) or x.corrected != x.original * x.factor:
+            problems.append(f"corrected {x.corrected:,} is not {x.original:,} x {x.factor:,}")
+        if not x.evidence:
+            problems.append("no evidence recorded")
+        if (x.metric, x.end, x.corrected) not in present:
+            problems.append("corrected version missing")
+        where = (x.metric, x.fiscal_year, x.quarter)
+        if problems:
+            out.append(Finding("error", "scale correction traceable", c.cik, *where, "; ".join(problems)))
+        elif x.method != "statement":
+            out.append(Finding("warning", "scale correction without statement", c.cik, *where,
+                               f"{x.original:,} x {x.factor:,} by {x.method}"))
+        else:
+            out.append(Finding("info", "scale corrected", c.cik, *where,
+                               f"{x.original:,} x {x.factor:,} ({x.accn}): " + " | ".join(x.evidence)))
     return out
 
 
@@ -458,7 +517,7 @@ def mixed_basis(c: CleanedCompany) -> list[Finding]:
       next to FY2010 549,574,000."""
     periods = defaultdict(list)  # (metric, fy, quarter or None) -> versions as filed
     for v in c.annual:
-        if v.kind != "adjusted":
+        if v.kind in ("reported", "derived"):  # never our adjusted or rescaled versions
             periods[v.metric, v.fiscal_year, None].append(v)
     for (m, fy, q, months), vs in c.named_quarterly.items():
         if months in (0, 3):
@@ -643,7 +702,8 @@ def golden_values(c: CleanedCompany, golden: list[dict]) -> list[Finding]:
 
 def run_checks(c: CleanedCompany, catalog: dict[str, Metric], golden: list[dict]) -> list[Finding]:
     findings = [
-        *one_default(c), *unresolved_quarters(c), *filings_consistent(c), *traceable(c, catalog),
+        *one_default(c), *unresolved_quarters(c), *unresolved_scale(c), *scale_corrections(c),
+        *filings_consistent(c), *traceable(c, catalog),
         *never_negative(c), *sign_flip(c), *chosen_tag_too_small(c, catalog),
         *quarter_from_another_period(c, catalog), *derived_quarter_same_era(c),
         *derivation_matches_reported(c, catalog), *period_dates(c, catalog),

@@ -19,6 +19,9 @@ raw/sec/companyfacts/
 raw/sec/frames/
 ├── us-gaap_Assets_USD_CY2025Q4I.json        one tag, one period, every company
 └── us-gaap_Assets_USD_CY2025Q4I.meta.json   provenance (a 404 is recorded here only)
+raw/sec/filings/CIK0001045810/0001045810-11-000015/
+├── fy2011form10k.htm         a filed statement (primary document), unchanged
+└── fy2011form10k.meta.json   provenance: source URL, index URL, time, SHA-256
 ```
 
 Rebuild company facts with `python scripts/download_sec_data.py <CIK> [--force]`
@@ -28,5 +31,7 @@ and frames with `python scripts/check_catalog_coverage.py [--refresh]`
 Check the cleaned yearly data and its problem report (reads `raw/` only,
 writes nothing yet) with `python scripts/clean_annual_data.py <CIK> [--all]`;
 quarterly data with `python scripts/clean_quarterly_data.py <CIK> [--year FY]`.
+Download the filed statements needed as scale evidence (only those the
+review asks for) with `python scripts/fetch_scale_evidence.py --downloaded`.
 Run the validation gate (must pass before loading) with
 `python scripts/validate_data.py --downloaded`.
