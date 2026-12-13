@@ -467,6 +467,41 @@ up" warning reports those cases (I5).
 
 Status: Accepted
 
+## D018 — Stock Splits: Keep the Original, Add an Adjusted Default
+
+Date: December 12, 2026
+
+Decision:
+Find stock splits in the data (versions of share counts or EPS for the
+same period that differ by a simple factor, in at least 2 periods). For
+every per-share value or share count whose default was filed before a
+split, keep the original as filed and add a split-adjusted version on
+today's basis (EPS and dividends per share divided, share counts
+multiplied; several splits multiply). The adjusted version is the default
+and names the split in its source. Dollar amounts never change.
+
+Reason:
+Defaults come from different reports, so a series mixed pre- and
+post-split values (Amazon diluted EPS FY2019 23.01 next to FY2020 2.09),
+which makes growth and comparisons wrong (159 gate errors, bug I12).
+
+Alternatives:
+A. Replace old values with adjusted ones: comparisons work, but the filed
+number is lost and cannot be cited.
+B. Keep values as filed with a "pre-split" label: every query and chart
+would have to handle splits itself.
+Split list from the SEC tag StockholdersEquityNoteStockSplitConversionRatio1
+or a hand-made table: the tag is missing for many filers; a table needs
+upkeep. Detection from the versions works for all 10 splits found.
+
+Trade-offs:
+The adjusted default is calculated, not printed in the old report; its
+source says how. Split dates are known only as a window between two
+filings; a value filed inside that window would not be adjusted, and the
+gate's mixed-basis check would catch it.
+
+Status: Accepted
+
 ## Future Decisions
 
 New decisions should include:

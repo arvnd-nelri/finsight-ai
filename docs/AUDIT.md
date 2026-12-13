@@ -236,7 +236,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I9 | design | Low | 11,802 per-share values | Stored as binary floats |
 | I10 | open question | Low | Revenue definition (e.g. Exxon) | Contract revenue vs total revenues |
 | I11 | bug (found by the gate, Dec 12) | High | 6 defaults with the wrong sign | A later filing flips the sign and becomes the default |
-| I12 | bug (found Dec 12) | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
+| I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
 | I13 | bug (found Dec 12) | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
 | I14 | bug (found Dec 12) | High | Nike total liabilities FY2014, FY2015, FY2017 Q1 (18.5B of 18.6B assets) | The formula's "equity incl. minority owners" value in those filings is a small sub-item |
 
@@ -351,6 +351,16 @@ Dec 12).**
   where reported). Then either adjust older per-share values to today's
   share basis, labelled derived with the split as the source, or mark the
   series as not comparable across the split.
+- **Fixed (Dec 12, D018, option C):** `ingestion/splits.py` finds splits
+  from the data: versions of share counts (or EPS) for the same period
+  that differ by a simple factor, seen in at least 2 periods. Found all 10
+  real splits in our companies, no false ones: Walmart 3:1 (2024), Nike
+  2:1 (2012, 2015), Apple 7:1 (2014), 4:1 (2020), Amazon 20:1 (2022),
+  NVIDIA 4:1 (2021), 10:1 (2024), Alphabet 20:1 (2022). A per-share or
+  share-count default filed before a split gets a second version on
+  today's basis (kind "adjusted", the factor and split in its source),
+  which becomes the default; the original stays. Amazon FY2019 diluted
+  EPS 23.01 → 1.1505; Apple FY2012 → 1.5775. Gate: 159 split errors → 0.
 
 **I13. Share count 1,000x too small (bug, High; found Dec 12).**
 - NVIDIA's FY2010 and FY2011 10-Ks report FY2009 diluted shares as 548,126
@@ -408,6 +418,11 @@ The checks from this audit, plus new ones, now run as a gate before loading
 **After fixing I1:** 3 of 15 pass (Costco, Deere, Pfizer). 227 errors:
 173 mixed basis, 26 quarter from another period, 11 never negative,
 6 sign flip, 5 chosen tag too small, 4 balance sheet, 2 EPS rule.
+
+**After fixing I12 (splits):** 5 of 15 pass (+ Apple, Alphabet). 68
+errors: 26 quarter from another period, 14 mixed basis (all scale errors,
+I13: NVIDIA, AT&T), 11 never negative, 6 sign flip, 5 chosen tag too
+small, 4 balance sheet, 2 EPS rule. 200 tests pass.
 
 ## Verified vs Not Verified
 

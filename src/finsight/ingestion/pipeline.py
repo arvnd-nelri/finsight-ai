@@ -24,6 +24,7 @@ from finsight.ingestion.quarterly import (
     name_quarterly,
     quarterly_facts,
 )
+from finsight.ingestion.splits import Split, adjust_annual, adjust_quarters, find_splits
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,7 @@ class CleanedCompany:
     quarterly_facts: list[QuarterFact]
     named_quarterly: dict[Key, list[MetricValue]]  # every reported version per quarter
     quarters: list[QuarterValue]  # every version; defaults marked
+    splits: tuple[Split, ...] = ()  # stock splits found; per-share defaults adjusted (D018)
 
 
 def clean_company(raw: dict, catalog: dict[str, Metric]) -> CleanedCompany:
@@ -47,5 +49,7 @@ def clean_company(raw: dict, catalog: dict[str, Metric]) -> CleanedCompany:
     qfacts = quarterly_facts(raw, wanted)
     named = name_quarterly(qfacts, catalog)
     quarters = mark_quarter_defaults(build_quarters(named, catalog, annual))
+    splits = find_splits(annual, named)
     return CleanedCompany(int(raw.get("cik", 0)), raw.get("entityName", ""), raw,
-                          facts, annual, qfacts, named, quarters)
+                          facts, adjust_annual(annual, splits), qfacts, named,
+                          adjust_quarters(quarters, splits), tuple(splits))

@@ -8,8 +8,8 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Fix I12/I13 (stock splits and scale errors, 175 gate errors); then I2, I3, I11, I14 |
-| **Blockers** | Validation gate fails 12 of 15 companies (227 errors from bugs I2, I3, I11-I14); data is loaded only after it passes |
+| **Next step** | Fix I2 (10-K quarter tables with wrong columns, 26 gate errors); then I13 (scale), I3, I11, I14 |
+| **Blockers** | Validation gate fails 10 of 15 companies (68 errors from bugs I2, I3, I11, I13, I14); data is loaded only after it passes |
 | **Last updated** | December 12, 2026 |
 
 ## Milestone Overview
@@ -564,7 +564,12 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   errors; 406 → 227 errors; 3 of 15 pass (Costco, Deere, Pfizer). IBM
   FY2019 Q4 cost of revenue −3.8B → 10.68B. "Quarters do not add up"
   warnings 59 → 173 (quarters match their own era's year, not a later
-  restated default; I5). 190 tests pass.
+  restated default; I5). 190 tests pass. Committed (c2d13b4).
+- Fixed bug I12, stock splits (D018, option C): new `ingestion/splits.py`
+  finds splits from the data (all 10 real ones in our companies) and adds
+  a split-adjusted default next to each pre-split original (Amazon FY2019
+  diluted EPS 23.01 → 1.15). Gate: 227 → 68 errors; 5 of 15 pass (Costco,
+  Deere, Pfizer, Apple, Alphabet). 10 new tests; 200 tests pass.
 
 ### November 22, 2026
 - Expanded `docs/PROJECT.md` into the full project vision (15 sections).

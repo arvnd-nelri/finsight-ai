@@ -49,6 +49,7 @@ finsight-ai/
 │   └── ingestion/       sec.py: SEC EDGAR client and raw downloads;
 │                        annual.py, annual_checks.py: yearly (10-K) cleaning and problem report (task 2.4)
 │                        quarterly.py: quarterly cleaning and add-up check (task 2.4q)
+│                        splits.py: find stock splits, add split-adjusted defaults (D018)
 │                        pipeline.py: clean_company(), every cleaning step for one company
 │   └── validation/      data quality gate before the database (D016)
 ├── tests/               pytest tests, mirroring src/finsight/

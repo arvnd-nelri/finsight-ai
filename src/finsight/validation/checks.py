@@ -425,15 +425,16 @@ def mixed_basis(c: CleanedCompany) -> list[Finding]:
       years on one basis, shows a ratio near 1.
     - Scale: NVIDIA FY2009 diluted shares 548,126 (thousands tagged as units)
       next to FY2010 549,574,000."""
-    periods = defaultdict(list)  # (metric, fy, quarter or None) -> versions
+    periods = defaultdict(list)  # (metric, fy, quarter or None) -> versions as filed
     for v in c.annual:
-        periods[v.metric, v.fiscal_year, None].append(v)
+        if v.kind != "adjusted":
+            periods[v.metric, v.fiscal_year, None].append(v)
     for (m, fy, q, months), vs in c.named_quarterly.items():
         if months in (0, 3):
             periods[m, fy, q].extend(vs)
     defaults = {(v.metric, v.fiscal_year, None): v for v in c.annual if v.is_default}
     defaults |= {(v.metric, v.fiscal_year, v.quarter): v for v in c.quarters
-                 if v.is_default and v.kind == "reported"}
+                 if v.is_default and v.kind in ("reported", "adjusted")}
     out = []
     for (m, fy, q), d1 in defaults.items():
         d0 = defaults.get((m, fy - 1, q))
@@ -451,7 +452,7 @@ def mixed_basis(c: CleanedCompany) -> list[Finding]:
         witness = _latest(both)
         factor = (d1.value / d0.value) / (witness.value / before[witness.accn])
         if _is_scale(factor):
-            what = f"scale error (factor {factor:,.0f})"
+            what = "scale error (factor " + (f"{factor:,.0f}" if abs(factor) >= 1 else f"1/{1 / factor:,.0f}") + ")"
         elif m in PER_SHARE and not 1 / SPLIT_LIMIT <= factor <= SPLIT_LIMIT:
             what = f"mixed share basis (stock split? factor {factor:.2f})"
         else:
