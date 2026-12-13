@@ -4,6 +4,7 @@ Values below are placeholders, not real figures. The made-up company's
 fiscal year runs July 1 - June 30 (like Microsoft's).
 """
 
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
@@ -232,12 +233,34 @@ def test_balances_q1_to_q3_from_10q_and_q4_from_the_year_end(catalog):
     assert all(got["cash", q].kind == "reported" for q in (1, 3, 4))
 
 
-def test_derived_values_use_the_latest_version_of_each_input(catalog):
+def test_derived_q4_does_not_mix_a_later_restated_9_months_with_an_older_year(catalog):
+    # Bug I1: the 9 months was restated in 2026, but no year was filed after
+    # that, so Q4 uses the year with the 9 months known when it was filed.
     got = build([
         qf("Revenues", 3, 9, 33, accn="Q3a", filed=date(2025, 4, 30)),
         qf("Revenues", 3, 9, 30, accn="Q3b", filed=date(2026, 4, 30)),  # restated next year
     ], catalog, [year("revenue", 45)])
-    assert got["revenue", 4].value == 15 and "Q3b" in got["revenue", 4].accns
+    assert got["revenue", 4].value == 12 and got["revenue", 4].accns == ("K", "Q3a")
+
+
+def test_derived_q4_uses_the_year_from_the_same_era_as_the_9_months(catalog):
+    # IBM-style: the year is restated in a 10-K filed two years later (after a
+    # spin-off). Q4 must use the first year filed after the 9 months, not the
+    # restated one, or the whole restatement lands in Q4.
+    old = replace(year("revenue", 40, accn="K25", filed=date(2025, 7, 30)), is_default=False)
+    restated = year("revenue", 28, accn="K27", filed=date(2027, 7, 30))
+    got = build([qf("Revenues", 3, 9, 30, accn="Q3", filed=date(2025, 4, 30))],
+                catalog, [old, restated])
+    assert got["revenue", 4].value == 10 and got["revenue", 4].accns == ("K25", "Q3")
+
+
+def test_derived_q3_uses_same_era_6_and_9_months(catalog):
+    got = build([
+        qf("Revenues", 2, 6, 20, accn="Q2", filed=date(2025, 1, 30)),
+        qf("Revenues", 3, 9, 30, accn="Q3", filed=date(2025, 4, 30)),
+        qf("Revenues", 3, 9, 36, accn="Q3-next", filed=date(2026, 4, 30)),  # restated later
+    ], catalog)
+    assert got["revenue", 3].value == 10 and got["revenue", 3].accns == ("Q3", "Q2")
 
 
 # --- Step 3: defaults and the "quarters add up" check ------------------------------

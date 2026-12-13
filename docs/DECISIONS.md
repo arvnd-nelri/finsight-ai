@@ -438,6 +438,35 @@ made-up data so the gate itself can be trusted.
 
 Status: Accepted
 
+## D017 — Derived Quarters Use Same-Era Inputs
+
+Date: December 12, 2026
+
+Decision:
+A derived quarter (Q2 = 6 months − Q1, Q3 = 9 − 6 months, Q4 = year −
+9 months) subtracts two totals from the same era: the latest shorter total
+and the first longer total filed on or after it. If none was filed after
+it, the latest longer total and the latest shorter one filed by then.
+
+Reason:
+Taking the latest version of each input (D008 applied per input) mixed an
+old 9-month figure with a year restated years later, which put whole
+restatements into one quarter (IBM FY2019 Q4 cost of revenue −3.8B; 178
+gate errors, bug I1).
+
+Alternatives:
+Latest of each input (old rule): simple, but wrong after restatements.
+Both inputs from one filing: cleanest, but a 10-Q never holds the full
+year and rarely the previous year-to-date total, so most quarters could
+not be derived.
+
+Trade-offs:
+Quarters now agree with the year of their own era, which can differ from
+the default (latest) year after a restatement; the "quarters do not add
+up" warning reports those cases (I5).
+
+Status: Accepted
+
 ## Future Decisions
 
 New decisions should include:

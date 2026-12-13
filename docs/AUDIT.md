@@ -225,7 +225,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 
 | ID | Type | Severity | Affected | Short description |
 | --- | --- | --- | --- | --- |
-| I1 | bug | High | 183 derived Q4 values (Microsoft 8) | Q4 = restated year − original 9 months |
+| I1 | bug, **fixed Dec 12** | High | 183 derived Q4 values (Microsoft 8) | Q4 = restated year − original 9 months |
 | I2 | bug | High | 203 quarterly defaults from 10-K tables (Microsoft 3) | Filer errors in 10-K quarterly tables become defaults |
 | I3 | bug | High | J&J R&D FY2021–FY2025 (5 years + 5 Q4 values) | "First tag wins" picks a sub-item |
 | I4 | gap | Medium | All 6,830 derived quarters, 1,036 derived annual values | Inputs (values, tags, periods) not stored |
@@ -249,6 +249,14 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
   and the first annual value filed on or after it. Store both inputs. Report
   any derived value that is negative where impossible, or that differs from
   a reported quarter.
+- **Fixed (Dec 12, D017):** `quarterly._same_era` picks the pair for Q2, Q3
+  and Q4. Gate: "derived quarter same era" 178 errors → 0; IBM FY2019 Q4
+  cost of revenue −3.80B → 10.68B. Side effect, expected: "quarters do not
+  add up" warnings 59 → 173. The quarters now add up to the year *of their
+  own era*, while the default year can be a later restatement (IBM FY2019:
+  quarters 40.66B, default year 26.18B after the Kyndryl spin-off). This is
+  I5 (defaults mix versions), now visible instead of hidden inside Q4.
+- Still open from the proposal: storing both inputs (I4).
 
 **I2. 10-K quarterly tables override 10-Qs (bug, High).**
 - **Root cause:** "latest filed wins" lets a later 10-K's unaudited quarterly
@@ -396,6 +404,10 @@ The checks from this audit, plus new ones, now run as a gate before loading
 (I12, I13), 26 quarter from another period (I2), 12 never negative,
 6 sign flip (I11), 5 chosen tag too small (I3), 4 balance sheet (I14),
 2 EPS rule (I13). 188 tests pass.
+
+**After fixing I1:** 3 of 15 pass (Costco, Deere, Pfizer). 227 errors:
+173 mixed basis, 26 quarter from another period, 11 never negative,
+6 sign flip, 5 chosen tag too small, 4 balance sheet, 2 EPS rule.
 
 ## Verified vs Not Verified
 

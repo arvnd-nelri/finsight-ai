@@ -8,8 +8,8 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Fix bug I1 (derived quarters from same-era inputs) until the gate's "derived quarter same era" check passes; then I12/I13 (splits, scale), I2, I3, I11, I14 |
-| **Blockers** | Validation gate fails 14 of 15 companies (232 errors from bugs I1, I2, I3, I11); data is loaded only after it passes |
+| **Next step** | Fix I12/I13 (stock splits and scale errors, 175 gate errors); then I2, I3, I11, I14 |
+| **Blockers** | Validation gate fails 12 of 15 companies (227 errors from bugs I2, I3, I11-I14); data is loaded only after it passes |
 | **Last updated** | December 12, 2026 |
 
 ## Milestone Overview
@@ -558,6 +558,13 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   quarterly diluted shares 1,000,000x too small (I13); Nike liabilities
   almost equal to assets (I14). Gate: 1 of 15 pass, 406 errors.
   13 new tests; 188 tests pass.
+- Committed and pushed the gate (ed03f63).
+- Fixed bug I1 (D017): derived quarters now subtract same-era totals
+  (`quarterly._same_era`). Gate: 178 → 0 "derived quarter same era"
+  errors; 406 → 227 errors; 3 of 15 pass (Costco, Deere, Pfizer). IBM
+  FY2019 Q4 cost of revenue −3.8B → 10.68B. "Quarters do not add up"
+  warnings 59 → 173 (quarters match their own era's year, not a later
+  restated default; I5). 190 tests pass.
 
 ### November 22, 2026
 - Expanded `docs/PROJECT.md` into the full project vision (15 sections).

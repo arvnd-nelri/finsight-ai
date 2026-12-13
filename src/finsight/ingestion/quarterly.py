@@ -179,12 +179,15 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
     - A reported 3-month value is used as it is (every version is kept).
     - Otherwise, for metrics that can be subtracted: quarter = year-to-date
       minus the year-to-date before it, e.g. Q3 = 9 months - 6 months, and
-      Q4 = full year (annual default) - 9 months. Built from the latest
-      version of each input and labelled "derived".
+      Q4 = full year - 9 months. Both inputs come from the same era
+      (`_same_era`, bug I1), and the result is labelled "derived".
     - Per-share values and share counts are never subtracted.
     - Balances: Q1-Q3 from the 10-Q; Q4 is the fiscal year-end balance.
     """
     year = {(v.metric, v.fiscal_year): v for v in annual if v.is_default}
+    years: dict[tuple[str, int], list[MetricValue]] = defaultdict(list)
+    for v in annual:
+        years[v.metric, v.fiscal_year].append(v)
     out: list[QuarterValue] = []
 
     def row(v: MetricValue, fy: int, q: int, kind: str = "reported") -> QuarterValue:
@@ -211,22 +214,24 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
                 memo[key] = _derive(metric, fy, q)
         return memo[key]
 
-    def ytd(metric: str, fy: int, q: int) -> MetricValue | None:
-        """Reported year-to-date total through quarter q (Q4: the full year)."""
+    def ytd(metric: str, fy: int, q: int) -> list[MetricValue]:
+        """Every version of the reported year-to-date total through quarter q
+        (Q4: the full year)."""
         if q == 4:
-            return year.get((metric, fy))
-        versions = named.get((metric, fy, q, 3 * q))
-        return _latest(versions) if versions else None
+            return years.get((metric, fy), [])
+        return named.get((metric, fy, q, 3 * q), [])
 
     def _derive(metric: str, fy: int, q: int) -> QuarterValue | None:
-        total = ytd(metric, fy, q)
-        if total is None:
+        totals = ytd(metric, fy, q)
+        if not totals:
             return None
-        before = ytd(metric, fy, q - 1)
-        if before is not None:
+        pair = _same_era(totals, ytd(metric, fy, q - 1))
+        if pair is not None:
+            total, before = pair
             parts, how = [before], f"{_span(q)} - {_span(q - 1)}"
             value = total.value - before.value
-        else:  # add up the earlier quarters instead
+        else:  # no earlier total: add up the earlier quarters instead
+            total = max(totals, key=_order) if q < 4 else year[metric, fy]
             earlier = [quarter(metric, fy, k) for k in range(1, q)]
             if None in earlier:
                 return None
@@ -245,6 +250,31 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
             if v is not None and v.kind == "derived":
                 out.append(v)
     return out
+
+
+def _order(v: MetricValue) -> tuple:
+    return (v.filed, v.accn, v.end)
+
+
+def _same_era(longer: list[MetricValue], shorter: list[MetricValue]
+              ) -> tuple[MetricValue, MetricValue] | None:
+    """Pick two year-to-date totals from the same era (bug I1).
+
+    Take the latest shorter total (e.g. 9 months), then the first longer total
+    (e.g. the full year) filed on or after it: both then reflect the same
+    restatements. Subtracting the latest of each instead can mix an old
+    9-month figure with a year restated years later (IBM FY2019 Q4 cost of
+    revenue: -3.8B). If no longer total was filed after it, take the latest
+    longer total and the latest shorter one filed by then."""
+    if not longer or not shorter:
+        return None
+    short = max(shorter, key=_order)
+    later = [v for v in longer if v.filed >= short.filed]
+    if later:
+        return min(later, key=_order), short
+    long = max(longer, key=_order)
+    earlier = [v for v in shorter if v.filed <= long.filed]
+    return (long, max(earlier, key=_order)) if earlier else None
 
 
 def _accns(v: MetricValue | QuarterValue) -> tuple[str, ...]:
