@@ -29,6 +29,7 @@ from finsight.validation.checks import (
     quarter_from_another_period,
     sign_flip,
     traceable,
+    unresolved_quarters,
     versions_scale,
 )
 
@@ -174,7 +175,8 @@ def test_10k_quarter_holding_next_years_value_is_an_error():
                                   quarter_version("revenue", 1, 13 * B, "K26", form="10-K", filed=date(2026, 7, 30))],
         ("revenue", 2026, 1, 3): [quarter_version("revenue", 1, 13 * B, "Q1-26", fy=2026)],
     }
-    assert levels(quarter_from_another_period(company(named=named), CATALOG)) == [
+    served = [qrow("revenue", 1, 13 * B, accns=("K26",))]  # the 10-K value is the default
+    assert levels(quarter_from_another_period(company(named=named, quarters=served), CATALOG)) == [
         ("error", "quarter from another period", "revenue", 2025, 1)]
 
 
@@ -182,7 +184,8 @@ def test_10k_quarter_equal_to_the_full_year_is_an_error():
     # Oracle-style: the full year tagged with quarter dates.
     named = {("revenue", 2025, q, 3): [quarter_version("revenue", q, 10 * B, f"Q{q}")] for q in (1, 2, 3)}
     named["revenue", 2025, 4, 3] = [quarter_version("revenue", 4, 40 * B, "K25", form="10-K", filed=date(2025, 7, 30))]
-    c = company(annual=[year("revenue", 40 * B)], named=named)
+    c = company(annual=[year("revenue", 40 * B)], named=named,
+                quarters=[qrow("revenue", 4, 40 * B, accns=("K25",))])
     assert levels(quarter_from_another_period(c, CATALOG)) == [
         ("error", "quarter from another period", "revenue", 2025, 4)]
 
@@ -191,8 +194,20 @@ def test_10k_quarter_that_differs_otherwise_is_a_warning():
     # e.g. recast after a spin-off: different, but not another period's number.
     named = {("revenue", 2025, 1, 3): [quarter_version("revenue", 1, 9 * B, "Q1-25"),
                                        quarter_version("revenue", 1, 8 * B, "K26", form="10-K", filed=date(2026, 7, 30))]}
-    assert levels(quarter_from_another_period(company(named=named), CATALOG)) == [
+    served = [qrow("revenue", 1, 8 * B, accns=("K26",))]
+    assert levels(quarter_from_another_period(company(named=named, quarters=served), CATALOG)) == [
         ("warning", "10-K quarter differs from 10-Q", "revenue", 2025, 1)]
+
+
+def test_a_rejected_10k_value_that_is_not_served_is_not_flagged():
+    # The pipeline serves the 10-Q value; the wrong 10-K value is kept but unused.
+    named = {
+        ("revenue", 2025, 1, 3): [quarter_version("revenue", 1, 9 * B, "Q1-25"),
+                                  quarter_version("revenue", 1, 13 * B, "K26", form="10-K", filed=date(2026, 7, 30))],
+        ("revenue", 2026, 1, 3): [quarter_version("revenue", 1, 13 * B, "Q1-26", fy=2026)],
+    }
+    served = [qrow("revenue", 1, 9 * B, accns=("Q1-25",))]
+    assert quarter_from_another_period(company(named=named, quarters=served), CATALOG) == []
 
 
 # --- derived quarter same era -----------------------------------------------------
@@ -383,3 +398,48 @@ def test_exception_without_reason_is_rejected(monkeypatch):
     monkeypatch.setattr(v, "_load", lambda name, key: [{"cik": 1, "check": "x"}])
     with pytest.raises(ValueError, match="reason"):
         v.load_exceptions()
+
+
+def two_year_filing(accn, v24, v25, metric="net_income"):
+    return [year(metric, v24, accn=accn, fy=2024, default=False),
+            year(metric, v25, accn=accn, fy=2025, default=False)]
+
+
+def mixed(filings, d24=191_000_000, d25=7_000_000):
+    """Defaults d24, d25 (from different filings) and filings reporting both years."""
+    annual = [r for f in filings for r in f]
+    annual += [year("net_income", d24, accn="D24", fy=2024), year("net_income", d25, accn="D25", fy=2025)]
+    return mixed_basis(company(annual=annual))
+
+
+def test_mixed_basis_tie_between_filings_is_a_warning_not_a_pass():
+    # One filing agrees with our defaults, one swapped the years (Amazon FY2012
+    # 10-K): the evidence contradicts itself, so it is reported, not passed.
+    [f] = mixed([two_year_filing("good", 191_000_000, 7_000_000),
+                 two_year_filing("swapped", 7_000_000, 191_000_000)])
+    assert f.level == "warning" and "1 of 2 filings" in f.detail and "contradict" in f.detail
+
+
+def test_mixed_basis_does_not_pick_the_one_filing_that_agrees():
+    # Two filings disagree with our defaults, one agrees: majority says error.
+    [f] = mixed([two_year_filing("a", 7_000_000, 191_000_000),
+                 two_year_filing("b", 7_000_000, 191_000_000),
+                 two_year_filing("c", 191_000_000, 7_000_000)])
+    assert f.level == "error" and "2 of 3 filings" in f.detail
+
+
+def test_mixed_basis_majority_agreeing_passes():
+    assert mixed([two_year_filing("a", 191_000_000, 7_000_000),
+                  two_year_filing("b", 191_000_000, 7_000_000),
+                  two_year_filing("c", 7_000_000, 191_000_000)]) == []
+
+
+# --- unresolved quarters ------------------------------------------------------------
+
+
+def test_a_quarter_with_only_rejected_values_is_an_unresolved_error():
+    rejected = QuarterValue("revenue", 2025, 1, Q_END[1], 40 * B, "reported", "x", ("K26",),
+                            date(2026, 7, 30), is_default=False, trust=0, note="10-K table value not used: ...")
+    c = company(quarters=[rejected])
+    assert levels(unresolved_quarters(c)) == [("error", "unresolved quarter", "revenue", 2025, 1)]
+    assert one_default(c) == []  # reported once, not also as "0 defaults"

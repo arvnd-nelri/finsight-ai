@@ -502,6 +502,48 @@ gate's mixed-basis check would catch it.
 
 Status: Accepted
 
+## D019 — Quarterly Defaults: Trust Levels, the Quarter's Own 10-Q First
+
+Date: December 12, 2026
+
+Decision:
+Each quarterly version gets a trust level; the default is the most
+trusted, then the latest filed (D008 within a level):
+3 = a 10-Q value (including later 10-Q comparatives, which carry
+restatements), or a 10-K quarterly-table value that differs from the 10-Q
+and is confirmed by another filing (a verified correction);
+2 = any other 10-K table value (the fallback when there is no 10-Q, and
+the reported Q4);
+1 = a derived value (same-era year-to-date subtraction, D017);
+0 = a 10-K table value with evidence of a filer error: it equals another
+period's number (a neighbouring year, another quarter in the same filing,
+or the full year) and disagrees with an independent figure for its own
+period (the 10-Q or the same-era subtraction). Equal to the full year is
+fine when the other quarters are about zero.
+All versions are kept, each with a note on its trust level. A trust-0
+value is never the default, even when nothing else exists: the quarter
+stays empty and the gate reports it as unresolved for a person to review.
+
+Reason:
+"Latest filed wins" let 10-K quarterly tables (unaudited, filed months
+later) override 10-Qs, and those tables contain filer errors: Amazon's
+FY2012 10-K swapped two years, AT&T's FY2019 10-K repeated 2018 under 2017,
+Oracle tagged its full year as Q4 (26 gate errors, bug I2).
+
+Alternatives:
+A plain rule "10-Q always wins, 10-K only for Q4": simpler, but drops
+verified corrections and would accept Oracle-style Q4 errors.
+Keep "latest wins" and reject only values that copy another period: a
+typo that copies nothing would still win over the 10-Q.
+Ignore 10-K quarterly tables: loses about 10 years of reported Q4 values.
+
+Trade-offs:
+More logic than one rule; every rejection needs two pieces of evidence, so
+a filer error with no independent figure for its period stays in use (the
+gate still reports it).
+
+Status: Accepted
+
 ## Future Decisions
 
 New decisions should include:

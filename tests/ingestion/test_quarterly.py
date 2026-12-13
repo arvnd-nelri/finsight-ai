@@ -326,3 +326,90 @@ def test_add_up_check_skips_incomplete_years_balances_and_per_share(catalog):
               MetricValue("eps_diluted", FY_START, Q_END[4], 4.5, "K", "10-K",
                           date(2025, 7, 30), "reported", "EarningsPerShareDiluted", 2025, True)]
     assert quarters_add_up(cash + eps, annual, catalog) == []
+
+
+# --- D019: a quarter's own 10-Q before a 10-K's quarterly table (bug I2) ----------
+
+B = 1_000_000_000
+K26 = date(2026, 7, 30)  # the next year's 10-K, which repeats FY2025's quarterly table
+
+
+def kf(tag, q, value, accn="K26", filed=K26, fy=2025):
+    """A 3-month value from a 10-K's unaudited quarterly table."""
+    shift = fy - 2025
+    return QuarterFact(tag, "USD", Q_START[q].replace(year=Q_START[q].year + shift),
+                       Q_END[q].replace(year=Q_END[q].year + shift), 3, fy, q, value,
+                       accn, "10-K", filed)
+
+
+def served(facts, catalog, annual=()):
+    """(every version, the default of each (metric, quarter) of FY2025)."""
+    values = mark_quarter_defaults(build_quarters(name_quarterly(facts, catalog), catalog, list(annual)))
+    return values, {(v.metric, v.quarter): v for v in values if v.is_default and v.fiscal_year == 2025}
+
+
+def test_the_10q_is_the_default_over_a_newer_10k_table_value(catalog):
+    values, default = served([qf("Revenues", 1, 3, 9 * B), kf("Revenues", 1, 8 * B)], catalog)
+    assert default["revenue", 1].accns == ("Q1",) and default["revenue", 1].trust == 3
+    table = next(v for v in values if v.accns == ("K26",))  # kept, not deleted
+    assert (table.trust, table.note) == (2, "10-K table value; the 10-Q is preferred")
+
+
+def test_a_10k_correction_confirmed_by_another_filing_wins(catalog):
+    # Two separate filings agree on a corrected value that differs from the 10-Q.
+    facts = [qf("Revenues", 1, 3, 9 * B), kf("Revenues", 1, 8 * B, accn="K26"),
+             kf("Revenues", 1, 8 * B, accn="K27", filed=date(2027, 7, 30))]
+    _, default = served(facts, catalog)
+    assert (default["revenue", 1].value, default["revenue", 1].accns) == (8 * B, ("K27",))
+    assert "confirmed by K26" in default["revenue", 1].note
+
+
+def test_the_10k_table_is_the_fallback_when_there_is_no_10q(catalog):
+    _, default = served([kf("Revenues", 2, 8 * B)], catalog)
+    assert (default["revenue", 2].value, default["revenue", 2].trust) == (8 * B, 2)
+
+
+def test_a_10k_value_copied_from_the_next_year_is_not_used(catalog):
+    # Amazon-style swapped columns: "FY2025 Q1" in the 10-K holds FY2026 Q1's value.
+    facts = [qf("Revenues", 1, 3, 9 * B), kf("Revenues", 1, 13 * B),
+             kf("Revenues", 1, 13 * B, accn="Q1-26", filed=date(2025, 10, 30), fy=2026)]
+    facts[-1] = replace(facts[-1], form="10-Q")
+    values, default = served(facts, catalog)
+    assert default["revenue", 1].value == 9 * B
+    wrong = next(v for v in values if v.fiscal_year == 2025 and v.accns == ("K26",))
+    assert wrong.trust == 0 and wrong.note.startswith("10-K table value not used: equals FY2026 Q1")
+
+
+def test_q4_equal_to_the_full_year_is_replaced_by_the_same_era_derivation(catalog):
+    # Oracle-style: the full year (40B) tagged as Q4, though 9 months were 30B.
+    facts = [qf("Revenues", 3, 9, 30 * B), kf("Revenues", 4, 40 * B, accn="K", filed=date(2025, 7, 30))]
+    values, default = served(facts, catalog, [year("revenue", 40 * B)])
+    assert (default["revenue", 4].value, default["revenue", 4].kind) == (10 * B, "derived")
+    assert any(v.value == 40 * B and v.trust == 0 for v in values)  # kept, with its reason
+
+
+def test_q4_equal_to_the_full_year_is_fine_when_the_other_quarters_are_zero(catalog):
+    # e.g. a one-off item booked only in Q4: the year really is all Q4.
+    facts = [qf("Revenues", 3, 9, 0), kf("Revenues", 4, 5 * B, accn="K", filed=date(2025, 7, 30))]
+    _, default = served(facts, catalog, [year("revenue", 5 * B)])
+    assert (default["revenue", 4].value, default["revenue", 4].kind) == (5 * B, "reported")
+
+
+def test_a_reported_q4_without_error_evidence_beats_the_derivation(catalog):
+    facts = [qf("Revenues", 3, 9, 30 * B), kf("Revenues", 4, 12 * B, accn="K", filed=date(2025, 7, 30))]
+    _, default = served(facts, catalog, [year("revenue", 41 * B)])  # derivation would give 11B
+    assert (default["revenue", 4].value, default["revenue", 4].kind) == (12 * B, "reported")
+
+
+def test_a_rejected_value_is_never_the_default_even_if_it_is_the_only_one(catalog):
+    # Q1 equals the full year while Q2 and Q3 are not zero; Q1 cannot be derived.
+    facts = [kf("Revenues", 1, 40 * B, accn="K"), kf("Revenues", 2, 10 * B, accn="K"),
+             kf("Revenues", 3, 10 * B, accn="K")]
+    values, default = served(facts, catalog, [year("revenue", 40 * B)])
+    q1 = [v for v in values if v.quarter == 1]
+    assert ("revenue", 1) not in default and [v.trust for v in q1] == [0]
+
+
+def test_mark_quarter_defaults_skips_trust_0():
+    bad = QuarterValue("revenue", 2025, 1, Q_END[1], 5, "reported", "x", ("K",), date(2026, 1, 1), trust=0)
+    assert [v.is_default for v in mark_quarter_defaults([bad])] == [False]

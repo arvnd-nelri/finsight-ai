@@ -226,7 +226,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | ID | Type | Severity | Affected | Short description |
 | --- | --- | --- | --- | --- |
 | I1 | bug, **fixed Dec 12** | High | 183 derived Q4 values (Microsoft 8) | Q4 = restated year − original 9 months |
-| I2 | bug | High | 203 quarterly defaults from 10-K tables (Microsoft 3) | Filer errors in 10-K quarterly tables become defaults |
+| I2 | bug, **fixed Dec 12** | High | 203 quarterly defaults from 10-K tables (Microsoft 3) | Filer errors in 10-K quarterly tables become defaults |
 | I3 | bug | High | J&J R&D FY2021–FY2025 (5 years + 5 Q4 values) | "First tag wins" picks a sub-item |
 | I4 | gap | Medium | All 6,830 derived quarters, 1,036 derived annual values | Inputs (values, tags, periods) not stored |
 | I5 | reporting | Medium | e.g. Microsoft FY2016, Nike FY2011 | Defaults mix original and restated versions |
@@ -274,6 +274,31 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
   does not equal another period's value in the same filing.
 - **Trade-off:** a few legitimate recasts that appear only in 10-K tables
   (J&J Kenvue, Apple's split) stay as non-default versions.
+- **Fixed (Dec 12, D019):** every quarterly version gets a trust level:
+  3 = 10-Q (incl. later restated comparatives) or a 10-K table correction
+  confirmed by another filing; 2 = other 10-K table values (fallback, and
+  Q4); 1 = derived (same era); 0 = 10-K table value with evidence of a
+  filer error (`quarterly._table_problem`: equals another period's number
+  AND disagrees with the 10-Q or the same-era subtraction; equal to the
+  full year is accepted when the other quarters are about zero). Default =
+  highest trust, then latest filed. Nothing deleted: 62 rejected values are
+  kept with a note saying why. The gate now judges the default we serve.
+- **Results:** "quarter from another period" 26 → 0. Also fixed, not
+  counted before: Amazon FY2011 Q4 revenue 21.27B (2012's number) → 17.43B
+  (Q4 had no 10-Q, so the old check could not see it); Oracle Q4 revenue =
+  full year (39.5B) → derived 11.14B; 3 Amazon FY2013 quarterly tax sign
+  flips from its FY2014 10-K table (now warnings: the wrong version is no
+  longer served). No new errors; I1 and I12 fixes unchanged.
+- **Review refinements (same day):**
+  - A trust-0 value is never the default, even if nothing else exists: the
+    quarter stays empty and the gate reports "unresolved quarter" (error,
+    needs a person). 0 such quarters today.
+  - Gate check "mixed basis" no longer judges with one chosen filing:
+    every filing that reports both periods votes (error if most disagree,
+    warning on a tie, nothing if most agree). Which filings vote is fixed
+    by the raw data, not by our output. New honest warnings: Amazon FY2012
+    Q2 net income (its swapped 10-K vs its 10-Q) and Costco dividends per
+    share FY2013 Q2 (one filing includes the $7 special dividend, one not).
 
 **I3. Wrong tag for J&J R&D (bug, High).**
 - **Root cause:** the catalog's first R&D tag is the general
@@ -423,6 +448,11 @@ The checks from this audit, plus new ones, now run as a gate before loading
 errors: 26 quarter from another period, 14 mixed basis (all scale errors,
 I13: NVIDIA, AT&T), 11 never negative, 6 sign flip, 5 chosen tag too
 small, 4 balance sheet, 2 EPS rule. 200 tests pass.
+
+**After fixing I2 (10-K quarter tables):** 6 of 15 pass (+ Microsoft).
+39 errors: 14 mixed basis (scale, I13), 11 never negative, 5 chosen tag
+too small (I3), 4 balance sheet (I14), 3 sign flip (I11), 2 EPS rule
+(I13). 209 tests pass.
 
 ## Verified vs Not Verified
 

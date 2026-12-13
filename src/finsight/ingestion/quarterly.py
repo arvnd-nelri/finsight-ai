@@ -15,8 +15,9 @@ quarter: reported 3-month values as they are; otherwise year-to-date
 subtraction (Q2 = 6 months - Q1, Q3 = 9 months - 6 months, Q4 = year -
 9 months), labelled derived; never for per-share values or share counts.
 
-Step 3, `mark_quarter_defaults` + `quarters_add_up`: mark the latest filed
-version of each quarter as the default (same rule as the annual data, D008),
+Step 3, `mark_quarter_defaults` + `quarters_add_up`: mark the most trusted,
+then latest filed version of each quarter as the default (D008, D019: a
+quarter's own 10-Q comes before a 10-K's unaudited quarterly table),
 then report every year where the default quarters do not add up to the
 default full year. Nothing is changed, only reported.
 """
@@ -151,6 +152,12 @@ class QuarterValue:
     accns: tuple[str, ...]  # every filing the value comes from
     filed: date  # the latest of those filings
     is_default: bool = False
+    # How far the version is trusted when the default is chosen (D019):
+    # 3 = 10-Q, or a 10-K table correction confirmed by another filing;
+    # 2 = other 10-K table value (fallback); 1 = derived; 0 = 10-K table value
+    # with evidence of a filer error. Highest wins, then the latest filed.
+    trust: int = 2
+    note: str = ""  # why this trust level (empty for plain 10-Q values)
 
 
 Key = tuple[str, int, int, int]  # (metric, fiscal year, quarter, months)
@@ -172,15 +179,22 @@ def _latest(versions: list[MetricValue]) -> MetricValue:
     return max(versions, key=lambda v: (v.filed, v.accn, v.end))
 
 
+MIN_AMOUNT = 10_000_000  # smaller equal values are often coincidence (rounding, zeros)
+
+
 def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metric],
                    annual: list[MetricValue]) -> list[QuarterValue]:
-    """One value per metric and fiscal quarter.
+    """Every version of every quarter, each with a trust level (D019).
 
-    - A reported 3-month value is used as it is (every version is kept).
-    - Otherwise, for metrics that can be subtracted: quarter = year-to-date
-      minus the year-to-date before it, e.g. Q3 = 9 months - 6 months, and
-      Q4 = full year - 9 months. Both inputs come from the same era
-      (`_same_era`, bug I1), and the result is labelled "derived".
+    - Reported 3-month values: every version is kept. 10-Q values (trust 3)
+      come before a 10-K's unaudited quarterly table (trust 2), unless the
+      table's value is a correction confirmed by another filing (trust 3,
+      and newer, so it wins). A table value with evidence of a filer error
+      (`_table_problem`) gets trust 0 and is used only if nothing else exists.
+    - Derived values (trust 1) where no trusted reported value exists, for
+      metrics that can be subtracted: quarter = year-to-date minus the
+      year-to-date before it (Q2 = 6 months - Q1, Q3 = 9 - 6 months, Q4 =
+      full year - 9 months), from the same era (`_same_era`, bug I1).
     - Per-share values and share counts are never subtracted.
     - Balances: Q1-Q3 from the 10-Q; Q4 is the fiscal year-end balance.
     """
@@ -189,9 +203,46 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
     for v in annual:
         years[v.metric, v.fiscal_year].append(v)
     out: list[QuarterValue] = []
+    trust: dict[int, tuple[int, str]] = {}  # id(version) -> (trust, note)
 
-    def row(v: MetricValue, fy: int, q: int, kind: str = "reported") -> QuarterValue:
-        return QuarterValue(v.metric, fy, q, v.end, v.value, kind, v.source, (v.accn,), v.filed)
+    def row(v: MetricValue, fy: int, q: int) -> QuarterValue:
+        level, note = trust.get(id(v), (3 if v.form in QUARTERLY_FORMS else 2, ""))
+        return QuarterValue(v.metric, fy, q, v.end, v.value, "reported", v.source, (v.accn,),
+                            v.filed, trust=level, note=note)
+
+    def ytd(metric: str, fy: int, q: int) -> list[MetricValue]:
+        """Every version of the year-to-date total through quarter q (Q4: the
+        full year). Q1 comes from 10-Qs only: 10-K tables are checked, not used
+        as inputs."""
+        if q == 4:
+            return years.get((metric, fy), [])
+        versions = named.get((metric, fy, q, 3 * q), [])
+        return [v for v in versions if v.form in QUARTERLY_FORMS] if q == 1 else versions
+
+    def same_era_quarter(metric: str, fy: int, q: int) -> float | None:
+        """Year-to-date subtraction from the same era: an independent figure for the quarter."""
+        if q == 1 or not catalog[metric].subtractable:
+            return None
+        pair = _same_era(ytd(metric, fy, q), ytd(metric, fy, q - 1))
+        return pair[0].value - pair[1].value if pair else None
+
+    for (metric, fy, q, months), versions in named.items():
+        if months != 3:
+            continue
+        tenq = [v for v in versions if v.form in QUARTERLY_FORMS]
+        best_tenq = max(tenq, key=_order) if tenq else None
+        for v in versions:
+            if v.form in QUARTERLY_FORMS:
+                continue
+            problem = _table_problem(v, metric, fy, q, named, years, tenq,
+                                     same_era_quarter(metric, fy, q))
+            confirmed = [o.accn for o in versions if o.accn != v.accn and o.value == v.value]
+            if problem:
+                trust[id(v)] = (0, f"10-K table value not used: {problem}")
+            elif confirmed and (best_tenq is None or v.value != best_tenq.value):
+                trust[id(v)] = (3, f"10-K table correction confirmed by {confirmed[0]}")
+            else:
+                trust[id(v)] = (2, "10-K table value" + ("; the 10-Q is preferred" if tenq else ""))
 
     for (metric, fy, q, months), versions in named.items():
         if months in (0, 3):
@@ -200,26 +251,22 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
         if catalog[metric].period_type == "instant":
             out.append(row(v, fy, 4))
 
-    reported = {(m, fy, q) for (m, fy, q, months) in named if months == 3}
     memo: dict[tuple[str, int, int], QuarterValue | None] = {}
 
     def quarter(metric: str, fy: int, q: int) -> QuarterValue | None:
-        """Default value of one quarter: the latest reported version, else derived."""
+        """Default value of one quarter: the most trusted reported version
+        (trust 2 or more), else derived, else none. A value with evidence of
+        a filer error (trust 0) is never used, not even as a last resort."""
         key = (metric, fy, q)
         if key not in memo:
             memo[key] = None
-            if key in reported:
-                memo[key] = row(_latest(named[metric, fy, q, 3]), fy, q)
+            versions = [row(v, fy, q) for v in named.get((metric, fy, q, 3), [])]
+            best = max(versions, key=_rank, default=None)
+            if best is not None and best.trust >= 2:
+                memo[key] = best
             elif q > 1 and catalog[metric].subtractable:
                 memo[key] = _derive(metric, fy, q)
         return memo[key]
-
-    def ytd(metric: str, fy: int, q: int) -> list[MetricValue]:
-        """Every version of the reported year-to-date total through quarter q
-        (Q4: the full year)."""
-        if q == 4:
-            return years.get((metric, fy), [])
-        return named.get((metric, fy, q, 3 * q), [])
 
     def _derive(metric: str, fy: int, q: int) -> QuarterValue | None:
         totals = ytd(metric, fy, q)
@@ -240,7 +287,7 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
             value = total.value - sum(p.value for p in earlier)
         accns = tuple(dict.fromkeys([total.accn, *(a for p in parts for a in _accns(p))]))
         filed = max([total.filed] + [p.filed for p in parts])
-        return QuarterValue(metric, fy, q, total.end, value, "derived", how, accns, filed)
+        return QuarterValue(metric, fy, q, total.end, value, "derived", how, accns, filed, trust=1)
 
     for metric, fy in sorted({(m, fy) for (m, fy, _, _) in named} | set(year)):
         if catalog[metric].period_type != "duration":
@@ -250,6 +297,44 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
             if v is not None and v.kind == "derived":
                 out.append(v)
     return out
+
+
+def _table_problem(v: MetricValue, metric: str, fy: int, q: int, named: dict[Key, list[MetricValue]],
+                   years: dict[tuple[str, int], list[MetricValue]], tenq: list[MetricValue],
+                   expected: float | None) -> str | None:
+    """Evidence that a 10-K quarterly-table value is a filer error: it equals
+    the number of another period (the same quarter a year earlier or later,
+    another quarter in the same filing, or the full year) AND it disagrees
+    with an independent figure for its own period (the 10-Q, or the same-era
+    year-to-date subtraction). Equal to the full year is fine when the other
+    quarters really are about zero (e.g. a one-off item booked in Q4).
+
+    Seen in: Amazon's FY2012 10-K (2011 and 2012 columns swapped), AT&T's
+    FY2019 10-K (2018 values under 2017 dates), Oracle (full-year revenue
+    tagged as Q4)."""
+    if abs(v.value) < MIN_AMOUNT or any(t.value == v.value for t in tenq):
+        return None
+    copies = [f"FY{y} Q{q}" for y in (fy - 1, fy + 1)
+              if any(o.value == v.value for o in named.get((metric, y, q, 3), []))]
+    copies += [f"FY{fy} Q{k}" for k in (1, 2, 3, 4) if k != q
+               and any(o.value == v.value and o.accn == v.accn for o in named.get((metric, fy, k, 3), []))]
+    if any(a.value == v.value for a in years.get((metric, fy), [])):
+        copies.append(f"the FY{fy} full year")
+    if not copies:
+        return None
+    if expected is not None:
+        if abs(v.value - expected) <= max(ADD_UP_TOLERANCE * abs(v.value), ROUNDING):
+            return None
+        against = f"year-to-date subtraction gives {expected:,}"
+    elif tenq:
+        against = f"the 10-Q says {max(tenq, key=_order).value:,}"
+    else:
+        others = [o.value for k in (1, 2, 3, 4) if k != q for o in named.get((metric, fy, k, 3), [])]
+        if not (copies[-1].endswith("full year")
+                and any(abs(o) > ADD_UP_TOLERANCE * abs(v.value) for o in others)):
+            return None  # no independent figure for this quarter: not enough evidence
+        against = "the other quarters are not zero"
+    return f"equals {', '.join(copies)}; {against}"
 
 
 def _order(v: MetricValue) -> tuple:
@@ -295,11 +380,16 @@ ROUNDING = 2_500_000
 
 
 def mark_quarter_defaults(values: list[QuarterValue]) -> list[QuarterValue]:
-    """Mark, for each metric and fiscal quarter, the most recently filed version
-    as the default (D008). Ties: filing numbers, then period end, so the result
-    never depends on input order. Every version is kept."""
+    """Mark, for each metric and fiscal quarter, the most trusted version as the
+    default, and among equally trusted ones the most recently filed (D008,
+    D019). Ties: filing numbers, then period end, so the result never depends
+    on input order. Every version is kept. A version with trust 0 is never
+    the default: if a quarter has nothing else, it has no default and the
+    validation gate reports it as unresolved."""
     latest: dict[tuple[str, int, int], QuarterValue] = {}
     for v in values:
+        if v.trust == 0:  # evidence of a filer error: never the default
+            continue
         key = (v.metric, v.fiscal_year, v.quarter)
         if key not in latest or _rank(v) > _rank(latest[key]):
             latest[key] = v
@@ -308,7 +398,7 @@ def mark_quarter_defaults(values: list[QuarterValue]) -> list[QuarterValue]:
 
 
 def _rank(v: QuarterValue) -> tuple:
-    return (v.filed, v.accns, v.end)
+    return (v.trust, v.filed, v.accns, v.end)
 
 
 def quarters_add_up(quarters: list[QuarterValue], annual: list[MetricValue],

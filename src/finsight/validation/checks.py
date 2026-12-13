@@ -62,15 +62,30 @@ def _latest(versions):
 def one_default(c: CleanedCompany) -> list[Finding]:
     """Exactly one default per metric and fiscal year, and per metric and quarter."""
     out = []
+    unresolved = {(v.metric, v.fiscal_year, v.quarter) for v in c.quarters if v.trust == 0}
+    unresolved -= {(v.metric, v.fiscal_year, v.quarter) for v in c.quarters if v.trust > 0}
     for rows, key in ((c.annual, lambda v: (v.metric, v.fiscal_year, None)),
                       (c.quarters, lambda v: (v.metric, v.fiscal_year, v.quarter))):
         count: dict[tuple, int] = defaultdict(int)
         for v in rows:
             count[key(v)] += v.is_default
         for (m, fy, q), n in count.items():
-            if n != 1:
+            if n != 1 and (m, fy, q) not in unresolved:  # those: see unresolved_quarters
                 out.append(Finding("error", "one default", c.cik, m, fy, q, f"{n} defaults"))
     return out
+
+
+def unresolved_quarters(c: CleanedCompany) -> list[Finding]:
+    """A quarter whose only reported values show evidence of a filer error
+    (trust 0) and that cannot be derived has no default: it stays empty
+    until a person reviews it (fix the rule, or accept it as empty in
+    exceptions.toml with a reason)."""
+    groups = defaultdict(list)
+    for v in c.quarters:
+        groups[v.metric, v.fiscal_year, v.quarter].append(v)
+    return [Finding("error", "unresolved quarter", c.cik, m, fy, q,
+                    f"no trusted value; rejected: " + "; ".join(f"{v.value:,} ({v.note})" for v in vs))
+            for (m, fy, q), vs in groups.items() if all(v.trust == 0 for v in vs)]
 
 
 def filings_consistent(c: CleanedCompany) -> list[Finding]:
@@ -164,7 +179,9 @@ def sign_flip(c: CleanedCompany) -> list[Finding]:
             groups[m, fy, q].extend(vs)
     out = []
     for (m, fy, q), vs in groups.items():
-        default = _latest(vs)
+        default = _latest(vs) if q is None else _served_version(c, m, fy, q)
+        if default is None:  # a derived or adjusted quarter: never_negative covers it
+            continue
         flipped = [v for v in vs if v.value * default.value < 0
                    and not _differ(abs(v.value), abs(default.value), 0.05)
                    and abs(v.value) >= MIN_AMOUNT]
@@ -209,9 +226,20 @@ def chosen_tag_too_small(c: CleanedCompany, catalog: dict[str, Metric]) -> list[
 # --- Quarters ---------------------------------------------------------------------
 
 
+def _served_version(c: CleanedCompany, m: str, fy: int, q: int):
+    """The reported version behind the quarterly default we serve, or None if
+    the default is derived or adjusted."""
+    d = next((v for v in c.quarters if v.is_default and v.metric == m
+              and v.fiscal_year == fy and v.quarter == q), None)
+    if d is None or d.kind != "reported":
+        return None
+    vs = c.named_quarterly.get((m, fy, q, 3), []) + c.named_quarterly.get((m, fy, q, 0), [])
+    return next((v for v in vs if v.accn in d.accns and v.value == d.value), None)
+
+
 def quarter_from_another_period(c: CleanedCompany, catalog: dict[str, Metric]) -> list[Finding]:
-    """A quarterly default from a 10-K's quarterly table that does not match the
-    company's 10-Q for that quarter.
+    """A quarterly default (the version we serve) from a 10-K's quarterly table
+    that does not match the company's 10-Q for that quarter.
 
     Error if the value equals a value reported for a different period of the
     same metric (filer error: Amazon's FY2012 10-K swapped its 2011 and 2012
@@ -228,8 +256,8 @@ def quarter_from_another_period(c: CleanedCompany, catalog: dict[str, Metric]) -
     for (m, fy, q, months), vs in c.named_quarterly.items():
         if months != 3 or catalog[m].unit != "USD":
             continue
-        default = _latest(vs)
-        if default.form not in ANNUAL_FORMS:
+        default = _served_version(c, m, fy, q)
+        if default is None or default.form not in ANNUAL_FORMS:
             continue
         tenq = {v.value for v in vs if v.form not in ANNUAL_FORMS}
         if default.value in tenq:
@@ -415,7 +443,10 @@ def _is_scale(factor: float) -> bool:
 
 def mixed_basis(c: CleanedCompany) -> list[Finding]:
     """Two neighbouring periods whose defaults come from different filings
-    must be on the same basis. Evidence: a filing that reports both periods.
+    must be on the same basis. Evidence: every filing that reports both
+    periods, one vote each. Error if most disagree; warning if the filings
+    split evenly (they contradict each other, e.g. Amazon's FY2012 10-K
+    swapped two years); nothing if most agree.
     If the defaults' ratio differs from that filing's ratio by a split-sized
     factor (per-share values and share counts) or by about 1,000x (any
     metric), the series mixes bases.
@@ -449,18 +480,29 @@ def mixed_basis(c: CleanedCompany) -> list[Finding]:
         both = [v for v in periods[m, fy, q] if before.get(v.accn) and v.value * before[v.accn] > 0]
         if not both:
             continue
-        witness = _latest(both)
-        factor = (d1.value / d0.value) / (witness.value / before[witness.accn])
-        if _is_scale(factor):
-            what = "scale error (factor " + (f"{factor:,.0f}" if abs(factor) >= 1 else f"1/{1 / factor:,.0f}") + ")"
-        elif m in PER_SHARE and not 1 / SPLIT_LIMIT <= factor <= SPLIT_LIMIT:
-            what = f"mixed share basis (stock split? factor {factor:.2f})"
-        else:
+        # Every filing that reports both periods votes; which filings vote is fixed
+        # by the raw data, never chosen by how well they match our defaults.
+        def off_by(w):
+            return (d1.value / d0.value) / (w.value / before[w.accn])
+
+        def problem(f):
+            if _is_scale(f):
+                return "scale error (factor " + (f"{f:,.0f}" if abs(f) >= 1 else f"1/{1 / f:,.0f}") + ")"
+            if m in PER_SHARE and not 1 / SPLIT_LIMIT <= f <= SPLIT_LIMIT:
+                return f"mixed share basis (stock split? factor {f:.2f})"
+            return None
+
+        against = [w for w in both if problem(off_by(w))]
+        if 2 * len(against) < len(both):  # most filings agree with our two defaults
             continue
+        witness = _latest(against)
+        tie = 2 * len(against) == len(both)
         label = f"FY{fy - 1}" + (f" Q{q}" if q else "")
-        out.append(Finding("error", "mixed basis", c.cik, m, fy, q,
-                           f"{what}: {label} {d0.value:,} ({accn0}) vs {d1.value:,} ({accn1}); "
-                           f"filing {witness.accn} gives {before[witness.accn]:,} and {witness.value:,}"))
+        out.append(Finding("warning" if tie else "error", "mixed basis", c.cik, m, fy, q,
+                           f"{problem(off_by(witness))}: {label} {d0.value:,} ({accn0}) vs "
+                           f"{d1.value:,} ({accn1}); {len(against)} of {len(both)} filings with both "
+                           f"periods disagree, e.g. {witness.accn} gives {before[witness.accn]:,} and "
+                           f"{witness.value:,}" + ("; the filings contradict each other" if tie else "")))
     return out
 
 
@@ -601,7 +643,7 @@ def golden_values(c: CleanedCompany, golden: list[dict]) -> list[Finding]:
 
 def run_checks(c: CleanedCompany, catalog: dict[str, Metric], golden: list[dict]) -> list[Finding]:
     findings = [
-        *one_default(c), *filings_consistent(c), *traceable(c, catalog),
+        *one_default(c), *unresolved_quarters(c), *filings_consistent(c), *traceable(c, catalog),
         *never_negative(c), *sign_flip(c), *chosen_tag_too_small(c, catalog),
         *quarter_from_another_period(c, catalog), *derived_quarter_same_era(c),
         *derivation_matches_reported(c, catalog), *period_dates(c, catalog),
