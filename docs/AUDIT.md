@@ -238,7 +238,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I11 | bug (found by the gate, Dec 12) | High | 6 defaults with the wrong sign | A later filing flips the sign and becomes the default |
 | I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
 | I13 | bug, **fixed Dec 12** | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
-| I14 | bug (found Dec 12) | High | Nike total liabilities FY2014, FY2015, FY2017 Q1 (18.5B of 18.6B assets) | The formula's "equity incl. minority owners" value in those filings is a small sub-item |
+| I14 | bug, **fixed Dec 16** | High | Nike total liabilities FY2014, FY2015, FY2017 Q1 (18.5B of 18.6B assets) | The formula's "equity incl. minority owners" value in those filings is a small sub-item |
 | I15 | design (found Dec 15) | Medium | Annual `mark_defaults`, quarterly trust levels (D019), scale `apply_to_annual`, split `_adjust` | Four places choose the default version, each with its own rule; annual has no "proven wrong, never used" step (I11 needs one) |
 | I16 | design (found Dec 15) | High | 118 10-K table quarters differ >1% from every 10-Q; in 38 the same 10-K also changed that year's full-year value | "10-Q first" (D019) can keep the original quarter when the 10-K restated it, so quarters and year sit on different bases |
 | I17 | design (found Dec 15) | Medium | 1,404 of 1,472 "confirmed" 10-K table values are confirmed only by the next 10-K repeating its own table | A company repeating its own number is not independent confirmation |
@@ -494,6 +494,13 @@ errors: 5 Oracle interest expense (negative sign in its FY2010 filings),
 4 Nike balance sheet (I14), 3 sign flip (I11: Walmart 1, Amazon 2),
 1 IBM Q4 (spin-off between the 9 months and the restated year), 1 Exxon Q4
 (possibly real). 242 tests pass.
+
+**After fixing I14 (Nike liabilities, Dec 16, D021 extended):** 10 of 15
+pass (+ Nike). 10 errors: 5 Oracle interest expense, 3 sign flip (I11),
+1 IBM Q4, 1 Exxon Q4. Before/after over all 75,581 versions: only Nike
+total_liabilities changed (8 versions; 6 defaults, e.g. FY2014 18,509M →
+7,770M); 4 errors removed, 0 added; 3 false "restated" notes gone. 244
+tests pass.
 
 **Root causes of the 11 never-negative errors (investigated Dec 12, not yet
 fixed):** 4 J&J R&D Q4 values are a side effect of I3 (wrong tag). 5 Oracle

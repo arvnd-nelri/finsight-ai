@@ -612,6 +612,20 @@ pairs live in `annual.PART_TAGS`; for now one pair:
 ResearchAndDevelopmentExpense ⊇ ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost.
 Applies to annual and quarterly values (both use `map_to_metrics`).
 
+Extended Dec 16 (bug I14): the rule also applies to formula inputs. If an
+input tag is smaller than its part, that formula is skipped and the next
+one is tried. Second pair:
+StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest ⊇
+StockholdersEquity. Nike's 2015-2017 filings put its accumulated other
+comprehensive income (85M, 1,246M, 399M) under the "including minority
+owners" tag, so liabilities came out as 18.5B instead of 7.77B. Not a
+strict identity: minority owners' equity can be slightly negative. The
+next total_liabilities formula subtracts MinorityInterest itself, so the
+result is the same when that is tagged. Rejected: choosing the formula
+that makes the balance sheet balance (circular, because the gate checks
+exactly that) and reordering the formulas (overstates liabilities for
+companies with minority owners, e.g. Walmart by 6.3B).
+
 Reason:
 J&J uses ResearchAndDevelopmentExpense for a small separate line since its
 FY2023 10-K (0, 483M, 1.84B, 109M) and reports its R&D total (14.1B-17.2B)

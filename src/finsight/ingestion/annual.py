@@ -32,15 +32,22 @@ from finsight.catalog.coverage import ANNUAL_DAYS
 
 ANNUAL_FORMS = frozenset({"10-K", "10-K/A"})
 
-# A total can never be smaller than one of its parts (bug I3). Broader tag ->
-# catalog tags the US-GAAP taxonomy defines as a part of it. If one filing
-# gives the broader tag a smaller value than a part for the same period, the
-# broader tag is not the total there and the next catalog tag is tried.
-# Example: J&J uses ResearchAndDevelopmentExpense for a small separate line
-# (FY2023: 483M) and reports its R&D total (15,085M) under the "excluding
-# acquired in-process cost" tag.
+# A total can never be smaller than one of its parts (bugs I3, I14; D021).
+# Broader tag -> tags the US-GAAP taxonomy defines as a part of it. If one
+# filing gives the broader tag a smaller value than a part for the same
+# period, the broader tag is not the total there: as a metric tag, the next
+# catalog tag is tried; as a formula input, the next formula.
+# - J&J uses ResearchAndDevelopmentExpense for a small separate line
+#   (FY2023: 483M) and reports its R&D total (15,085M) under the "excluding
+#   acquired in-process cost" tag.
+# - Nike's 2015-2017 filings put its accumulated other comprehensive income
+#   (FY2014: 85M) under the "equity including minority owners" tag, which
+#   should be at least its owners' equity (10,824M). Minority owners' equity
+#   can be slightly negative; the next total_liabilities formula subtracts
+#   MinorityInterest itself, so the result is the same when it is tagged.
 PART_TAGS: dict[str, tuple[str, ...]] = {
     "ResearchAndDevelopmentExpense": ("ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",),
+    "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest": ("StockholdersEquity",),
 }
 
 
@@ -210,27 +217,31 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
         form, filed = filings[accn]
         result = None
         passed_over: list[str] = []
-        for tag in m.tags:
+
+        def usable(tag: str) -> Fact | None:
+            """The filing's fact for this tag, unless it is smaller than one of its
+            own parts there (then it is not the total; the reason is recorded)."""
             fact = lookup.get((tag, accn, start, end))
             if fact is None:
-                continue
+                return None
             part = next((p for t in PART_TAGS.get(tag, ())
                          if (p := lookup.get((t, accn, start, end))) and p.value > fact.value), None)
             if part is not None:
                 passed_over.append(f"{tag} = {fact.value:,} is smaller than its part {part.tag} = "
                                    f"{part.value:,} in the same filing, so it is not the total")
-                continue
-            result = MetricValue(name, start, end, fact.value, accn, form, filed,
-                                 "reported", tag, fiscal_year(end), note="; ".join(passed_over))
-            break
+                return None
+            return fact
+
+        for tag in m.tags:
+            if fact := usable(tag):
+                result = MetricValue(name, start, end, fact.value, accn, form, filed,
+                                     "reported", tag, fiscal_year(end), note="; ".join(passed_over))
+                break
         else:
             for formula in m.formulas:
                 total: int | float = 0
                 for sign, term in formula_terms(formula):
-                    if term in catalog:
-                        part = resolve(term, accn, start, end)
-                    else:
-                        part = lookup.get((term, accn, start, end))
+                    part = resolve(term, accn, start, end) if term in catalog else usable(term)
                     if part is None:
                         break
                     total += sign * part.value

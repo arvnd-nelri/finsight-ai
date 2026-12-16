@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from finsight.catalog import load_catalog
+from finsight.catalog import formula_terms, load_catalog
 from finsight.ingestion.annual import (
     PART_TAGS,
     Fact,
@@ -446,12 +446,42 @@ def test_part_rule_does_not_depend_on_input_order(rd_catalog):
     assert map_to_metrics(facts, rd_catalog) == map_to_metrics(facts[::-1], rd_catalog)
 
 
-def test_part_tags_follow_their_total_in_the_real_catalog():
-    # The rule can only fall back to a part that the same metric lists after the total.
+def test_part_tags_have_a_fallback_in_the_real_catalog():
+    # Wherever a total with a part rule is used (as a tag or in a formula), the
+    # metric must have another tag or formula without it to fall back on.
     catalog = load_catalog()
-    for total, parts in PART_TAGS.items():
-        [metric] = [m for m in catalog.values() if total in m.tags]
-        for part in parts:
-            assert part in metric.tags
-            assert metric.tags.index(part) > metric.tags.index(total)
+    for total in PART_TAGS:
+        users = []
+        for m in catalog.values():
+            uses = [x == total for x in m.tags] + [
+                total in {t for _, t in formula_terms(f)} for f in m.formulas]
+            if any(uses):
+                users.append(m.name)
+                assert not all(uses), m.name
+        assert users, f"{total} is not used by the catalog"
 
+
+def test_formula_input_smaller_than_its_part_moves_to_the_next_formula(map_catalog):
+    # Nike FY2014: "equity incl. minority owners" holds 85M (really its accumulated
+    # other comprehensive income), less than its owners' equity part (10,824M).
+    values = by_metric(map_to_metrics([
+        bal("LiabilitiesAndStockholdersEquity", 18_594),
+        bal("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", 85),
+        bal("StockholdersEquity", 10_824),
+    ], map_catalog))
+    v = values["total_liabilities", "A1"]
+    assert (v.value, v.kind) == (7_770, "derived")
+    assert v.source == "LiabilitiesAndStockholdersEquity - StockholdersEquity"
+    assert "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest = 85 is smaller" in v.note
+
+
+def test_formula_input_at_least_its_part_is_used(map_catalog):
+    # The normal case: equity incl. minority owners = owners' equity + minority owners.
+    values = by_metric(map_to_metrics([
+        bal("LiabilitiesAndStockholdersEquity", 1_000),
+        bal("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", 420),
+        bal("StockholdersEquity", 400),
+    ], map_catalog))
+    v = values["total_liabilities", "A1"]
+    assert (v.value, v.note) == (580, "")
+    assert "IncludingPortion" in v.source

@@ -8,9 +8,9 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Path B: next error group. Remaining 14 errors: Oracle negative interest (5), Nike balance sheet (4, I14), sign flips (3, I11: Walmart 1, Amazon 2), IBM Q4 (1), Exxon Q4 (1). Shared default-selection cleanup comes before the sign fixes |
-| **Blockers** | Validation gate fails 6 of 15 companies (14 errors); data is loaded only after it passes |
-| **Last updated** | December 15, 2026 |
+| **Next step** | Path B: 10 errors left: Oracle negative interest (5), sign flips (3, I11: Walmart 1, Amazon 2), IBM Q4 (1), Exxon Q4 (1). Shared default-selection cleanup comes before the sign fixes |
+| **Blockers** | Validation gate fails 5 of 15 companies (10 errors); data is loaded only after it passes |
+| **Last updated** | December 16, 2026 |
 
 ## Milestone Overview
 
@@ -662,3 +662,10 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   r_and_d changed; 9 errors removed, none added. Gate: 9 of 15 pass, 14
   errors. 242 tests pass (7 new). Correction: Amazon has 2 errors, not 3
   as said in chat earlier.
+
+### December 16, 2026
+- Fixed I14 (D021 extended to formula inputs): Nike's "equity including
+  minority owners" tag held its accumulated other comprehensive income, so
+  liabilities were 18.5B instead of 7.77B (FY2014). Only Nike's
+  total_liabilities changed (6 defaults); 4 errors removed, none added.
+  Gate: 10 of 15 pass, 10 errors. 244 tests pass (2 new, 1 updated).
