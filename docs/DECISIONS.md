@@ -767,3 +767,37 @@ querying `metric_values` directly; the read-only AI user of Milestone 3 must
 get access to the views only. For split-adjusted values the receipt names the
 report of the number, not the reports that show the split. Which view shape
 works best for Text-to-SQL is to be measured in Milestone 3.
+
+## D025 — Revenue Is the Total, Not Contract Revenue
+
+Date: December 16, 2026
+
+Decision:
+The `revenue` metric takes the SEC tag `Revenues` first and contract revenue
+(`RevenueFromContractWithCustomerExcludingAssessedTax`) second; this replaces
+the tag order of D008. `Revenues` is passed over only if it is less than half
+of contract revenue in the same filing and period (`MIN_SHARE_OF_PART`). The
+gate reports an error when the revenue served is below the `Revenues` value
+of its own filing.
+
+Reason:
+People mean total revenue. Contract revenue leaves out Walmart's membership
+income, Pfizer's alliance revenue (FY2021: 10% of the total) and part of
+Exxon's revenue, and only in some years, so trends were wrong too (bug I10).
+
+Evidence:
+CY2025 frames, 569 companies with both tags in one filing: total equal in
+261, larger in 268, smaller in 40. Of those 40, 17 are at least half (a real
+total after e.g. hedging losses: Consolidated Edison, Dominion) and 23 are
+less than half (a side item: BNSF 105M vs 23,421M).
+
+Alternatives:
+B. The strict rule of D021 ("a total is never smaller than its part"): wrong
+   for revenue, as the 17 companies show.
+C. Always the larger value: also wrong for those 17.
+
+Trade-offs:
+One half is a judgement; in the 2025 data only 4 companies lie between 50%
+and 90%. Gross profit calculated as revenue - cost of revenue now includes
+membership income for Walmart (FY2024 157,983M). A filing that puts a sales
+line under `Revenues` is not detected (I22).

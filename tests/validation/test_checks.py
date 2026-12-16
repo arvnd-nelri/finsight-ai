@@ -29,6 +29,7 @@ from finsight.validation.checks import (
     one_default,
     period_dates,
     quarter_from_another_period,
+    revenue_below_total,
     scale_corrections,
     sign_corrections,
     sign_flip,
@@ -139,6 +140,22 @@ def test_inputs_must_add_up_and_be_in_the_raw_file():
                 replace(q4, accns=("K25", "Q1")),  # a filing without its number
                 replace(q4, inputs=())):
         assert [f.level for f in inputs_traceable(company(quarters=[bad], raw=raw))] == ["error"]
+
+
+def test_revenue_below_the_total_of_its_own_filing_is_an_error():
+    contract = "RevenueFromContractWithCustomerExcludingAssessedTax"
+    total = [Fact("Revenues", "USD", FY_START, FY_END, 81, "K25", "10-K", date(2025, 7, 30))]
+    served = year("revenue", 73, source=contract)
+    assert levels(revenue_below_total(company(annual=[served], facts=total))) == [
+        ("error", "revenue below total", "revenue", 2025, None)]
+    # Q4 = year - 9 months, calculated from the contract revenue of the year.
+    q4 = replace(qrow("revenue", 4, 20, kind="derived"),
+                 inputs=(Input("K25", contract, FY_START, FY_END, 1, 73, 73),))
+    assert levels(revenue_below_total(company(quarters=[q4], facts=total))) == [
+        ("error", "revenue below total", "revenue", 2025, 4)]
+    for fine in (year("revenue", 81), year("revenue", 73, source=contract, default=False),
+                 year("revenue", 73, accn="K24", source=contract)):  # another filing
+        assert revenue_below_total(company(annual=[fine], facts=total)) == []
 
 
 # --- sign flip --------------------------------------------------------------------

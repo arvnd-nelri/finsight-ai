@@ -35,9 +35,11 @@ statement = "income"
 period_type = "duration"
 unit = "USD"
 subtractable = true
+# The total first: contract revenue leaves out e.g. Walmart's membership fees
+# and Pfizer's alliance revenue (bug I10, D025).
 tags = [
-    "RevenueFromContractWithCustomerExcludingAssessedTax",
     "Revenues",
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
     "RevenueFromContractWithCustomerIncludingAssessedTax",
     "SalesRevenueNet",
 ]

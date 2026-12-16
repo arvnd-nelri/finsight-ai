@@ -234,7 +234,8 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I7 | catalog gap | Low | Microsoft short-term investments FY2009–FY2017 | Older tag not in catalog |
 | I8 | design | Low | Unchanged quarterly values | Default cites the latest copy, not the first report |
 | I9 | design, **fixed Dec 16** | Low | 11,802 per-share values | Stored as binary floats; exact `numeric` in the database (D024) |
-| I10 | open question | Low | Revenue definition (e.g. Exxon) | Contract revenue vs total revenues |
+| I10 | bug, **fixed Dec 16** | High | 14 yearly and 53 quarterly revenues too low, among them Walmart FY2017-FY2026 (about 1%), Exxon FY2017-FY2019 (3-4%), Pfizer FY2021 (10%) | The contract-revenue tag comes first in the catalog, although the same filing also gives the larger `Revenues` total |
+| I22 | open (found Dec 16) | Medium | Exxon revenue FY2017 Q1-Q4 and FY2018 Q1-Q2, about 2-3% below the yearly definition | Its 2018 10-Qs put the sales line, not the total, under `Revenues`; the quarters do not add up to the year (warning) |
 | I11 | bug, **fixed Dec 16** | High | Wrong sign: Walmart FY2009 and Amazon FY2013 Q4 income tax, Oracle FY2008-09 interest expense | A later filing flips the sign and becomes the default |
 | I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
 | I13 | bug, **fixed Dec 12** | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
@@ -358,7 +359,16 @@ Medium).**
   the JSON.
 
 **I10. Revenue definition (open question, Low).**
-- Already listed for task 2.6.
+- Seen again on Dec 16 while reading the loaded database. In 14 company-years
+  the default is contract revenue while the same filing tags a larger
+  `Revenues`: Pfizer FY2021 73,636M vs 81,288M, Walmart FY2024 642,637M vs
+  648,125M, Exxon FY2018 279,332M vs 290,212M. It also breaks trends: only
+  some Exxon and Pfizer years are affected. 53 quarters had the same problem.
+- The gate does not catch it: "chosen tag too small" needs a factor of 2.
+- **Fixed (D025):** `Revenues` first, unless it is less than half of contract
+  revenue in the same filing. 114 defaults changed (67 revenue, 47 Walmart
+  and Pfizer gross profit), no others. New gate check "revenue below total":
+  67 errors on the old order, 0 now. 15 of 15 pass. Left open: I22.
 
 **I11. Sign errors in filings (bug, High; found by the validation gate on
 Dec 12).**
@@ -537,6 +547,11 @@ with the sign review switched off, the gate reports the 7 wrong values. The
 income-tax maths alone is not proof: it also "disagrees" with Pfizer FY2012
 and FY2013 and J&J FY2021, whose only sign is positive; the likely reason is
 income from discontinued businesses (not checked in the filings). 273 tests pass.
+
+**After fixing I10 (revenue total, Dec 16, D025):** 15 of 15 pass. Pfizer
+FY2021 revenue 73,636M → 81,288M, Walmart FY2024 642,637M → 648,125M, Exxon
+FY2018 279,332M → 290,212M. Warnings: 10 removed, 3 added (Exxon, I22). 291
+tests pass.
 
 **Root causes of the 11 never-negative errors (investigated Dec 12, not yet
 fixed):** 4 J&J R&D Q4 values are a side effect of I3 (wrong tag). 5 Oracle

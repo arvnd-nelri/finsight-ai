@@ -446,6 +446,19 @@ def test_part_rule_does_not_depend_on_input_order(rd_catalog):
     assert map_to_metrics(facts, rd_catalog) == map_to_metrics(facts[::-1], rd_catalog)
 
 
+@pytest.mark.parametrize("total, contract, used", [
+    (81_288, 73_636, 81_288),  # Pfizer FY2021: the total includes other revenue
+    (16_918, 17_049, 16_918),  # Consolidated Edison: a real total can be a little smaller
+    (50, 100, 50),  # exactly half is still the total
+    (105, 23_421, 23_421),  # BNSF: the general tag holds a small side item
+])
+def test_revenue_is_the_total_unless_it_is_far_too_small(total, contract, used):
+    catalog = {"revenue": load_catalog()["revenue"]}
+    [v] = map_to_metrics([f("Revenues", total), f("RevenueFromContractWithCustomerExcludingAssessedTax", contract)],
+                         catalog)
+    assert v.value == used and bool(v.note) == (used == contract)
+
+
 def test_part_tags_have_a_fallback_in_the_real_catalog():
     # Wherever a total with a part rule is used (as a tag or in a formula), the
     # metric must have another tag or formula without it to fall back on.

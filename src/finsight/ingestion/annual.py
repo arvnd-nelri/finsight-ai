@@ -48,7 +48,14 @@ ANNUAL_FORMS = frozenset({"10-K", "10-K/A"})
 PART_TAGS: dict[str, tuple[str, ...]] = {
     "ResearchAndDevelopmentExpense": ("ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",),
     "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest": ("StockholdersEquity",),
+    "Revenues": ("RevenueFromContractWithCustomerExcludingAssessedTax",),
 }
+# Total revenues can be a little smaller than contract revenue (hedging
+# losses, regulated utilities), so only a far too small one is passed over
+# (D025). CY2025 filings of 569 companies with both tags: total larger or
+# equal in 529; smaller but at least half in 17 (Consolidated Edison 16,918M
+# vs 17,049M); less than half in 23 (BNSF 105M vs 23,421M: a side item).
+MIN_SHARE_OF_PART = {"Revenues": 0.5}  # every other tag: 1
 
 
 @dataclass(frozen=True)
@@ -251,8 +258,9 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
             fact = lookup.get((tag, accn, start, end))
             if fact is None:
                 return None
+            share = MIN_SHARE_OF_PART.get(tag, 1)
             part = next((p for t in PART_TAGS.get(tag, ())
-                         if (p := lookup.get((t, accn, start, end))) and p.value > fact.value), None)
+                         if (p := lookup.get((t, accn, start, end))) and fact.value < share * p.value), None)
             if part is not None:
                 passed_over.append(f"{tag} = {fact.value:,} is smaller than its part {part.tag} = "
                                    f"{part.value:,} in the same filing, so it is not the total")

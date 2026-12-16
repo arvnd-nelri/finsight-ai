@@ -39,10 +39,10 @@ def test_a_tag_maps_to_one_meaning(catalog):
     assert {t for t, n in seen.items() if n > 1} <= shared_ok
 
 
-def test_revenue_tags_follow_d008_priority(catalog):
-    assert catalog["revenue"].tags[:2] == (
-        "RevenueFromContractWithCustomerExcludingAssessedTax",
+def test_revenue_takes_the_total_before_contract_revenue(catalog):
+    assert catalog["revenue"].tags[:2] == (  # D025, replaces the order in D008
         "Revenues",
+        "RevenueFromContractWithCustomerExcludingAssessedTax",
     )
 
 

@@ -17,7 +17,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from finsight.catalog import Metric, formula_terms
-from finsight.ingestion.annual import ANNUAL_FORMS, wanted_tags
+from finsight.ingestion.annual import ANNUAL_FORMS, inputs_of, wanted_tags
 from finsight.ingestion.annual_checks import check_annual
 from finsight.ingestion.pipeline import CleanedCompany
 
@@ -369,6 +369,27 @@ def chosen_tag_too_small(c: CleanedCompany, catalog: dict[str, Metric]) -> list[
                 seen.add((v.metric, v.accn, v.end))
                 out.append(Finding("error", "chosen tag too small", c.cik, v.metric, v.fiscal_year, None,
                                    f"{v.source} = {v.value:,} but {t} = {x:,} in filing {v.accn} ({v.end})"))
+    return out
+
+
+def revenue_below_total(c: CleanedCompany) -> list[Finding]:
+    """The revenue we serve, or a year-to-date figure it is calculated from, is
+    smaller than the total revenues the same filing reports for the same
+    period (Pfizer FY2021: contract revenue 73,636 million, total 81,288
+    million, bug I10). Compared with the raw numbers, not with our tag order."""
+    total = {(f.accn, f.start, f.end): f.value for f in [*c.annual_facts, *c.quarterly_facts]
+             if f.tag == "Revenues"}
+    out = []
+    for v in [*c.annual, *c.quarters]:
+        if v.metric != "revenue" or not v.is_default:
+            continue
+        for i in inputs_of(v) if v.inputs or hasattr(v, "accn") else ():
+            t = total.get((i.accn, i.start, i.end))
+            if t is not None and t > i.as_filed:
+                out.append(Finding("error", "revenue below total", c.cik, "revenue", v.fiscal_year,
+                                   getattr(v, "quarter", None),
+                                   f"{i.tag} = {i.as_filed:,} but Revenues = {t:,} in filing {i.accn}"))
+                break
     return out
 
 
@@ -833,7 +854,7 @@ def run_checks(c: CleanedCompany, catalog: dict[str, Metric], golden: list[dict]
     findings = [
         *one_default(c), *unresolved_quarters(c), *unresolved_scale(c), *scale_corrections(c),
         *filings_consistent(c), *traceable(c, catalog), *inputs_traceable(c),
-        *never_negative(c), *sign_flip(c), *sign_corrections(c), *chosen_tag_too_small(c, catalog),
+        *never_negative(c), *sign_flip(c), *sign_corrections(c), *chosen_tag_too_small(c, catalog), *revenue_below_total(c),
         *quarter_from_another_period(c, catalog), *derived_quarter_same_era(c),
         *derivation_matches_reported(c, catalog), *period_dates(c, catalog),
         *quarters_add_up(c, catalog), *accounting_rules(c), *sudden_jumps(c),

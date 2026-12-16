@@ -8,7 +8,7 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Look at Microsoft's rows in the database with the user, then load the other 14 companies and confirm the company list (2.9). Then 2.6 (compare values with the filed reports) and 2.7 (basic SQL). Known, not blocking: I21 (Apple FY2017 depreciation tag), I15-I19 |
+| **Next step** | Write the list of about 15 real questions with correct answers and run them on the database (2.7), compare values with the filed reports (2.6), confirm the company list (2.9). Known: I21 (Apple FY2017 depreciation tag), I22 (Exxon 2017-18 quarterly revenue), I15-I19 |
 | **Blockers** | None |
 | **Last updated** | December 16, 2026 |
 
@@ -76,7 +76,7 @@ analytical SQL works.
 | 2.3b | Build the metric catalog | Done | 40 metrics in `src/finsight/catalog/metrics.toml` (D010, D011, D012), measured across 2,057 large non-financial companies and spot-checked on 15 companies' own 10-Ks (results below). Re-runnable with `scripts/check_catalog_coverage.py` (`finsight.catalog.coverage`, frames download in `finsight.ingestion.sec`); 70 tests pass |
 | 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
-| 2.5 | Load into PostgreSQL | In progress | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views built (D024, `finsight.db`, `scripts/load_database.py`); Microsoft loaded: 6,000 values, 69 filings, 66 of 66 hand-checked values match in the database. 14 companies still to load |
+| 2.5 | Load into PostgreSQL | Done | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views (D024, `finsight.db`, `scripts/load_database.py`). All 15 companies loaded Dec 16: 75,586 values (44,514 in use), 1,021 filings, 44 MB; 66 of 66 hand-checked values match in the database |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
 | 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year. Proposed (Dec 16): a saved list of about 15 real user questions with correct answers, run against the database to find design drawbacks; reused to test Text-to-SQL (Milestone 3) and the evaluation (Milestone 6) |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
@@ -720,3 +720,11 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   the filed numbers behind every value (`Input`); the gate checks all of
   them against the raw SEC file. No value changed (75,586 versions
   compared). Loaded Microsoft only. 286 tests pass (13 new).
+- Loaded all 15 companies (code version 63550df). Reading the result showed
+  that 14 yearly revenues are too low (I10, now High): Walmart, Exxon and
+  Pfizer file contract revenue and a larger total, and we take the first.
+- Fixed I10 (D025): total revenue first. Checked the rule on 569 companies
+  before using it; the strict "total is never smaller" rule proposed first
+  would have been wrong for 17 of them. 114 defaults changed (67 revenue, 47
+  gross profit). New gate check. 15 of 15 pass, 291 tests pass (5 new).
+  Reloaded all 15 companies.
