@@ -598,3 +598,33 @@ New decisions should include:
 - Alternatives considered
 - Trade-offs
 - Status
+
+## D021 — A Total Is Never Smaller Than Its Part (Tag Choice)
+
+Date: December 15, 2026
+
+Decision:
+When the catalog's first tag for a metric is a broader total and the same
+filing gives it a smaller value than a tag the US-GAAP taxonomy defines as
+a part of it, for the same period, that tag is not the total there: pass it
+over, use the next catalog tag, and record why (`note` on the value). The
+pairs live in `annual.PART_TAGS`; for now one pair:
+ResearchAndDevelopmentExpense ⊇ ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost.
+Applies to annual and quarterly values (both use `map_to_metrics`).
+
+Reason:
+J&J uses ResearchAndDevelopmentExpense for a small separate line since its
+FY2023 10-K (0, 483M, 1.84B, 109M) and reports its R&D total (14.1B-17.2B)
+under the "excluding" tag. "First tag wins" stored R&D 30x too small and
+made Q4 about -10B (bug I3, 9 gate errors).
+
+Alternatives:
+A. Put the "excluding" tag first: wrong for companies whose general tag is
+   the real total (they would get the smaller number).
+C. A J&J-only exception: does not scale.
+
+Trade-offs:
+Only pairs listed in `PART_TAGS` are checked; new pairs need evidence before
+they are added. The rule compares values inside one filing only, so it is
+direct evidence (the company's own numbers), not a guess.
+

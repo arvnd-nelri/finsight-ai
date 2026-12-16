@@ -211,7 +211,7 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
     def row(v: MetricValue, fy: int, q: int) -> QuarterValue:
         level, note = trust.get(id(v), (3 if v.form in QUARTERLY_FORMS else 2, ""))
         return QuarterValue(v.metric, fy, q, v.end, v.value, "reported", v.source, (v.accn,),
-                            v.filed, trust=level, note=note)
+                            v.filed, trust=level, note="; ".join(n for n in (note, v.note) if n))
 
     def ytd(metric: str, fy: int, q: int) -> list[MetricValue]:
         """Every version of the year-to-date total through quarter q (Q4: the

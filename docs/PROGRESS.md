@@ -8,9 +8,9 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Fix the 11 never-negative errors and I3 (J&J R&D tag); then I11 (sign typos), I14 (Nike liabilities) |
-| **Blockers** | Validation gate fails 7 of 15 companies (23 errors from bugs I3, I11, I14 and never-negative values); data is loaded only after it passes |
-| **Last updated** | December 12, 2026 |
+| **Next step** | Path B: next error group. Remaining 14 errors: Oracle negative interest (5), Nike balance sheet (4, I14), sign flips (3, I11: Walmart 1, Amazon 2), IBM Q4 (1), Exxon Q4 (1). Shared default-selection cleanup comes before the sign fixes |
+| **Blockers** | Validation gate fails 6 of 15 companies (14 errors); data is loaded only after it passes |
+| **Last updated** | December 15, 2026 |
 
 ## Milestone Overview
 
@@ -626,3 +626,39 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
 ### Before November 21, 2026
 - Created the `finsight-ai` project folder and the first `CLAUDE.md`.
 - Created `.venv` and `scripts/start-notion-mcp.sh` (November 20).
+
+### December 15, 2026
+- Agreed: fix all 23 remaining gate errors before building the database
+  tables (rather than loading the 8 passing companies first). The 6-table
+  design (separate yearly and quarterly value tables) is still waiting for
+  approval. Next: I3 (J&J R&D tag).
+- User chose "rule first": unify how defaults are chosen before more bug
+  fixes, aiming at thousands of companies, not just the 15. Reviewed the code
+  and measured the current rules on the 15 companies; findings recorded as
+  I16-I19 in AUDIT.md. Proposed a 5-step design (collect, review, select,
+  rebase, audit) and a phased plan; not built.
+- Approved Phase 0 + 1 with conditions: the gate stays independent of
+  cleaning decisions; keep originals, corrected and rebased values, factors,
+  reference dates and full provenance; the baseline covers every version,
+  default, value, missing value, source reference and gate result; results
+  must not depend on input order or repeated runs; stay compatible with
+  downstream code; no abstraction without clear benefit; no new correction
+  rules. For Phase 2 and later testing: an amended filing is not automatic
+  proof that earlier numbers were wrong; significant digits alone may not
+  prove a match is coincidence; SEC frame agreement is a comparison metric,
+  not ground truth; the 100-company hand check samples accepted numbers too.
+- Paused all work: several recent decisions came through prompts relayed
+  from ChatGPT that the user had not read. Next: a short catch-up, then the
+  user decides the next step. Nothing was reverted; the four fixes stay.
+- Catch-up done (5 parts, plain English). User chose path B: fix the
+  remaining errors first, tidy up only when a fix needs it, then build the
+  database; reason: it is the standard approach and the clearer interview
+  story. Investigated I3: only J&J reports both R&D tags among the 15; in
+  all 9 shared filing-periods the general tag (0 to 1.84B) is smaller than
+  the "excluding acquired in-process" tag (14.1B to 17.2B).
+- Fixed I3 (D021): a total tag smaller than its own part in the same filing
+  is passed over, with a note. J&J R&D FY2023 483M → 15,085M; FY2023 Q4
+  −10,122M → 4,480M. Before/after diff of all 75,581 versions: only J&J
+  r_and_d changed; 9 errors removed, none added. Gate: 9 of 15 pass, 14
+  errors. 242 tests pass (7 new). Correction: Amazon has 2 errors, not 3
+  as said in chat earlier.

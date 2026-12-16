@@ -9,6 +9,7 @@ import pytest
 
 from finsight.catalog import load_catalog
 from finsight.ingestion.annual import (
+    PART_TAGS,
     Fact,
     annual_facts,
     fiscal_year,
@@ -392,3 +393,65 @@ def test_two_dates_for_one_fiscal_year_share_one_default(map_catalog):
     assert {v.fiscal_year for v in values} == {2015}
     [default] = [v for v in values if v.is_default]
     assert default.accn == "A2"
+
+
+# --- A total is never smaller than its part (bug I3) ---------------------------------
+
+RD_CATALOG = """
+[r_and_d]
+label = "Research and development expense"
+statement = "income"
+period_type = "duration"
+unit = "USD"
+subtractable = true
+tags = ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"]
+"""
+RD, RD_PART = "ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"
+
+
+@pytest.fixture
+def rd_catalog(tmp_path):
+    path = tmp_path / "metrics.toml"
+    path.write_text(RD_CATALOG)
+    return load_catalog(path)
+
+
+def test_total_smaller_than_its_part_is_passed_over(rd_catalog):
+    # J&J FY2023: the general tag holds a small separate line, the part tag the R&D total.
+    [v] = map_to_metrics([f(RD, 483), f(RD_PART, 15_085)], rd_catalog)
+    assert (v.value, v.source, v.kind) == (15_085, RD_PART, "reported")
+    assert "ResearchAndDevelopmentExpense = 483 is smaller than its part" in v.note
+
+
+def test_zero_total_with_a_part_is_passed_over(rd_catalog):
+    [v] = map_to_metrics([f(RD, 0), f(RD_PART, 14_277)], rd_catalog)
+    assert (v.value, v.source) == (14_277, RD_PART)
+
+
+def test_total_at_least_its_part_is_kept(rd_catalog):
+    # The normal case: total R&D includes acquired in-process R&D, so it is larger.
+    for total in (1_200, 1_000):
+        [v] = map_to_metrics([f(RD, total), f(RD_PART, 1_000)], rd_catalog)
+        assert (v.value, v.source, v.note) == (total, RD, "")
+
+
+def test_part_rule_only_compares_within_one_filing(rd_catalog):
+    values = by_metric(map_to_metrics([f(RD, 100, accn="A1"), f(RD_PART, 500, accn="A2")], rd_catalog))
+    assert (values["r_and_d", "A1"].source, values["r_and_d", "A1"].value) == (RD, 100)
+    assert (values["r_and_d", "A2"].source, values["r_and_d", "A2"].value) == (RD_PART, 500)
+
+
+def test_part_rule_does_not_depend_on_input_order(rd_catalog):
+    facts = [f(RD, 483), f(RD_PART, 15_085)]
+    assert map_to_metrics(facts, rd_catalog) == map_to_metrics(facts[::-1], rd_catalog)
+
+
+def test_part_tags_follow_their_total_in_the_real_catalog():
+    # The rule can only fall back to a part that the same metric lists after the total.
+    catalog = load_catalog()
+    for total, parts in PART_TAGS.items():
+        [metric] = [m for m in catalog.values() if total in m.tags]
+        for part in parts:
+            assert part in metric.tags
+            assert metric.tags.index(part) > metric.tags.index(total)
+

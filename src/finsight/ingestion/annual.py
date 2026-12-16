@@ -13,7 +13,8 @@ Step 1, `annual_facts`: keep only entries that can be a yearly value:
 Step 2, `map_to_metrics`: give each value our metric name. For every metric,
 period, and filing: the first catalog tag found (priority order) gives a
 "reported" value; if none is found, the first formula whose parts are all in
-that same filing gives a "derived" value.
+that same filing gives a "derived" value. A tag smaller than one of its own
+parts in the same filing is not the total and is passed over (`PART_TAGS`).
 
 Step 3, `mark_defaults`: each value carries its fiscal-year label; for each
 metric and fiscal year, the value from the most recently filed report is the
@@ -30,6 +31,17 @@ from finsight.catalog import Metric, formula_terms
 from finsight.catalog.coverage import ANNUAL_DAYS
 
 ANNUAL_FORMS = frozenset({"10-K", "10-K/A"})
+
+# A total can never be smaller than one of its parts (bug I3). Broader tag ->
+# catalog tags the US-GAAP taxonomy defines as a part of it. If one filing
+# gives the broader tag a smaller value than a part for the same period, the
+# broader tag is not the total there and the next catalog tag is tried.
+# Example: J&J uses ResearchAndDevelopmentExpense for a small separate line
+# (FY2023: 483M) and reports its R&D total (15,085M) under the "excluding
+# acquired in-process cost" tag.
+PART_TAGS: dict[str, tuple[str, ...]] = {
+    "ResearchAndDevelopmentExpense": ("ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",),
+}
 
 
 @dataclass(frozen=True)
@@ -61,6 +73,7 @@ class MetricValue:
     source: str  # the SEC tag, or the formula that was used
     fiscal_year: int
     is_default: bool = False  # set by mark_defaults()
+    note: str = ""  # why a higher-priority tag was passed over (bug I3), if one was
 
 
 def wanted_tags(catalog: dict[str, Metric]) -> dict[str, tuple[str, str]]:
@@ -196,11 +209,20 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
         m = catalog[name]
         form, filed = filings[accn]
         result = None
+        passed_over: list[str] = []
         for tag in m.tags:
-            if fact := lookup.get((tag, accn, start, end)):
-                result = MetricValue(name, start, end, fact.value, accn, form, filed,
-                                     "reported", tag, fiscal_year(end))
-                break
+            fact = lookup.get((tag, accn, start, end))
+            if fact is None:
+                continue
+            part = next((p for t in PART_TAGS.get(tag, ())
+                         if (p := lookup.get((t, accn, start, end))) and p.value > fact.value), None)
+            if part is not None:
+                passed_over.append(f"{tag} = {fact.value:,} is smaller than its part {part.tag} = "
+                                   f"{part.value:,} in the same filing, so it is not the total")
+                continue
+            result = MetricValue(name, start, end, fact.value, accn, form, filed,
+                                 "reported", tag, fiscal_year(end), note="; ".join(passed_over))
+            break
         else:
             for formula in m.formulas:
                 total: int | float = 0
@@ -214,7 +236,8 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
                     total += sign * part.value
                 else:
                     result = MetricValue(name, start, end, total, accn, form, filed,
-                                         "derived", formula, fiscal_year(end))
+                                         "derived", formula, fiscal_year(end),
+                                         note="; ".join(passed_over))
                     break
         memo[key] = result
         return result

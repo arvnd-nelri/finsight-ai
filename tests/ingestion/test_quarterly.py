@@ -413,3 +413,24 @@ def test_a_rejected_value_is_never_the_default_even_if_it_is_the_only_one(catalo
 def test_mark_quarter_defaults_skips_trust_0():
     bad = QuarterValue("revenue", 2025, 1, Q_END[1], 5, "reported", "x", ("K",), date(2026, 1, 1), trust=0)
     assert [v.is_default for v in mark_quarter_defaults([bad])] == [False]
+
+
+def test_quarters_pass_over_a_total_smaller_than_its_part(tmp_path):
+    # Bug I3 for quarters: the same rule applies to 10-Q values, and the reason is kept.
+    path = tmp_path / "metrics.toml"
+    path.write_text(CATALOG + """
+[r_and_d]
+label = "R&D"
+statement = "income"
+period_type = "duration"
+unit = "USD"
+subtractable = true
+tags = ["ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"]
+""")
+    rd_catalog = load_catalog(path)
+    got = build([qf("ResearchAndDevelopmentExpense", 1, 3, 50),
+                 qf("ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", 1, 3, 3_600)], rd_catalog)
+    q1 = got["r_and_d", 1]
+    assert (q1.value, q1.source) == (3_600, "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost")
+    assert "is smaller than its part" in q1.note
+

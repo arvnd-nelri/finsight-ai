@@ -227,7 +227,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | --- | --- | --- | --- | --- |
 | I1 | bug, **fixed Dec 12** | High | 183 derived Q4 values (Microsoft 8) | Q4 = restated year − original 9 months |
 | I2 | bug, **fixed Dec 12** | High | 203 quarterly defaults from 10-K tables (Microsoft 3) | Filer errors in 10-K quarterly tables become defaults |
-| I3 | bug | High | J&J R&D FY2021–FY2025 (5 years + 5 Q4 values) | "First tag wins" picks a sub-item |
+| I3 | bug, **fixed Dec 15** | High | J&J R&D FY2021–FY2025 (5 years + 4 Q4 values) | "First tag wins" picks a sub-item |
 | I4 | gap | Medium | All 6,830 derived quarters, 1,036 derived annual values | Inputs (values, tags, periods) not stored |
 | I5 | reporting | Medium | e.g. Microsoft FY2016, Nike FY2011 | Defaults mix original and restated versions |
 | I6 | check gap | Medium | Add-up check | Blind to wrong derived Q4 values |
@@ -239,6 +239,11 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
 | I13 | bug, **fixed Dec 12** | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
 | I14 | bug (found Dec 12) | High | Nike total liabilities FY2014, FY2015, FY2017 Q1 (18.5B of 18.6B assets) | The formula's "equity incl. minority owners" value in those filings is a small sub-item |
+| I15 | design (found Dec 15) | Medium | Annual `mark_defaults`, quarterly trust levels (D019), scale `apply_to_annual`, split `_adjust` | Four places choose the default version, each with its own rule; annual has no "proven wrong, never used" step (I11 needs one) |
+| I16 | design (found Dec 15) | High | 118 10-K table quarters differ >1% from every 10-Q; in 38 the same 10-K also changed that year's full-year value | "10-Q first" (D019) can keep the original quarter when the 10-K restated it, so quarters and year sit on different bases |
+| I17 | design (found Dec 15) | Medium | 1,404 of 1,472 "confirmed" 10-K table values are confirmed only by the next 10-K repeating its own table | A company repeating its own number is not independent confirmation |
+| I18 | design (found Dec 15) | Medium | `MIN_AMOUNT` $10M, `ROUNDING` $2.5M; 36 of 86 rejected table values have only 2-3 significant digits | Absolute dollar thresholds assume large companies reporting in millions; coincidence depends on digits, not size |
+| I19 | design (suspected Dec 15, not measured) | Medium | `find_splits` | Uses only share counts and per-share values; a split never changes net income, which is not checked |
 
 **I1. Derived Q4 mixes versions (bug, High).**
 - **Root cause:** `build_quarters` uses the *default* (latest) annual value
@@ -307,6 +312,13 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
   parts. When a filing's "total" tag is smaller than its
   "excluding acquired in-process R&D" tag, use the larger, and report it.
   All other large tag disagreements were checked and are correct choices.
+- **Fixed (Dec 15, D021):** `annual.PART_TAGS` + `map_to_metrics` pass over
+  a total smaller than its part in the same filing, with a note. Only J&J
+  of the 15 companies reports both tags (9 filing-periods, all affected).
+  Before/after over all 75,581 versions: only J&J r_and_d changed (13
+  versions); 9 defaults: FY2021-FY2025 years (e.g. FY2023 483M → 15,085M)
+  and FY2022-FY2025 Q4 (e.g. FY2023 −10,122M → 4,480M). 9 errors removed,
+  0 added.
 
 **I4. Calculation inputs not stored (gap, Medium).**
 - `QuarterValue` keeps filings but not input values, input tags, start date,
@@ -476,6 +488,23 @@ small, 4 balance sheet, 2 EPS rule. 200 tests pass.
 **After fixing I13 (scale):** 8 of 15 pass (+ NVIDIA, AT&T). 23 errors:
 11 never negative, 5 chosen tag too small (I3), 4 balance sheet (I14),
 3 sign flip (I11). 235 tests pass.
+
+**After fixing I3 (J&J R&D tag, Dec 15):** 9 of 15 pass (+ J&J). 14
+errors: 5 Oracle interest expense (negative sign in its FY2010 filings),
+4 Nike balance sheet (I14), 3 sign flip (I11: Walmart 1, Amazon 2),
+1 IBM Q4 (spin-off between the 9 months and the restated year), 1 Exxon Q4
+(possibly real). 242 tests pass.
+
+**Root causes of the 11 never-negative errors (investigated Dec 12, not yet
+fixed):** 4 J&J R&D Q4 values are a side effect of I3 (wrong tag). 5 Oracle
+interest_expense values (FY2008, FY2009 Q1–Q4) come from its FY2010 filings,
+which tagged interest expense as negative; later filings report the same
+FY2010 periods as positive (e.g. -754M vs +754M), but FY2008–09 exist only in
+the negative-sign filings. 1 IBM cost_of_revenue FY2020 Q4 (-3.888B) pairs a
+9-month value filed before the Kyndryl spin-off (28.202B) with an annual value
+restated after it (24.314B); the original 10-K (38.046B) gives 9.844B. 1 Exxon
+interest_expense FY2013 Q4 (-152M): 9 months 161M, full year 9M in both 10-Ks;
+possibly a real reversal, to be checked in the filing text.
 
 **After fixing I2 (10-K quarter tables):** 6 of 15 pass (+ Microsoft).
 39 errors: 14 mixed basis (scale, I13), 11 never negative, 5 chosen tag
