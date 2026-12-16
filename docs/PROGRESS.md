@@ -8,8 +8,8 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Path B: 9 errors left: Oracle negative interest (5), sign flips (3, I11: Walmart 1, Amazon 2), Exxon Q4 (1). Next: Exxon (check the filing), then the shared default-selection cleanup before Oracle and the sign flips. Known: I21 (Apple FY2017 depreciation tag) |
-| **Blockers** | Validation gate fails 4 of 15 companies (9 errors); data is loaded only after it passes |
+| **Next step** | Path B: 8 errors left: Oracle negative interest (5) and sign flips (3, I11: Walmart 1, Amazon 2). Both need the shared default-selection cleanup first (Phase 0 + 1: one place chooses the default, zero value changes). Known: I21 (Apple FY2017 depreciation tag) |
+| **Blockers** | Validation gate fails 3 of 15 companies (8 errors); data is loaded only after it passes |
 | **Last updated** | December 16, 2026 |
 
 ## Milestone Overview
@@ -682,3 +682,6 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   Q4 revenue 1.9B → 20.4B), all hand-reviewed; one is worse (Apple FY2017
   Q4 depreciation, new issue I21). Gate: 11 of 15 pass, 9 errors. 256
   tests pass.
+- Exxon FY2013 Q4 interest expense (−152M) checked in the filed 10-K: real
+  (credits from resolved tax positions). Accepted exception with evidence
+  in `exceptions.toml`. Gate: 12 of 15 pass, 8 errors.

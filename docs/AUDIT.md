@@ -517,6 +517,14 @@ error removed, 0 added; 4 new era warnings (later revisions, Pfizer and
 IBM); 37 more "quarters do not add up" warnings (quarters now in their own
 era, I5). 256 tests pass.
 
+**Exxon FY2013 Q4 interest expense (Dec 16): real, accepted exception.**
+The filed 10-K (0000034088-14-000012) prints interest expense of $9 million
+for 2013 against $161 million for the first 9 months; its notes explain a
+net credit from "the favorable resolution of prior year tax positions".
+Q4 = −152M is what Exxon reported. Recorded in `exceptions.toml` with this
+evidence. 12 of 15 pass; 8 errors: 5 Oracle interest expense (negative
+sign), 3 sign flip (I11).
+
 **Root causes of the 11 never-negative errors (investigated Dec 12, not yet
 fixed):** 4 J&J R&D Q4 values are a side effect of I3 (wrong tag). 5 Oracle
 interest_expense values (FY2008, FY2009 Q1–Q4) come from its FY2010 filings,

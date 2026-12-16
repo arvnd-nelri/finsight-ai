@@ -10,3 +10,14 @@
 # metric = "revenue"
 # fiscal_year = 2016
 # reason = "Year restated in the FY2018 10-K (new revenue rule); quarters never restated."
+
+[[exception]]
+cik = 34088
+check = "never negative"
+metric = "interest_expense"
+fiscal_year = 2013
+quarter = 4
+reason = """Real, checked in the filed 10-K for FY2013 (0000034088-14-000012): the income statement \
+prints interest expense of $9 million for 2013 (9 months: $161 million), and the notes say \
+non-debt-related interest expense was a net credit of $123 million, "primarily reflecting the \
+effect of credits from the favorable resolution of prior year tax positions". Q4 = 9 - 161 = -152."""
