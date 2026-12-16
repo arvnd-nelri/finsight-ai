@@ -39,7 +39,7 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import date
 
-from finsight.ingestion.annual import MetricValue
+from finsight.ingestion.annual import MetricValue, corrected_inputs
 from finsight.ingestion.quarterly import Key
 from finsight.ingestion.splits import Split
 
@@ -249,7 +249,8 @@ def review_share_scale(annual: list[MetricValue], named: dict[Key, list[MetricVa
                             method, tuple(evidence))
         corrections.append(c)
         rescaled[_key(v)] = replace(v, value=corrected, kind="rescaled", is_default=False,
-                                    source=f"{v.source} x {k:,} (reported in {WORDS[k]}; {method})")
+                                    source=f"{v.source} x {k:,} (reported in {WORDS[k]}; {method})",
+                                    inputs=corrected_inputs(v, corrected))
         wrong[_key(v)] = f"wrong scale (x{k:,}), corrected by {method}: " + "; ".join(evidence)
     return ScaleReview(tuple(corrections), wrong, unresolved, rescaled, tuple(dict.fromkeys(needs)))
 

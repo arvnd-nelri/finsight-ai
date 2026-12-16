@@ -30,8 +30,10 @@ from finsight.catalog import Metric
 from finsight.ingestion.annual import (
     ANNUAL_FORMS,
     Fact,
+    Input,
     MetricValue,
     fiscal_year,
+    inputs_of,
     map_to_metrics,
     year_ends,
 )
@@ -158,6 +160,7 @@ class QuarterValue:
     # with evidence of a filer error. Highest wins, then the latest filed.
     trust: int = 2
     note: str = ""  # why this trust level (empty for plain 10-Q values)
+    inputs: tuple[Input, ...] = ()  # the filed numbers it is made of (D024)
 
 
 Key = tuple[str, int, int, int]  # (metric, fiscal year, quarter, months)
@@ -216,7 +219,8 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
         level, note = trust.get(id(v), (3 if v.form in QUARTERLY_FORMS else 2, ""))
         kind = v.kind if v.kind == "sign-corrected" else "reported"
         return QuarterValue(v.metric, fy, q, v.end, v.value, kind, v.source, (v.accn,),
-                            v.filed, trust=level, note="; ".join(n for n in (note, v.note) if n))
+                            v.filed, trust=level, note="; ".join(n for n in (note, v.note) if n),
+                            inputs=inputs_of(v))
 
     def ytd(metric: str, fy: int, q: int) -> list[MetricValue]:
         """Every version of the year-to-date total through quarter q (Q4: the
@@ -297,7 +301,9 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
             value = total.value - sum(p.value for p in earlier)
         accns = tuple(dict.fromkeys([total.accn, *(a for p in parts for a in _accns(p))]))
         filed = max([total.filed] + [p.filed for p in parts])
-        return QuarterValue(metric, fy, q, total.end, value, "derived", how, accns, filed, trust=1)
+        inputs = inputs_of(total) + tuple(replace(i, sign=-i.sign) for p in parts for i in inputs_of(p))
+        return QuarterValue(metric, fy, q, total.end, value, "derived", how, accns, filed, trust=1,
+                            inputs=inputs)
 
     for metric, fy in sorted({(m, fy) for (m, fy, _, _) in named} | set(year)):
         if catalog[metric].period_type != "duration":

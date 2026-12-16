@@ -6,7 +6,7 @@ Made-up values; calendar fiscal years. Each version is (value, filed date).
 from datetime import date
 from fractions import Fraction
 
-from finsight.ingestion.annual import MetricValue
+from finsight.ingestion.annual import Input, MetricValue
 from finsight.ingestion.quarterly import QuarterValue
 from finsight.ingestion.splits import Split, adjust_annual, adjust_quarters, find_splits
 
@@ -101,6 +101,9 @@ def test_several_splits_multiply():
 
 def test_quarterly_defaults_are_adjusted_the_same_way():
     q = QuarterValue("eps_basic", 2021, 2, date(2021, 6, 30), 10.0, "reported", "Tag", ("Q",),
-                     date(2021, 7, 30), is_default=True)
+                     date(2021, 7, 30), is_default=True,
+                     inputs=(Input("Q", "Tag", date(2021, 4, 1), date(2021, 6, 30), 1, 10.0, 10.0),))
     original, adjusted = adjust_quarters([q], [SPLIT])
+    [source] = adjusted.inputs  # the receipt keeps what the report says
+    assert (source.amount, source.as_filed) == (0.5, 10.0)
     assert not original.is_default and (adjusted.value, adjusted.is_default) == (0.5, True)

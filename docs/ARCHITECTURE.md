@@ -53,7 +53,8 @@ finsight-ai/
 │                        scale.py: share counts in the wrong scale: review, correct (D020)
 │                        signs.py: numbers filed with the wrong sign: prove, reject, correct (D023)
 │                        pipeline.py: clean_company(), every cleaning step for one company
-│   └── validation/      data quality gate before the database (D016)
+│   ├── validation/      data quality gate before the database (D016)
+│   └── db/              schema.sql (6 tables, 3 views) and the loader (D024)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── data/                local data; raw/ and processed/ are git-ignored
 ├── scripts/             helper scripts (e.g. start-notion-mcp.sh)
@@ -69,7 +70,7 @@ finsight-ai/
 | Path | Milestone | Purpose |
 | --- | --- | --- |
 | `src/finsight/ingestion/` (more modules) | 2 | Parse and normalize SEC data |
-| `src/finsight/db/` | 2 | PostgreSQL (D015): schema, loading, read-only queries |
+| `src/finsight/db/` (more modules) | 3 | Read-only queries for Text-to-SQL |
 | `src/finsight/sql/` | 3 | Text-to-SQL: schema context, generation, validation |
 | `src/finsight/rag/` | 4 | Filing text chunking, indexing, retrieval |
 | `src/finsight/agent/` | 5 | Tool orchestration and evidence checks |
@@ -226,6 +227,23 @@ scripts/fetch_scale_evidence.py CIK ... | --downloaded   downloads only the file
                  statements the scale review asks for (data/raw/sec/filings/)
 scripts/validate_data.py CIK ... | --downloaded [--all]   prints PASS/FAIL per company;
                  exit code 1 if any company fails (the loader will refuse those)
+```
+
+### Database (Milestone 2, task 2.5, D015, D024)
+
+```text
+CleanedCompany + GateResult --> finsight.db.load_company() --> PostgreSQL `finsight`
+                                (refuses a company that fails the gate; one
+                                transaction: replace, verify, then commit)
+
+metric_values   every version of every number, with a status
+  -> companies, metrics            who, what
+value_sources   receipt lines (sign, amount, as filed) -> metric_values, filings
+problems        warnings and accepted errors -> metric_values
+views           annual_values, quarterly_values (used values only);
+                value_history (every version)
+
+scripts/load_database.py CIK ... | --downloaded [--rebuild]
 ```
 
 ## Architecture Changes

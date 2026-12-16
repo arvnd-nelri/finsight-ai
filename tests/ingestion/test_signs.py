@@ -129,6 +129,9 @@ def test_a_derived_quarter_uses_corrected_inputs_only():
     served = {x.quarter: x for x in quarters if x.is_default and x.fiscal_year == 2023}
     assert served[1].value == 159 * M and served[1].kind == "sign-corrected"
     assert served[4].value == 159 * M and served[4].kind == "derived"
+    # The receipt: year - 9 months, with what the 10-Q really says next to the corrected amount.
+    assert [(i.accn, i.sign, i.amount // M, i.as_filed // M) for i in served[4].inputs] == [
+        ("K2026", 1, 630, 630), ("QB", -1, 471, -471)]
     original = next(x for x in quarters if x.value == -159 * M)
     assert original.trust == 0 and not original.is_default and original.note
     assert named[(*key, 1, 3)][0].rejected is False  # the input is not changed

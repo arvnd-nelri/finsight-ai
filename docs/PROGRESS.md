@@ -8,8 +8,8 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Validation gate: 15 of 15 companies pass. Confirm the table design (6 tables; separate yearly and quarterly value tables), then create the tables and a loader that refuses companies failing the gate (task 2.5). Known, not blocking: I21 (Apple FY2017 depreciation tag), I15-I19 |
-| **Blockers** | None. The table design needs the user's approval |
+| **Next step** | Look at Microsoft's rows in the database with the user, then load the other 14 companies and confirm the company list (2.9). Then 2.6 (compare values with the filed reports) and 2.7 (basic SQL). Known, not blocking: I21 (Apple FY2017 depreciation tag), I15-I19 |
+| **Blockers** | None |
 | **Last updated** | December 16, 2026 |
 
 ## Milestone Overview
@@ -76,9 +76,9 @@ analytical SQL works.
 | 2.3b | Build the metric catalog | Done | 40 metrics in `src/finsight/catalog/metrics.toml` (D010, D011, D012), measured across 2,057 large non-financial companies and spot-checked on 15 companies' own 10-Ks (results below). Re-runnable with `scripts/check_catalog_coverage.py` (`finsight.catalog.coverage`, frames download in `finsight.ingestion.sec`); 70 tests pass |
 | 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
-| 2.5 | Load into PostgreSQL | In progress | PostgreSQL chosen (D015); PostgreSQL 18.7 running locally (Homebrew), database `finsight`, `get_database_url()` + psycopg 3 connect. Table design proposed (6 tables, two value tables), on hold. Validation gate built (D016, `scripts/validate_data.py`): 1 of 15 companies passed before fixes, 15 of 15 now (Dec 16) |
+| 2.5 | Load into PostgreSQL | In progress | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views built (D024, `finsight.db`, `scripts/load_database.py`); Microsoft loaded: 6,000 values, 69 filings, 66 of 66 hand-checked values match in the database. 14 companies still to load |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
-| 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year |
+| 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year. Proposed (Dec 16): a saved list of about 15 real user questions with correct answers, run against the database to find design drawbacks; reused to test Text-to-SQL (Milestone 3) and the evaluation (Milestone 6) |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
 | 2.9 | Decide the final company list | Not started | Based on real effort per company after 2.8; current lean: about 10 companies across industries |
 
@@ -693,3 +693,30 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   over first merging all default-selection code (I15). Exactly 7 defaults
   changed, 8 errors removed, 0 added; the 8th error (Amazon FY2014 Q4) was
   a false alarm. **Gate: 15 of 15 pass.** 273 tests pass (17 new).
+- Reviewed the table design against the cleaned data (22,857 yearly and
+  52,729 quarterly rows from 1,021 filings): 6,833 quarterly rows come from
+  two or more filings, which one filing column cannot hold. Proposed a 7th
+  link table, `quarterly_value_filings`. Explained to the user; awaiting
+  approval. Not built. Calculated yearly values (1,036 rows, 525 defaults)
+  need no link table: each uses numbers from one filing only; a "how we got
+  it" column stores the formula. Limit: for the 286 split-adjusted yearly
+  defaults it names the split and its dates, not the filings that show it.
+- Critical review of the 7-table design at the user's request. New proposal
+  (awaiting approval, not built): 6 tables (`companies`, `metrics`,
+  `filings`, `metric_values`, `value_sources`, `problems`) plus read-only views
+  `annual_values` and `quarterly_values` that show only defaults. Reasons:
+  31,072 of 75,586 rows are not defaults, so queries on the raw tables can
+  still multiply-count (Microsoft FY2024 revenue is stored 3 times);
+  subtraction inputs (amount, sign) are not stored; warnings link only to a
+  company; period end dates, load time and code version must be stored;
+  exact decimals instead of floats (I9).
+- The user asked whether explanations need the hidden values. They do, so a
+  third view was proposed (awaiting approval): `value_history`, every version
+  of a number with its status (used, older, proven wrong), for questions
+  about changes. Plan for later: an "explain this number" lookup by ID
+  (history, sources, warnings) instead of free AI-written SQL.
+- Built the database (D024, approved by the user): 6 tables, 3 views, loader
+  with gate check and read-back verification. The cleaning code now keeps
+  the filed numbers behind every value (`Input`); the gate checks all of
+  them against the raw SEC file. No value changed (75,586 versions
+  compared). Loaded Microsoft only. 286 tests pass (13 new).

@@ -209,6 +209,31 @@ def traceable(c: CleanedCompany, catalog: dict[str, Metric]) -> list[Finding]:
     return out
 
 
+def inputs_traceable(c: CleanedCompany) -> list[Finding]:
+    """Every filed number recorded behind a value is in the raw SEC file (tag,
+    filing, dates, amount), and the value is the sum of sign x amount. Checked
+    against the raw file for every version, whatever rule produced it."""
+    raw = {(tag, e["accn"], e.get("start"), e["end"], e["val"])
+           for tag, t in c.raw.get("facts", {}).get("us-gaap", {}).items()
+           for entries in t["units"].values() for e in entries}
+    rows = [(v, None, {v.accn}) for v in c.annual] + [(v, v.quarter, set(v.accns)) for v in c.quarters]
+    out = []
+    for v, q, accns in rows:
+        if not v.inputs:
+            if v.kind != "reported":  # one filed as it is is its own input: see traceable
+                out.append(Finding("error", "inputs traceable", c.cik, v.metric, v.fiscal_year, q,
+                                   f"{v.value:,} ({v.kind}) has no recorded inputs"))
+            continue
+        missing = [i for i in v.inputs if (i.tag, i.accn, str(i.start) if i.start else None,
+                                           str(i.end), i.as_filed) not in raw]
+        total = sum(i.sign * i.amount for i in v.inputs)
+        if missing or total != v.value or {i.accn for i in v.inputs} != accns:
+            out.append(Finding("error", "inputs traceable", c.cik, v.metric, v.fiscal_year, q,
+                               f"{v.value:,}: inputs add up to {total:,}; not in the raw file: "
+                               + (", ".join(f"{i.tag} {i.as_filed:,} ({i.accn})" for i in missing) or "none")))
+    return out
+
+
 # --- Signs and tag choice ---------------------------------------------------------
 
 
@@ -807,7 +832,7 @@ def golden_values(c: CleanedCompany, golden: list[dict]) -> list[Finding]:
 def run_checks(c: CleanedCompany, catalog: dict[str, Metric], golden: list[dict]) -> list[Finding]:
     findings = [
         *one_default(c), *unresolved_quarters(c), *unresolved_scale(c), *scale_corrections(c),
-        *filings_consistent(c), *traceable(c, catalog),
+        *filings_consistent(c), *traceable(c, catalog), *inputs_traceable(c),
         *never_negative(c), *sign_flip(c), *sign_corrections(c), *chosen_tag_too_small(c, catalog),
         *quarter_from_another_period(c, catalog), *derived_quarter_same_era(c),
         *derivation_matches_reported(c, catalog), *period_dates(c, catalog),

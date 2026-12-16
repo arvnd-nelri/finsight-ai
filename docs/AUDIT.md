@@ -233,7 +233,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I6 | check gap | Medium | Add-up check | Blind to wrong derived Q4 values |
 | I7 | catalog gap | Low | Microsoft short-term investments FY2009–FY2017 | Older tag not in catalog |
 | I8 | design | Low | Unchanged quarterly values | Default cites the latest copy, not the first report |
-| I9 | design | Low | 11,802 per-share values | Stored as binary floats |
+| I9 | design, **fixed Dec 16** | Low | 11,802 per-share values | Stored as binary floats; exact `numeric` in the database (D024) |
 | I10 | open question | Low | Revenue definition (e.g. Exxon) | Contract revenue vs total revenues |
 | I11 | bug, **fixed Dec 16** | High | Wrong sign: Walmart FY2009 and Amazon FY2013 Q4 income tax, Oracle FY2008-09 interest expense | A later filing flips the sign and becomes the default |
 | I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |

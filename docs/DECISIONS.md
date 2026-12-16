@@ -727,3 +727,43 @@ still reports it for never-negative metrics, but not for income tax. Point 2
 is an inference from the filing's own pattern, not a direct comparison. The
 Oracle and Walmart filings themselves were not opened; the evidence is their
 tagged data.
+
+## D024 — Database Design: 6 Tables and 3 Views
+
+Date: December 16, 2026
+
+Decision:
+- Tables: `companies`, `metrics`, `filings`, `metric_values`,
+  `value_sources`, `problems` (`src/finsight/db/schema.sql`).
+- All numbers, annual and quarterly, every version, are in `metric_values`
+  with a status: used, older, not preferred, rejected. A unique index allows
+  one used value per company, metric, year and period.
+- `value_sources` is the receipt: value = sum of sign x amount, each line
+  with its filing, SEC tag, period, the amount used and the amount as filed.
+- Questions are answered from views: `annual_values` and `quarterly_values`
+  (used values only) and `value_history` (every version, for questions about
+  changes).
+- A company is replaced in one transaction, only if it passes the gate, and
+  is verified before the transaction is final.
+
+Reason:
+The first proposal (Dec 10) had separate yearly and quarterly value tables to
+stop an AI from adding quarters to the year. That does not protect against
+old versions in the same table (Microsoft FY2024 revenue is on file 3 times;
+31,072 of 75,586 rows are not in use). Views protect against both, with one
+place for the rules and one way to store sources.
+
+Alternatives:
+A. Two value tables plus a link table for quarterly sources (7 tables):
+   rules written twice, calculation inputs lost.
+B. One wide table with a column per metric: easy to query, no room for a
+   source per number. Can be added later as a view.
+C. Raw SEC facts in the database, cleaned with SQL: would replace tested
+   Python rules.
+
+Trade-offs:
+Most questions need a join for names and sources. Nothing stops a person from
+querying `metric_values` directly; the read-only AI user of Milestone 3 must
+get access to the views only. For split-adjusted values the receipt names the
+report of the number, not the reports that show the split. Which view shape
+works best for Text-to-SQL is to be measured in Milestone 3.

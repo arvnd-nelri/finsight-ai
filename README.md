@@ -72,3 +72,9 @@ echo "DATABASE_URL=postgresql:///finsight" > ~/.config/finsight-ai/db.env
 
 `postgresql:///finsight` means: this computer, your own user, no password
 (Homebrew's local default). A cloud database only needs a different URL.
+
+Create the tables and load a downloaded company (it must pass the checks):
+
+```bash
+python scripts/load_database.py 789019        # Microsoft
+```

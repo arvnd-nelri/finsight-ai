@@ -10,7 +10,7 @@ from datetime import date
 import pytest
 
 from finsight.catalog import load_catalog
-from finsight.ingestion.annual import Fact, MetricValue
+from finsight.ingestion.annual import Fact, Input, MetricValue
 from finsight.ingestion.pipeline import CleanedCompany
 from finsight.ingestion.quarterly import QuarterValue
 from finsight.validation import validate
@@ -23,6 +23,7 @@ from finsight.validation.checks import (
     diluted_vs_basic,
     golden_values,
     inconsistent_duplicates,
+    inputs_traceable,
     mixed_basis,
     never_negative,
     one_default,
@@ -125,6 +126,19 @@ def test_never_negative_error_and_rounding_warning():
                 quarters=[qrow("share_buybacks", 4, -200_000, kind="derived")])
     assert levels(never_negative(c)) == [("error", "never negative", "revenue", 2025, None),
                                          ("warning", "never negative", "share_buybacks", 2025, 4)]
+
+
+def test_inputs_must_add_up_and_be_in_the_raw_file():
+    raw = raw_with("InterestExpense", FY_START, FY_END, 630)
+    ok = Input("K25", "InterestExpense", FY_START, FY_END, 1, 630, 630)
+    q4 = replace(qrow("interest_expense", 4, 630, kind="derived", accns=("K25",)), inputs=(ok,))
+    assert inputs_traceable(company(quarters=[q4], raw=raw)) == []
+    for bad in (replace(q4, value=631),  # does not add up
+                replace(q4, inputs=(replace(ok, as_filed=-630),)),  # not what the report says
+                replace(q4, inputs=(replace(ok, tag="Other"),)),
+                replace(q4, accns=("K25", "Q1")),  # a filing without its number
+                replace(q4, inputs=())):
+        assert [f.level for f in inputs_traceable(company(quarters=[bad], raw=raw))] == ["error"]
 
 
 # --- sign flip --------------------------------------------------------------------

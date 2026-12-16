@@ -31,7 +31,7 @@ gives its amount with the right sign, a corrected copy (value x -1, kind
 from collections import defaultdict
 from dataclasses import dataclass, replace
 
-from finsight.ingestion.annual import MetricValue
+from finsight.ingestion.annual import MetricValue, corrected_inputs
 from finsight.ingestion.quarterly import Key
 
 # Positive by definition in the US-GAAP taxonomy. No catalog formula may use
@@ -111,7 +111,8 @@ def review_signs(annual: list[MetricValue], named: dict[Key, list[MetricValue]])
                 continue
             out.append(replace(v, rejected=True, note=wrong[id(v)]))
             if not any(o.value == -v.value and id(o) not in wrong for o in vs):
-                out.append(replace(v, value=-v.value, kind="sign-corrected", note=wrong[id(v)]))
+                out.append(replace(v, value=-v.value, kind="sign-corrected", note=wrong[id(v)],
+                                   inputs=corrected_inputs(v, -v.value)))
         return out
 
     years = defaultdict(list)

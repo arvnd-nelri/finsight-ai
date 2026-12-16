@@ -14,7 +14,7 @@ from finsight.catalog import Metric
 from finsight.ingestion.pipeline import CleanedCompany
 from finsight.validation.checks import Finding, run_checks
 
-__all__ = ["Finding", "GateResult", "load_exceptions", "load_golden", "validate"]
+__all__ = ["Finding", "GateResult", "accepted_reason", "load_exceptions", "load_golden", "validate"]
 
 
 def _load(name: str, key: str) -> list[dict]:
@@ -36,10 +36,11 @@ def load_exceptions() -> list[dict]:
     return rows
 
 
-def _accepted(f: Finding, exceptions: list[dict]) -> bool:
-    return any(e["cik"] == f.cik and e["check"] == f.check and e.get("metric") == f.metric
-               and e.get("fiscal_year") == f.fiscal_year and e.get("quarter") == f.quarter
-               for e in exceptions)
+def accepted_reason(f: Finding, exceptions: list[dict]) -> str | None:
+    """Why a person accepted this finding, or None if it is not accepted."""
+    return next((e["reason"] for e in exceptions
+                 if e["cik"] == f.cik and e["check"] == f.check and e.get("metric") == f.metric
+                 and e.get("fiscal_year") == f.fiscal_year and e.get("quarter") == f.quarter), None)
 
 
 @dataclass(frozen=True)
@@ -63,6 +64,6 @@ def validate(company: CleanedCompany, catalog: dict[str, Metric],
     golden = load_golden() if golden is None else golden
     exceptions = load_exceptions() if exceptions is None else exceptions
     findings = run_checks(company, catalog, golden)
-    accepted = [f for f in findings if _accepted(f, exceptions)]
-    open_ = [f for f in findings if not _accepted(f, exceptions)]
+    accepted = [f for f in findings if accepted_reason(f, exceptions)]
+    open_ = [f for f in findings if not accepted_reason(f, exceptions)]
     return GateResult(company.cik, company.name, open_, accepted)

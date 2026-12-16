@@ -27,7 +27,7 @@ from dataclasses import dataclass, replace
 from datetime import date
 from fractions import Fraction
 
-from finsight.ingestion.annual import MetricValue
+from finsight.ingestion.annual import MetricValue, corrected_inputs
 from finsight.ingestion.quarterly import Key, QuarterValue
 
 SHARE_COUNTS = ("basic_shares", "diluted_shares")
@@ -133,8 +133,10 @@ def _adjust(values: list, splits: list[Split]) -> list:
             out.append(v)
             continue
         out.append(replace(v, is_default=False))
-        out.append(replace(v, value=_adjusted_value(v.metric, v.value, factor), kind="adjusted",
-                           source=f"{v.source} {_how(v.metric, factor, later)}", is_default=True))
+        value = _adjusted_value(v.metric, v.value, factor)
+        out.append(replace(v, value=value, kind="adjusted", is_default=True,
+                           source=f"{v.source} {_how(v.metric, factor, later)}",
+                           inputs=corrected_inputs(v, value)))
     return out
 
 

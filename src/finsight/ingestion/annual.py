@@ -66,6 +66,20 @@ class Fact:
 
 
 @dataclass(frozen=True)
+class Input:
+    """One filed number a value is made of (D024). A value is always the sum of
+    sign x amount over its inputs, so every calculation can be redone."""
+
+    accn: str
+    tag: str
+    start: date | None
+    end: date
+    sign: int  # 1 = added, -1 = subtracted
+    amount: int | float  # as used: after a sign, scale or stock-split correction
+    as_filed: int | float  # exactly as in the SEC file
+
+
+@dataclass(frozen=True)
 class MetricValue:
     """One value of one of our metrics, for one period, from one filing."""
 
@@ -82,6 +96,18 @@ class MetricValue:
     is_default: bool = False  # set by mark_defaults()
     note: str = ""  # why a higher-priority tag was passed over (bug I3), or why rejected
     rejected: bool = False  # proven wrong: kept, but never used (D023)
+    inputs: tuple[Input, ...] = ()  # the filed numbers it is made of; see inputs_of()
+
+
+def inputs_of(v) -> tuple[Input, ...]:
+    """The filed numbers behind a value; one filed as it is has itself as input."""
+    return v.inputs or (Input(v.accn, v.source, v.start, v.end, 1, v.value, v.value),)
+
+
+def corrected_inputs(v, amount: int | float) -> tuple[Input, ...]:
+    """Inputs of a corrected copy of `v`: the same filed number, used as `amount`."""
+    (only,) = inputs_of(v)
+    return (replace(only, amount=amount),)
 
 
 def wanted_tags(catalog: dict[str, Metric]) -> dict[str, tuple[str, str]]:
@@ -241,15 +267,19 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
         else:
             for formula in m.formulas:
                 total: int | float = 0
+                inputs: list[Input] = []
                 for sign, term in formula_terms(formula):
                     part = resolve(term, accn, start, end) if term in catalog else usable(term)
                     if part is None:
                         break
                     total += sign * part.value
+                    inputs += ([replace(i, sign=sign * i.sign) for i in inputs_of(part)]
+                               if isinstance(part, MetricValue) else
+                               [Input(accn, part.tag, start, end, sign, part.value, part.value)])
                 else:
                     result = MetricValue(name, start, end, total, accn, form, filed,
                                          "derived", formula, fiscal_year(end),
-                                         note="; ".join(passed_over))
+                                         note="; ".join(passed_over), inputs=tuple(inputs))
                     break
         memo[key] = result
         return result
