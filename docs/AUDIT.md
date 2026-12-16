@@ -244,6 +244,8 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I17 | design (found Dec 15) | Medium | 1,404 of 1,472 "confirmed" 10-K table values are confirmed only by the next 10-K repeating its own table | A company repeating its own number is not independent confirmation |
 | I18 | design (found Dec 15) | Medium | `MIN_AMOUNT` $10M, `ROUNDING` $2.5M; 36 of 86 rejected table values have only 2-3 significant digits | Absolute dollar thresholds assume large companies reporting in millions; coincidence depends on digits, not size |
 | I19 | design (suspected Dec 15, not measured) | Medium | `find_splits` | Uses only share counts and per-share values; a split never changes net income, which is not checked |
+| I20 | bug, **fixed Dec 16** | High | 79 derived quarters at 14 companies, e.g. IBM FY2020 Q4 cost of revenue −3,888M (should be 9,844M), revenue 1,926M (should be 20,367M) | The same-era rule (D017) dates the shorter total by its latest copy; a later 10-Q repeats it unchanged after the year was restated (Kyndryl spin-off), so it is paired with the restated year. The gate's same-era check uses the same rule, so it cannot see this |
+| I21 | bug (found Dec 16) | Medium | Apple FY2017 depreciation: its first 10-K tags 8,200M (depreciation of property only) as DepreciationDepletionAndAmortization and the 10,157M total as DepreciationAmortizationAndAccretionNet; Q4 2017 is now 527M (was 2,484M) | "First tag wins" picks a sub-item inside one filing, without a part rule to catch it (the I3 family) |
 
 **I1. Derived Q4 mixes versions (bug, High).**
 - **Root cause:** `build_quarters` uses the *default* (latest) annual value
@@ -501,6 +503,19 @@ pass (+ Nike). 10 errors: 5 Oracle interest expense, 3 sign flip (I11),
 total_liabilities changed (8 versions; 6 defaults, e.g. FY2014 18,509M →
 7,770M); 4 errors removed, 0 added; 3 false "restated" notes gone. 244
 tests pass.
+
+**After fixing I20 (same-era quarters, Dec 16, D022):** 11 of 15 pass
+(+ IBM). 9 errors: 5 Oracle interest expense (negative sign), 3 sign flip
+(I11), 1 Exxon Q4. 79 derived quarter defaults changed, nothing else; e.g.
+IBM FY2020 Q4 revenue 1,926M → 20,367M, cost of revenue −3,888M → 9,844M;
+Pfizer FY2019 Q4 revenue 2,110M → 12,688M; Walmart FY2010 Q4 income tax
+−12,313M → 1,925M. Hand review of all 79 with a plausibility test: 55
+plausible either way, 8 better, 13 odd either way (cash flows), 3 flagged
+worse: IBM FY2020 income tax and J&J FY2012 Q2 investing are era-consistent
+(as first reported), Apple FY2017 Q4 depreciation is worse (I21). Gate: 1
+error removed, 0 added; 4 new era warnings (later revisions, Pfizer and
+IBM); 37 more "quarters do not add up" warnings (quarters now in their own
+era, I5). 256 tests pass.
 
 **Root causes of the 11 never-negative errors (investigated Dec 12, not yet
 fixed):** 4 J&J R&D Q4 values are a side effect of I3 (wrong tag). 5 Oracle

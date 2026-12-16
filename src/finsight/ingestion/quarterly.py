@@ -345,22 +345,50 @@ def _order(v: MetricValue) -> tuple:
     return (v.filed, v.accn, v.end)
 
 
+def _first_appearance(v: MetricValue, versions: list[MetricValue]):
+    """Filing date from which this value has been on file without a break:
+    walk back from `v` through older versions while they give the same value."""
+    first = v.filed
+    for o in sorted(versions, key=_order, reverse=True):
+        if o.filed > v.filed:
+            continue
+        if o.value != v.value:
+            break
+        first = o.filed
+    return first
+
+
 def _same_era(longer: list[MetricValue], shorter: list[MetricValue]
               ) -> tuple[MetricValue, MetricValue] | None:
     """Pick two year-to-date totals from the same era (bug I1).
 
     Take the latest shorter total (e.g. 9 months), then the first longer total
-    (e.g. the full year) filed on or after it: both then reflect the same
-    restatements. Subtracting the latest of each instead can mix an old
-    9-month figure with a year restated years later (IBM FY2019 Q4 cost of
-    revenue: -3.8B). If no longer total was filed after it, take the latest
-    longer total and the latest shorter one filed by then."""
+    (e.g. the full year) filed on or after that value first appeared: both
+    then reflect the same restatements. Subtracting the latest of each
+    instead can mix an old 9-month figure with a year restated years later
+    (IBM FY2019 Q4 cost of revenue: -3.8B). The shorter total is dated by its
+    first appearance, not its latest copy (bug I20): later 10-Qs repeat it
+    unchanged, e.g. IBM's Oct 2021 10-Q repeated the 2020 9 months from
+    before the Kyndryl spin-off, and the next year on file (Feb 2022) was
+    restated without Kyndryl (Q4 2020 cost of revenue -3.9B instead of
+    9.8B). Among those longer totals, one with the same tag as the shorter
+    total comes first (same definition: Apple's first FY2017 10-K tagged
+    depreciation differently from its 10-Qs). If two longer totals are exact
+    opposites, one is a sign typo (Walmart's first FY2011 10-K: income tax
+    -7,579M, later +7,579M); the one with the shorter total's sign is used,
+    so the subtraction never mixes a typo with its correction (Oracle's
+    FY2010 filings give interest expense negative throughout).
+    If no longer total was filed after it, take the latest longer total and
+    the latest shorter one filed by then."""
     if not longer or not shorter:
         return None
     short = max(shorter, key=_order)
-    later = [v for v in longer if v.filed >= short.filed]
+    longer = [v for v in longer if not (v.value and any(o.value == -v.value for o in longer)
+                                        and (v.value > 0) != (short.value > 0))]
+    later = [v for v in longer if v.filed >= _first_appearance(short, shorter)]
     if later:
-        return min(later, key=_order), short
+        same_tag = [v for v in later if v.source == short.source]
+        return min(same_tag or later, key=_order), short
     long = max(longer, key=_order)
     earlier = [v for v in shorter if v.filed <= long.filed]
     return (long, max(earlier, key=_order)) if earlier else None

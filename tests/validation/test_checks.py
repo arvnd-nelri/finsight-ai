@@ -243,6 +243,79 @@ def test_derived_q3_using_a_later_restated_9_months_is_an_error():
     assert levels(derived_quarter_same_era(c)) == [("error", "derived quarter same era", "capex", 2025, 3)]
 
 
+def test_derived_q4_from_a_repeated_9_months_and_a_restated_year_is_an_error():
+    # Bug I20 (IBM FY2020): the 9 months was repeated unchanged after the year was
+    # restated; pairing them mixes an original 9 months with a revised year.
+    nine = [quarter_version("revenue", 3, 28 * B, "Q3-25", months=9, filed=date(2025, 4, 30)),
+            quarter_version("revenue", 3, 28 * B, "Q3-26", months=9, filed=date(2026, 4, 30))]
+    annual = [year("revenue", 38 * B, accn="K25", filed=date(2025, 7, 30), default=False),
+              year("revenue", 24 * B, accn="K26", filed=date(2026, 7, 30))]
+    q4 = qrow("revenue", 4, -4 * B, kind="derived", accns=("K26", "Q3-26"))
+    c = company(annual=annual, quarters=[q4], named={("revenue", 2025, 3, 9): nine})
+    [f] = derived_quarter_same_era(c)
+    assert f.level == "error" and "10,000,000,000" in f.detail  # 38B - 28B
+
+
+def test_derived_q4_from_two_revised_totals_is_fine():
+    nine = [quarter_version("revenue", 3, 30 * B, "Q3-25", months=9, filed=date(2025, 4, 30)),
+            quarter_version("revenue", 3, 27 * B, "Q3-26", months=9, filed=date(2026, 4, 30))]
+    annual = [year("revenue", 40 * B, accn="K25", filed=date(2025, 7, 30), default=False),
+              year("revenue", 36 * B, accn="K26", filed=date(2026, 7, 30))]
+    q4 = qrow("revenue", 4, 9 * B, kind="derived", accns=("K26", "Q3-26"))
+    c = company(annual=annual, quarters=[q4], named={("revenue", 2025, 3, 9): nine})
+    assert derived_quarter_same_era(c) == []
+
+
+def test_revised_9_months_with_a_never_revised_year_is_fine():
+    # A reclassification between quarters changes the 9 months but not the year.
+    nine = [quarter_version("revenue", 3, 30 * B, "Q3-25", months=9, filed=date(2025, 4, 30)),
+            quarter_version("revenue", 3, 29 * B, "Q3-26", months=9, filed=date(2026, 4, 30))]
+    q4 = qrow("revenue", 4, 11 * B, kind="derived", accns=("K25", "Q3-26"))
+    c = company(annual=[year("revenue", 40 * B)], quarters=[q4], named={("revenue", 2025, 3, 9): nine})
+    assert derived_quarter_same_era(c) == []
+
+
+def test_revised_9_months_with_an_original_year_is_a_warning_when_the_year_was_revised():
+    nine = [quarter_version("revenue", 3, 30 * B, "Q3-25", months=9, filed=date(2025, 4, 30)),
+            quarter_version("revenue", 3, 27 * B, "Q3-26", months=9, filed=date(2026, 4, 30))]
+    annual = [year("revenue", 40 * B, accn="K25", filed=date(2025, 7, 30)),
+              year("revenue", 36 * B, accn="K26", filed=date(2026, 7, 30), default=False)]
+    q4 = qrow("revenue", 4, 13 * B, kind="derived", accns=("K25", "Q3-26"))
+    c = company(annual=annual, quarters=[q4], named={("revenue", 2025, 3, 9): nine})
+    assert levels(derived_quarter_same_era(c)) == [("warning", "derived quarter same era", "revenue", 2025, 4)]
+
+
+def test_no_claim_when_the_data_starts_mid_story():
+    # Apple FY2009: the 9 months is on file only from a later, restated 10-Q, so
+    # the oldest year on file is older than anything known about the 9 months.
+    nine = quarter_version("revenue", 3, 27 * B, "Q3-26", months=9, filed=date(2026, 4, 30))
+    annual = [year("revenue", 40 * B, accn="K25", filed=date(2025, 7, 30), default=False),
+              year("revenue", 36 * B, accn="K26", filed=date(2026, 7, 30))]
+    q4 = qrow("revenue", 4, 9 * B, kind="derived", accns=("K26", "Q3-26"))
+    c = company(annual=annual, quarters=[q4], named={("revenue", 2025, 3, 9): [nine]})
+    assert derived_quarter_same_era(c) == []
+
+
+def test_no_claim_when_the_original_total_has_a_sign_typo_twin():
+    # Walmart FY2011: the first 10-K gave income tax -7,579M, later ones +7,579M.
+    nine = quarter_version("income_tax", 3, 5 * B, "Q3-25", months=9, filed=date(2025, 4, 30))
+    annual = [year("income_tax", -8 * B, accn="K25", filed=date(2025, 7, 30), default=False),
+              year("income_tax", 8 * B, accn="K26", filed=date(2026, 7, 30))]
+    q4 = qrow("income_tax", 4, 3 * B, kind="derived", accns=("K26", "Q3-25"))
+    c = company(annual=annual, quarters=[q4], named={("income_tax", 2025, 3, 9): [nine]})
+    assert derived_quarter_same_era(c) == []
+
+
+def test_a_revision_within_rounding_is_not_an_era_error():
+    # AT&T FY2017: the 9 months was revised by 1M; the quarter moves by 1M only.
+    six = quarter_version("capex", 2, 11 * B, "Q2-25", months=6, filed=date(2025, 1, 30))
+    nine = [quarter_version("capex", 3, 28 * B + 1_000_000, "Q3-25", months=9, filed=date(2025, 4, 30)),
+            quarter_version("capex", 3, 28 * B, "Q3-26", months=9, filed=date(2026, 4, 30))]
+    q3 = qrow("capex", 3, 17 * B, kind="derived", accns=("Q3-26", "Q2-25"))
+    c = company(quarters=[q3], named={("capex", 2025, 2, 6): [six], ("capex", 2025, 3, 9): nine})
+    assert derived_quarter_same_era(c) == []
+
+
 # --- derivation matches reported ----------------------------------------------------
 
 

@@ -642,3 +642,46 @@ Only pairs listed in `PART_TAGS` are checked; new pairs need evidence before
 they are added. The rule compares values inside one filing only, so it is
 direct evidence (the company's own numbers), not a guess.
 
+## D022 — Same-Era Quarters: Date by First Appearance; an Independent Era Check
+
+Date: December 16, 2026
+
+Decision:
+Refines D017. To derive a quarter (Q4 = year - 9 months, etc.):
+1. The shorter total (latest version) is dated by its first appearance
+   without a break, not by its latest copy; the longer total is the first
+   one filed on or after that date.
+2. Among those, one with the same tag as the shorter total comes first.
+3. If two versions of the longer total are exact opposites (a sign typo in
+   one), the one with the shorter total's sign is used, so a typo is never
+   subtracted from its correction.
+The gate's "derived quarter same era" check no longer copies the pipeline's
+pairing rule. It labels each input "original" (equal to the first version on
+file) or "revised" (any change) and reports an error when a revised longer
+total is paired with an original shorter one although the original longer
+total was filed after it and changes the quarter by more than rounding; a
+warning for a revised shorter total with an original longer one that was
+revised at some point; no claim when the data starts mid-story or the
+original has a sign-typo twin.
+
+Reason:
+Later 10-Qs repeat last year's 9 months unchanged. IBM's Oct 2021 10-Q
+repeated the 2020 9 months from before the Kyndryl spin-off, and the next
+year on file (Feb 2022) was restated without Kyndryl: Q4 2020 cost of
+revenue -3.9B, revenue 1.9B (IBM reported about 20.4B). 79 derived quarters
+at 14 companies were affected, only 18 visibly (bug I20). The old gate check
+used the same rule and could not see any of them.
+
+Alternatives:
+B. Only reject pairs where the year is smaller than the 9 months: fixes 18,
+   leaves 61 wrong values that look normal.
+C. Leave IBM FY2020 Q4 empty: fixes 1.
+
+Trade-offs:
+Derived quarters now follow the era in which their inputs were first
+reported; when the default year is a later restatement, the quarters do not
+add up to it (37 more "quarters do not add up" warnings; I5). A filing whose
+first catalog tag holds a sub-item now shows in Q4 (Apple FY2017
+depreciation, I21). The gate check cannot tell two different revisions
+apart. On the old code it reports 57 errors; on the new code 0.
+

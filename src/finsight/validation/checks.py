@@ -354,33 +354,72 @@ def _year_to_date(c: CleanedCompany, metric: str, fy: int, q: int) -> list:
 
 def derived_quarter_same_era(c: CleanedCompany) -> list[Finding]:
     """A derived quarter (Q2 = 6 months - 3 months, Q3 = 9 - 6, Q4 = year - 9)
-    must subtract two totals from the same era: the longer total is the first
-    version filed on or after the shorter one. Using a total restated later
-    (spin-off, new accounting rule) puts the whole restatement into one
-    quarter (IBM FY2019 Q4: cost of revenue -3.8B)."""
+    must not subtract an originally reported total from a revised one, or
+    the other way round. Using a total restated later (spin-off, new
+    accounting rule) puts the whole restatement into one quarter (IBM FY2019
+    Q4 cost of revenue: -3.8B; FY2020: -3.9B, bug I20).
+
+    Judged on values, not on the pipeline's pairing rule (bug I20 showed that
+    a copy of the pipeline's own rule cannot find its mistakes): finds the two
+    input versions by filing, and calls each "original" if it equals the
+    first version on file for its period, else "revised" (any change).
+    - error: a revised longer total minus an original shorter one, although
+      the original longer total was filed after the shorter one appeared
+      and using it changes the quarter by more than rounding (IBM FY2020:
+      restated year - 9 months from before the spin-off). No claim if the
+      original has an exact negative on file (a sign typo, Walmart FY2011). If
+      the original longer total is older than anything on file for the
+      shorter one, the data starts mid-story (Apple FY2009, Alphabet FY2015
+      before its first filing as Alphabet) and nothing is claimed;
+    - warning: a revised shorter total minus an original longer one while
+      the longer total was revised at some point; this is fine when that
+      revision came later for another reason (Pfizer FY2021), so look at it;
+    - fine: a revised shorter total with a longer one that was never revised
+      (a reclassification between quarters leaves the year unchanged).
+    Not caught: two revised totals from different revisions."""
     annual_by = defaultdict(list)
     for v in c.annual:
-        annual_by[v.metric, v.fiscal_year].append(v)
+        if v.kind in ("reported", "derived"):
+            annual_by[v.metric, v.fiscal_year].append(v)
     out = []
     for q in c.quarters:
-        if not (q.is_default and q.kind == "derived" and q.quarter > 1):
+        if not (q.is_default and q.kind == "derived" and q.quarter > 1) or len(q.accns) != 2:
             continue
-        shorter = c.named_quarterly.get((q.metric, q.fiscal_year, q.quarter - 1, 3 * (q.quarter - 1)))
+        shorter = [v for v in c.named_quarterly.get((q.metric, q.fiscal_year, q.quarter - 1,
+                                                     3 * (q.quarter - 1)), [])
+                   if v.kind in ("reported", "derived")]
         longer = (annual_by[q.metric, q.fiscal_year] if q.quarter == 4
-                  else c.named_quarterly.get((q.metric, q.fiscal_year, q.quarter, 3 * q.quarter), []))
-        if not shorter or not longer:
+                  else [v for v in c.named_quarterly.get((q.metric, q.fiscal_year, q.quarter, 3 * q.quarter), [])
+                        if v.kind in ("reported", "derived")])
+        long_used = [v for v in longer if v.accn == q.accns[0]]
+        short_used = [v for v in shorter if v.accn == q.accns[1]]
+        if not long_used or not short_used:
+            continue  # derived some other way (e.g. year minus the earlier quarters)
+        first_long = min(longer, key=lambda v: (v.filed, v.accn))
+        first_short = min(shorter, key=lambda v: (v.filed, v.accn))
+
+        def revised(v, first) -> bool:
+            # Any change counts: a company re-reporting the same number repeats it
+            # exactly (Pfizer revised its FY2015 9 months by only 9M, 0.09%).
+            return v.value != first.value
+
+        long_v, short_v = long_used[0], short_used[0]
+        long_rev, short_rev = revised(long_v, first_long), revised(short_v, first_short)
+        if any(v.value == -first_long.value != 0 for v in longer):
+            continue  # the original has a sign-typo twin (Walmart FY2011): no claim
+        if (long_rev and not short_rev and first_long.filed >= first_short.filed
+                and abs(q.value - (first_long.value - short_v.value)) > ROUNDING):
+            level = "error"
+            hint = (f"; with the originally reported total ({first_long.accn}) it is "
+                    f"{first_long.value - short_v.value:,}")
+        elif short_rev and not long_rev and any(revised(v, first_long) for v in longer):
+            level, hint = "warning", "; the longer total was revised at some point"
+        else:
             continue
-        short_v = _latest(shorter)
-        later = [v for v in longer if v.filed >= short_v.filed]
-        if not later:
-            continue
-        same_era = min(later, key=lambda v: (v.filed, v.accn))
-        expected = same_era.value - short_v.value
-        if _differ(q.value, expected) and abs(q.value - expected) > ROUNDING:
-            out.append(Finding("error", "derived quarter same era", c.cik, q.metric, q.fiscal_year,
-                               q.quarter, f"Q{q.quarter} {q.value:,} subtracts totals from different "
-                               f"eras; with the total from {same_era.accn} ({same_era.filed}) it is "
-                               f"{expected:,}"))
+        out.append(Finding(level, "derived quarter same era", c.cik, q.metric, q.fiscal_year,
+                           q.quarter, f"Q{q.quarter} {q.value:,} subtracts an original total from a "
+                           f"revised one ({long_v.accn} {long_v.value:,} - {short_v.accn} "
+                           f"{short_v.value:,}){hint}"))
     return out
 
 

@@ -254,6 +254,55 @@ def test_derived_q4_uses_the_year_from_the_same_era_as_the_9_months(catalog):
     assert got["revenue", 4].value == 10 and got["revenue", 4].accns == ("K25", "Q3")
 
 
+def test_derived_q4_dates_the_9_months_by_its_first_appearance(catalog):
+    # Bug I20 (IBM FY2020): next year's 10-Q repeats the 9 months unchanged, and
+    # the year is restated only after that (Kyndryl spin-off). The repeat must
+    # not pull Q4 onto the restated year: 38 - 28 = 10, not 24 - 28 = -4.
+    original = replace(year("revenue", 38, accn="K21", filed=date(2025, 7, 30)), is_default=False)
+    restated = year("revenue", 24, accn="K22", filed=date(2026, 7, 30))
+    got = build([
+        qf("Revenues", 3, 9, 28, accn="Q3-25", filed=date(2025, 4, 30)),
+        qf("Revenues", 3, 9, 28, accn="Q3-26", filed=date(2026, 4, 30)),  # unchanged repeat
+    ], catalog, [original, restated])
+    assert got["revenue", 4].value == 10 and got["revenue", 4].accns[0] == "K21"
+
+
+def test_first_appearance_starts_after_a_change_of_value(catalog):
+    # 9 months 33 -> restated to 30 (2026) -> repeated as 30 (2027): dated 2026,
+    # so Q4 uses the year filed after the restatement (45 - 30), not the old one.
+    old_year = replace(year("revenue", 48, accn="K25", filed=date(2025, 7, 30)), is_default=False)
+    new_year = year("revenue", 45, accn="K26", filed=date(2026, 7, 30))
+    got = build([
+        qf("Revenues", 3, 9, 33, accn="Q3a", filed=date(2025, 4, 30)),
+        qf("Revenues", 3, 9, 30, accn="Q3b", filed=date(2026, 4, 30)),
+        qf("Revenues", 3, 9, 30, accn="Q3c", filed=date(2027, 4, 30)),
+    ], catalog, [old_year, new_year])
+    assert got["revenue", 4].value == 15 and got["revenue", 4].accns[0] == "K26"
+
+
+def test_derived_q4_never_mixes_a_sign_typo_with_its_correction(catalog):
+    # Walmart FY2011: first 10-K -75 (typo), later +75; 9 months +53 -> Q4 22.
+    typo = replace(year("revenue", -75, accn="K25", filed=date(2025, 7, 30)), is_default=False)
+    fixed = year("revenue", 75, accn="K26", filed=date(2026, 7, 30))
+    got = build([qf("Revenues", 3, 9, 53, accn="Q3", filed=date(2025, 4, 30))], catalog, [typo, fixed])
+    assert got["revenue", 4].value == 22
+
+
+def test_derived_q4_keeps_a_consistent_sign_typo_era_together(catalog):
+    # Oracle FY2009: 9 months -47 and year -63 in the typo era, +63 later: -63 - -47.
+    typo = replace(year("revenue", -63, accn="K25", filed=date(2025, 7, 30)), is_default=False)
+    fixed = year("revenue", 63, accn="K26", filed=date(2026, 7, 30))
+    got = build([qf("Revenues", 3, 9, -47, accn="Q3", filed=date(2025, 4, 30))], catalog, [typo, fixed])
+    assert got["revenue", 4].value == -16
+
+
+def test_derived_q4_prefers_a_year_with_the_same_tag_as_the_9_months(catalog):
+    other_tag = replace(year("revenue", 50, accn="K25", filed=date(2025, 7, 30)), source="OtherTag", is_default=False)
+    same_tag = year("revenue", 40, accn="K25b", filed=date(2025, 8, 30))
+    got = build([qf("Revenues", 3, 9, 30, accn="Q3", filed=date(2025, 4, 30))], catalog, [other_tag, same_tag])
+    assert got["revenue", 4].value == 10
+
+
 def test_derived_q3_uses_same_era_6_and_9_months(catalog):
     got = build([
         qf("Revenues", 2, 6, 20, accn="Q2", filed=date(2025, 1, 30)),

@@ -8,8 +8,8 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Path B: 10 errors left: Oracle negative interest (5), sign flips (3, I11: Walmart 1, Amazon 2), IBM Q4 (1), Exxon Q4 (1). Shared default-selection cleanup comes before the sign fixes |
-| **Blockers** | Validation gate fails 5 of 15 companies (10 errors); data is loaded only after it passes |
+| **Next step** | Path B: 9 errors left: Oracle negative interest (5), sign flips (3, I11: Walmart 1, Amazon 2), Exxon Q4 (1). Next: Exxon (check the filing), then the shared default-selection cleanup before Oracle and the sign flips. Known: I21 (Apple FY2017 depreciation tag) |
+| **Blockers** | Validation gate fails 4 of 15 companies (9 errors); data is loaded only after it passes |
 | **Last updated** | December 16, 2026 |
 
 ## Milestone Overview
@@ -669,3 +669,16 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   liabilities were 18.5B instead of 7.77B (FY2014). Only Nike's
   total_liabilities changed (6 defaults); 4 errors removed, none added.
   Gate: 10 of 15 pass, 10 errors. 244 tests pass (2 new, 1 updated).
+- Investigated the IBM Q4 error: it is one symptom of bug I20 (79 derived
+  quarters at 14 companies use a year restated after their 9-month figure;
+  only 18 of them are negative, so 61 wrong values were invisible). The
+  gate's same-era check copies the cleaning rule and cannot catch it.
+  Options explained; awaiting choice.
+- Fixed I20 (D022): derived quarters date the shorter total by its first
+  appearance, prefer the same tag, and never subtract a sign typo from its
+  correction. The gate's era check was rewritten to judge values
+  (original vs revised) instead of copying the pipeline rule: 57 errors on
+  the old code, 0 on the new. 79 derived quarters changed (e.g. IBM FY2020
+  Q4 revenue 1.9B → 20.4B), all hand-reviewed; one is worse (Apple FY2017
+  Q4 depreciation, new issue I21). Gate: 11 of 15 pass, 9 errors. 256
+  tests pass.
