@@ -8,8 +8,8 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Path B: 8 errors left: Oracle negative interest (5) and sign flips (3, I11: Walmart 1, Amazon 2). Both need the shared default-selection cleanup first (Phase 0 + 1: one place chooses the default, zero value changes). Known: I21 (Apple FY2017 depreciation tag) |
-| **Blockers** | Validation gate fails 3 of 15 companies (8 errors); data is loaded only after it passes |
+| **Next step** | Validation gate: 15 of 15 companies pass. Confirm the table design (6 tables; separate yearly and quarterly value tables), then create the tables and a loader that refuses companies failing the gate (task 2.5). Known, not blocking: I21 (Apple FY2017 depreciation tag), I15-I19 |
+| **Blockers** | None. The table design needs the user's approval |
 | **Last updated** | December 16, 2026 |
 
 ## Milestone Overview
@@ -76,7 +76,7 @@ analytical SQL works.
 | 2.3b | Build the metric catalog | Done | 40 metrics in `src/finsight/catalog/metrics.toml` (D010, D011, D012), measured across 2,057 large non-financial companies and spot-checked on 15 companies' own 10-Ks (results below). Re-runnable with `scripts/check_catalog_coverage.py` (`finsight.catalog.coverage`, frames download in `finsight.ingestion.sec`); 70 tests pass |
 | 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
-| 2.5 | Load into PostgreSQL | In progress | PostgreSQL chosen (D015); PostgreSQL 18.7 running locally (Homebrew), database `finsight`, `get_database_url()` + psycopg 3 connect. Table design proposed (6 tables, two value tables), on hold. Validation gate built (D016, `scripts/validate_data.py`): 1 of 15 companies pass before fixes |
+| 2.5 | Load into PostgreSQL | In progress | PostgreSQL chosen (D015); PostgreSQL 18.7 running locally (Homebrew), database `finsight`, `get_database_url()` + psycopg 3 connect. Table design proposed (6 tables, two value tables), on hold. Validation gate built (D016, `scripts/validate_data.py`): 1 of 15 companies passed before fixes, 15 of 15 now (Dec 16) |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
 | 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
@@ -679,9 +679,17 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   correction. The gate's era check was rewritten to judge values
   (original vs revised) instead of copying the pipeline rule: 57 errors on
   the old code, 0 on the new. 79 derived quarters changed (e.g. IBM FY2020
-  Q4 revenue 1.9B → 20.4B), all hand-reviewed; one is worse (Apple FY2017
+  Q4 revenue 1.9B → 20.4B). A plausibility script sorted all 79; only the
+  flagged rows and a few cases were looked at individually; one is worse (Apple FY2017
   Q4 depreciation, new issue I21). Gate: 11 of 15 pass, 9 errors. 256
   tests pass.
 - Exxon FY2013 Q4 interest expense (−152M) checked in the filed 10-K: real
   (credits from resolved tax positions). Accepted exception with evidence
   in `exceptions.toml`. Gate: 12 of 15 pass, 8 errors.
+- Fixed I11 (D023): numbers filed with the wrong sign are proven wrong, kept
+  but never used, and corrected if no filing has the right sign (Walmart
+  FY2009 income tax −7,133M → 7,133M; Amazon FY2013 Q4 income tax; Oracle
+  FY2008 and FY2009 Q1-Q4 interest expense). The user chose the small fix
+  over first merging all default-selection code (I15). Exactly 7 defaults
+  changed, 8 errors removed, 0 added; the 8th error (Amazon FY2014 Q4) was
+  a false alarm. **Gate: 15 of 15 pass.** 273 tests pass (17 new).

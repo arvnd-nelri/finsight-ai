@@ -76,11 +76,12 @@ class MetricValue:
     accn: str
     form: str
     filed: date
-    kind: str  # "reported" (an SEC tag) or "derived" (a catalog formula)
+    kind: str  # "reported" (an SEC tag), "derived" (a catalog formula), or a corrected copy
     source: str  # the SEC tag, or the formula that was used
     fiscal_year: int
     is_default: bool = False  # set by mark_defaults()
-    note: str = ""  # why a higher-priority tag was passed over (bug I3), if one was
+    note: str = ""  # why a higher-priority tag was passed over (bug I3), or why rejected
+    rejected: bool = False  # proven wrong: kept, but never used (D023)
 
 
 def wanted_tags(catalog: dict[str, Metric]) -> dict[str, tuple[str, str]]:
@@ -264,11 +265,14 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
 
 def mark_defaults(values: list[MetricValue]) -> list[MetricValue]:
     """Mark, for each metric and fiscal year, the most recently filed version as
-    the default (D008). Every version is kept; ties on the filing date are
+    the default (D008), except versions proven wrong (`rejected`, D023):
+    those are never used. Every version is kept; ties on the filing date are
     broken by accession number, then period end, so the result never depends
     on input order."""
     latest: dict[tuple[str, int], MetricValue] = {}
     for v in values:
+        if v.rejected:
+            continue
         key = (v.metric, v.fiscal_year)
         rank = (v.filed, v.accn, v.end)
         if key not in latest or rank > (latest[key].filed, latest[key].accn, latest[key].end):

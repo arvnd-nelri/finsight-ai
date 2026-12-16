@@ -51,6 +51,7 @@ finsight-ai/
 │                        quarterly.py: quarterly cleaning and add-up check (task 2.4q)
 │                        splits.py: find stock splits, add split-adjusted defaults (D018)
 │                        scale.py: share counts in the wrong scale: review, correct (D020)
+│                        signs.py: numbers filed with the wrong sign: prove, reject, correct (D023)
 │                        pipeline.py: clean_company(), every cleaning step for one company
 │   └── validation/      data quality gate before the database (D016)
 ├── tests/               pytest tests, mirroring src/finsight/
@@ -211,7 +212,7 @@ raw company facts --> finsight.ingestion.pipeline.clean_company() --> CleanedCom
                           v
 finsight.validation.validate(company, catalog) --> GateResult (passed = no open errors)
   checks.py      error checks: one default, filing consistent, traceable to raw,
-                 never negative, sign flip, chosen tag too small, quarter from
+                 never negative, sign flip, sign correction traceable, chosen tag too small, quarter from
                  another period, derived quarter same era, period dates, mixed
                  basis (stock splits, scale), diluted vs basic, balance sheet
                  balances, inconsistent duplicate, golden values
@@ -219,7 +220,7 @@ finsight.validation.validate(company, catalog) --> GateResult (passed = no open 
                  derivation differs from reported, versions differ in scale,
                  accounting rules (gross profit, EPS), sudden jumps, annual report
   golden.toml    values read from filed statements (66 Microsoft values)
-  exceptions.toml  reviewed findings accepted with a reason (empty so far)
+  exceptions.toml  reviewed findings accepted with a reason (1: Exxon FY2013 Q4)
 
 scripts/fetch_scale_evidence.py CIK ... | --downloaded   downloads only the filed
                  statements the scale review asks for (data/raw/sec/filings/)

@@ -4,6 +4,7 @@ Values are placeholders, not real figures. Fiscal year runs July-June.
 Each check has a case where it must fire and one where it must stay quiet.
 """
 
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -28,6 +29,7 @@ from finsight.validation.checks import (
     period_dates,
     quarter_from_another_period,
     scale_corrections,
+    sign_corrections,
     sign_flip,
     traceable,
     unresolved_quarters,
@@ -140,6 +142,53 @@ def test_sign_flip_warning_when_only_an_old_version_is_flipped():
                         year("income_tax", -7 * B, accn="K24", filed=date(2024, 3, 1), default=False),
                         year("income_tax", 7 * B, accn="K25")])
     assert levels(sign_flip(c)) == [("warning", "sign flip", "income_tax", 2025, None)]
+
+
+def tax_facts(accn, tax, pretax=20 * B, net=13 * B):
+    """Raw income-statement lines of one filing for FY2025."""
+    return [Fact(tag, "USD", FY_START, FY_END, value, accn, "10-K", date(2025, 7, 30))
+            for tag, value in (("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItems"
+                                "NoncontrollingInterest", pretax),
+                               ("IncomeTaxExpenseBenefit", tax), ("NetIncomeLoss", net))]
+
+
+def test_sign_flip_uses_the_income_statement_when_versions_tie():
+    # Amazon FY2014 Q4: the first report has the typo, the default is right.
+    old = year("income_tax", -7 * B, accn="K25", default=False)
+    new = year("income_tax", 7 * B, accn="K26", filed=date(2026, 7, 30))
+    facts = tax_facts("K25", -7 * B) + tax_facts("K26", 7 * B)
+    assert levels(sign_flip(company(annual=[old, new], facts=facts)))[0][0] == "warning"
+    # The other way round, the default contradicts both filings' own numbers.
+    old, new = replace(old, is_default=True), replace(new, is_default=False)
+    assert levels(sign_flip(company(annual=[old, new], facts=facts)))[0][0] == "error"
+
+
+def test_sign_flip_judges_the_served_value_not_the_newest():
+    wrong = year("income_tax", -7 * B, accn="K26", filed=date(2026, 7, 30), default=False)
+    c = company(annual=[year("income_tax", 7 * B), wrong])
+    assert levels(sign_flip(c))[0][0] == "warning"
+
+
+def test_sign_flip_does_not_count_our_corrected_copy_as_evidence():
+    # Only a flipped original and our own copy: still an error if we serve the minus.
+    wrong = year("interest_expense", -B)
+    copy = year("interest_expense", B, default=False, kind="sign-corrected")
+    assert sign_flip(company(annual=[wrong, copy])) == []  # no second filing
+    assert levels(never_negative(company(annual=[wrong, copy])))[0][0] == "error"
+
+
+def test_sign_correction_must_match_the_raw_file_and_have_evidence():
+    raw = raw_with("InterestExpense", str(FY_START), str(FY_END), -B)
+    good = replace(year("interest_expense", B, source="InterestExpense", kind="sign-corrected"), note="proof")
+    assert [f.level for f in sign_corrections(company(annual=[good], raw=raw))] == ["info"]
+    for bad in (replace(good, note=""), replace(good, value=2 * B), replace(good, accn="K99")):
+        assert [f.level for f in sign_corrections(company(annual=[bad], raw=raw))] == ["error"]
+
+
+def test_a_rejected_version_must_never_be_served():
+    v = replace(year("interest_expense", -B), rejected=True, note="proof")
+    assert [f.level for f in sign_corrections(company(annual=[v]))] == ["error"]
+    assert sign_corrections(company(annual=[replace(v, is_default=False)])) == []
 
 
 def test_restatement_that_changes_the_amount_is_not_a_sign_flip():

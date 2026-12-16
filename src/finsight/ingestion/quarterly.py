@@ -147,7 +147,7 @@ class QuarterValue:
     quarter: int
     end: date
     value: int | float
-    kind: str  # "reported" or "derived"
+    kind: str  # "reported", "derived", or "sign-corrected"
     source: str  # the SEC tag or formula, or how it was derived ("9 months - 6 months")
     accns: tuple[str, ...]  # every filing the value comes from
     filed: date  # the latest of those filings
@@ -198,19 +198,24 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
       full year - 9 months), from the same era (`_same_era`, bug I1).
     - Per-share values and share counts are never subtracted.
     - Balances: Q1-Q3 from the 10-Q; Q4 is the fiscal year-end balance.
+    - Versions proven wrong (`rejected`, D023) get trust 0 and are never an
+      input of a subtraction.
     - `trust_overrides` (id of a version -> (trust, note)) come from earlier
       reviews, e.g. share counts in the wrong scale (D020); they are kept.
     """
     year = {(v.metric, v.fiscal_year): v for v in annual if v.is_default}
     years: dict[tuple[str, int], list[MetricValue]] = defaultdict(list)
     for v in annual:
-        years[v.metric, v.fiscal_year].append(v)
+        if not v.rejected:
+            years[v.metric, v.fiscal_year].append(v)
     out: list[QuarterValue] = []
     trust: dict[int, tuple[int, str]] = dict(trust_overrides or {})  # id(version) -> (trust, note)
+    trust.update({id(v): (0, "") for vs in named.values() for v in vs if v.rejected})
 
     def row(v: MetricValue, fy: int, q: int) -> QuarterValue:
         level, note = trust.get(id(v), (3 if v.form in QUARTERLY_FORMS else 2, ""))
-        return QuarterValue(v.metric, fy, q, v.end, v.value, "reported", v.source, (v.accn,),
+        kind = v.kind if v.kind == "sign-corrected" else "reported"
+        return QuarterValue(v.metric, fy, q, v.end, v.value, kind, v.source, (v.accn,),
                             v.filed, trust=level, note="; ".join(n for n in (note, v.note) if n))
 
     def ytd(metric: str, fy: int, q: int) -> list[MetricValue]:
@@ -219,7 +224,7 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
         as inputs."""
         if q == 4:
             return years.get((metric, fy), [])
-        versions = named.get((metric, fy, q, 3 * q), [])
+        versions = [v for v in named.get((metric, fy, q, 3 * q), []) if not v.rejected]
         return [v for v in versions if v.form in QUARTERLY_FORMS] if q == 1 else versions
 
     def same_era_quarter(metric: str, fy: int, q: int) -> float | None:
@@ -240,7 +245,8 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
                 continue
             problem = _table_problem(v, metric, fy, q, named, years, tenq,
                                      same_era_quarter(metric, fy, q))
-            confirmed = [o.accn for o in versions if o.accn != v.accn and o.value == v.value]
+            confirmed = [o.accn for o in versions if o.accn != v.accn and o.value == v.value
+                         and not o.rejected]
             if problem:
                 trust[id(v)] = (0, f"10-K table value not used: {problem}")
             elif confirmed and (best_tenq is None or v.value != best_tenq.value):

@@ -668,7 +668,7 @@ Reason:
 Later 10-Qs repeat last year's 9 months unchanged. IBM's Oct 2021 10-Q
 repeated the 2020 9 months from before the Kyndryl spin-off, and the next
 year on file (Feb 2022) was restated without Kyndryl: Q4 2020 cost of
-revenue -3.9B, revenue 1.9B (IBM reported about 20.4B). 79 derived quarters
+revenue -3.9B, revenue 1.9B (20.4B from the originally filed year and 9 months). 79 derived quarters
 at 14 companies were affected, only 18 visibly (bug I20). The old gate check
 used the same rule and could not see any of them.
 
@@ -685,3 +685,45 @@ first catalog tag holds a sub-item now shows in Q4 (Apple FY2017
 depreciation, I21). The gate check cannot tell two different revisions
 apart. On the old code it reports 57 errors; on the new code 0.
 
+
+## D023 — Wrong Signs: Reject Only with Proof, Correct Only if Needed
+
+Date: December 16, 2026
+
+Decision:
+Applies only where two filings give the same amount (within 1%) for the same
+period with opposite signs (`finsight.ingestion.signs`).
+1. Income tax (may be negative): a version is wrong if profit before tax -
+   tax = net income, using only its own filing's numbers, fits at least 4x
+   better with the other sign, and the other filing's own numbers confirm
+   that filing's sign.
+2. Costs and payments (positive by definition; 8 metrics): the negative
+   version is wrong if another filing gives the amount as positive. If that
+   filing has no positive value of the metric at all, its other values of
+   the metric are wrong too (Oracle FY2008, on file only once).
+3. A wrong version is kept, marked `rejected` with the evidence, and never
+   used as a default or in a subtraction. If no filing has the amount with
+   the right sign, a corrected copy (x -1, kind "sign-corrected") is added;
+   otherwise the filed copy is used.
+4. Without proof nothing changes.
+The gate judges the value actually served. For income tax it redoes the
+maths from raw tags with its own code, and it traces every corrected value
+back to the raw entry.
+
+Reason:
+"Newest wins" (D008) served Walmart's FY2009 income tax as -7,133M, and
+Oracle's FY2010 filings give interest expense as negative throughout.
+
+Alternatives:
+B. First merge the four places that choose a default (I15), then fix signs:
+   cleaner, but a large change for 7 values. Deferred.
+C. Make every negative cost positive: wrong for Exxon FY2013 Q4, where
+   interest expense really was negative.
+D. List the cases in exceptions.toml: would load wrong numbers.
+
+Trade-offs:
+A wrong sign that no other filing contradicts is not corrected; the gate
+still reports it for never-negative metrics, but not for income tax. Point 2
+is an inference from the filing's own pattern, not a direct comparison. The
+Oracle and Walmart filings themselves were not opened; the evidence is their
+tagged data.

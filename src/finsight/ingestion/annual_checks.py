@@ -105,10 +105,12 @@ def missing_years(values: list[MetricValue], catalog: dict[str, Metric]) -> list
 
 
 def restatements(values: list[MetricValue]) -> list[Problem]:
-    """A later report changed a value: the default differs from an earlier version."""
+    """A later report changed a value: the default differs from an earlier version.
+    A version proven wrong (D023) is an error, not a restatement."""
     versions: dict[tuple[str, int], list[MetricValue]] = defaultdict(list)
     for v in values:
-        versions[v.metric, v.fiscal_year].append(v)
+        if not v.rejected:
+            versions[v.metric, v.fiscal_year].append(v)
     problems = []
     for (name, year), vs in versions.items():
         if len({v.value for v in vs}) > 1:

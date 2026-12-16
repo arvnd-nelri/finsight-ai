@@ -186,7 +186,8 @@ def traceable(c: CleanedCompany, catalog: dict[str, Metric]) -> list[Finding]:
         if not hit:
             out.append(Finding("error", "traceable", c.cik, v.metric, v.fiscal_year, None,
                                f"{v.source} {v.start}..{v.end} = {v.value} not in filing {v.accn}"))
-    by_period = {(v.metric, v.accn, v.start, v.end): v for v in c.annual}
+    by_period = {(v.metric, v.accn, v.start, v.end): v for v in c.annual
+                 if v.kind in ("reported", "derived")}
     for v in c.annual:
         if v.kind != "derived":
             continue
@@ -221,40 +222,104 @@ def never_negative(c: CleanedCompany) -> list[Finding]:
             for v in rows if v.metric in NEVER_NEGATIVE and v.value < 0]
 
 
-def sign_flip(c: CleanedCompany) -> list[Finding]:
-    """Two versions of the same number with the same size but opposite signs: a
-    sign error in one filing (Walmart's FY2011 10-K gives FY2009 income tax as
-    -7,133 million; the original 10-K says +7,145 million). A restatement
-    changes the amount, it does not flip the sign.
+PRETAX_TAGS = (
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments",
+)
 
-    Error if the default is the odd one out (most versions, or the first
-    report on a tie, have the other sign; for never-negative metrics, if the
-    default is negative). Warning if only an older version is flipped."""
+
+def _tax_signs_by_filing(c: CleanedCompany) -> dict[tuple, int]:
+    """(filing, start, end) -> +1 or -1: the sign of income tax that makes
+    profit before tax - tax = net income work in that filing's raw numbers.
+    Left out where the two signs fit about equally well (within 3x)."""
+    rows = defaultdict(dict)
+    for f in [*c.annual_facts, *c.quarterly_facts]:
+        rows[f.accn, f.start, f.end][f.tag] = f.value
+    signs = {}
+    for key, tags in rows.items():
+        pretax = next((tags[t] for t in PRETAX_TAGS if t in tags), None)
+        tax, net = tags.get("IncomeTaxExpenseBenefit"), tags.get("NetIncomeLoss")
+        if pretax is None or net is None or not tax:
+            continue
+        gap = {s: abs(pretax - s * abs(tax) - net) for s in (1, -1)}
+        best = min(gap, key=gap.get)
+        if 3 * gap[best] < gap[-best]:
+            signs[key] = best
+    return signs
+
+
+def sign_flip(c: CleanedCompany) -> list[Finding]:
+    """Two filings give the same number with opposite signs: a sign error in
+    one of them (Walmart's FY2011 10-K gives FY2009 income tax as -7,133
+    million; the original 10-K says +7,145 million). A restatement changes
+    the amount, it does not flip the sign.
+
+    Judges the value we serve. Error if it has the wrong sign:
+    - never-negative metrics: it is negative;
+    - income tax: the raw numbers of the filings (profit before tax - tax =
+      net income) all ask for the other sign;
+    - otherwise: most versions, or the first report on a tie, have the other
+      sign. Warning if only a version we do not serve is flipped."""
     groups = defaultdict(list)
     for v in c.annual:
-        groups[v.metric, v.fiscal_year, None].append(v)
+        if v.kind in ("reported", "derived"):  # as filed, never our corrected copies
+            groups[v.metric, v.fiscal_year, None].append(v)
     for (m, fy, q, months), vs in c.named_quarterly.items():
         if months in (0, 3):
             groups[m, fy, q].extend(vs)
+    served = {(v.metric, v.fiscal_year, None): (v.value, v.accn) for v in c.annual if v.is_default}
+    served |= {(v.metric, v.fiscal_year, v.quarter): (v.value, v.accns[0]) for v in c.quarters
+               if v.is_default and v.kind in ("reported", "sign-corrected")}
+    tax_signs = _tax_signs_by_filing(c)
     out = []
     for (m, fy, q), vs in groups.items():
-        default = _latest(vs) if q is None else _served_version(c, m, fy, q)
-        if default is None:  # a derived or adjusted quarter: never_negative covers it
+        if (m, fy, q) not in served:  # a derived or adjusted quarter: never_negative covers it
             continue
-        flipped = [v for v in vs if v.value * default.value < 0
-                   and not _differ(abs(v.value), abs(default.value), 0.05)
+        value, accn = served[m, fy, q]
+        flipped = [v for v in vs if v.value * value < 0
+                   and not _differ(abs(v.value), abs(value), 0.05)
                    and abs(v.value) >= MIN_AMOUNT]
         if flipped:
             other = _latest(flipped)
             first = min(vs, key=lambda v: (v.filed, v.accn))
-            same = sum(v.value * default.value > 0 for v in vs)
+            same = sum(v.value * value > 0 for v in vs)
+            proof = {tax_signs[k] for v in vs if (k := (v.accn, v.start, v.end)) in tax_signs}
             if m in NEVER_NEGATIVE:
-                default_wrong = default.value < 0
+                default_wrong = value < 0
+            elif m == "income_tax" and len(proof) == 1:
+                default_wrong = value * proof.pop() < 0
             else:
                 default_wrong = len(flipped) > same or (len(flipped) == same and first in flipped)
             out.append(Finding("error" if default_wrong else "warning", "sign flip", c.cik, m, fy, q,
-                               f"default {default.value:,} (filing {default.accn}) but "
+                               f"default {value:,} (filing {accn}) but "
                                f"{other.value:,} in filing {other.accn}"))
+    return out
+
+
+def sign_corrections(c: CleanedCompany) -> list[Finding]:
+    """Every value whose sign we changed must be traceable: the raw SEC file
+    has the same amount with the opposite sign (same tag, filing and end
+    date), and the evidence is recorded. A version proven wrong must never be
+    served."""
+    gaap = c.raw.get("facts", {}).get("us-gaap", {})
+    rows = [(v, None, (v.accn,)) for v in c.annual] + [(v, v.quarter, v.accns) for v in c.quarters]
+    out = []
+    for v, q, accns in rows:
+        if v.kind != "sign-corrected":
+            continue
+        in_raw = any(e["accn"] in accns and e["end"] == str(v.end) and e["val"] == -v.value
+                     for e in gaap.get(v.source, {}).get("units", {}).get("USD", []))
+        problems = [] if in_raw else ["the original value is not in the raw SEC file"]
+        if not v.note:
+            problems.append("no evidence recorded")
+        out.append(Finding("error" if problems else "info",
+                           "sign correction traceable" if problems else "sign corrected",
+                           c.cik, v.metric, v.fiscal_year, q,
+                           "; ".join(problems) or f"{-v.value:,} -> {v.value:,} ({accns[0]}): {v.note}"))
+    for v in c.annual:
+        if v.rejected and (v.is_default or not v.note):
+            out.append(Finding("error", "sign correction traceable", c.cik, v.metric, v.fiscal_year, None,
+                               f"{v.value:,} was rejected but is served or has no evidence"))
     return out
 
 
@@ -743,7 +808,7 @@ def run_checks(c: CleanedCompany, catalog: dict[str, Metric], golden: list[dict]
     findings = [
         *one_default(c), *unresolved_quarters(c), *unresolved_scale(c), *scale_corrections(c),
         *filings_consistent(c), *traceable(c, catalog),
-        *never_negative(c), *sign_flip(c), *chosen_tag_too_small(c, catalog),
+        *never_negative(c), *sign_flip(c), *sign_corrections(c), *chosen_tag_too_small(c, catalog),
         *quarter_from_another_period(c, catalog), *derived_quarter_same_era(c),
         *derivation_matches_reported(c, catalog), *period_dates(c, catalog),
         *quarters_add_up(c, catalog), *accounting_rules(c), *sudden_jumps(c),

@@ -235,11 +235,11 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I8 | design | Low | Unchanged quarterly values | Default cites the latest copy, not the first report |
 | I9 | design | Low | 11,802 per-share values | Stored as binary floats |
 | I10 | open question | Low | Revenue definition (e.g. Exxon) | Contract revenue vs total revenues |
-| I11 | bug (found by the gate, Dec 12) | High | 6 defaults with the wrong sign | A later filing flips the sign and becomes the default |
+| I11 | bug, **fixed Dec 16** | High | Wrong sign: Walmart FY2009 and Amazon FY2013 Q4 income tax, Oracle FY2008-09 interest expense | A later filing flips the sign and becomes the default |
 | I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
 | I13 | bug, **fixed Dec 12** | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
 | I14 | bug, **fixed Dec 16** | High | Nike total liabilities FY2014, FY2015, FY2017 Q1 (18.5B of 18.6B assets) | The formula's "equity incl. minority owners" value in those filings is a small sub-item |
-| I15 | design (found Dec 15) | Medium | Annual `mark_defaults`, quarterly trust levels (D019), scale `apply_to_annual`, split `_adjust` | Four places choose the default version, each with its own rule; annual has no "proven wrong, never used" step (I11 needs one) |
+| I15 | design (found Dec 15) | Medium | Annual `mark_defaults`, quarterly trust levels (D019), scale `apply_to_annual`, split `_adjust` | Four places choose the default version, each with its own rule (annual got a "proven wrong, never used" step on Dec 16, D023) |
 | I16 | design (found Dec 15) | High | 118 10-K table quarters differ >1% from every 10-Q; in 38 the same 10-K also changed that year's full-year value | "10-Q first" (D019) can keep the original quarter when the 10-K restated it, so quarters and year sit on different bases |
 | I17 | design (found Dec 15) | Medium | 1,404 of 1,472 "confirmed" 10-K table values are confirmed only by the next 10-K repeating its own table | A company repeating its own number is not independent confirmation |
 | I18 | design (found Dec 15) | Medium | `MIN_AMOUNT` $10M, `ROUNDING` $2.5M; 36 of 86 rejected table values have only 2-3 significant digits | Absolute dollar thresholds assume large companies reporting in millions; coincidence depends on digits, not size |
@@ -369,10 +369,11 @@ Dec 12).**
   - Amazon FY2013 quarterly income tax (10-K table vs 10-Q).
   - Oracle interest expense, negative in its FY2010 filings.
   - AT&T buybacks in one 10-Q.
-- **Status:** 6 defaults are wrong ("sign flip" errors). 11 more flips are
-  in older versions only, where the default is right (warnings).
-- **Proposed fix:** decide per case after looking at the filing; partly
-  solved by I2's fix (prefer 10-Q values).
+- **Status:** fixed Dec 16 (D023, `finsight.ingestion.signs`): proven wrong
+  signs are kept but never used; a corrected copy is added only if no filing
+  gives the amount with the right sign (5 copies among the 15 companies).
+- **Not changed, no proof:** a few small Amazon quarterly tax values, where
+  both signs fit the filing about equally well. The 10-Q value is served.
 
 **I12. Stock splits mix per-share series (bug, High; found Dec 12).**
 - Each year's default comes from the latest report that contains that year.
@@ -509,7 +510,8 @@ tests pass.
 (I11), 1 Exxon Q4. 79 derived quarter defaults changed, nothing else; e.g.
 IBM FY2020 Q4 revenue 1,926M → 20,367M, cost of revenue −3,888M → 9,844M;
 Pfizer FY2019 Q4 revenue 2,110M → 12,688M; Walmart FY2010 Q4 income tax
-−12,313M → 1,925M. Hand review of all 79 with a plausibility test: 55
+−12,313M → 1,925M. A plausibility script sorted all 79 (only the flagged
+rows and a few cases were looked at individually): 55
 plausible either way, 8 better, 13 odd either way (cash flows), 3 flagged
 worse: IBM FY2020 income tax and J&J FY2012 Q2 investing are era-consistent
 (as first reported), Apple FY2017 Q4 depreciation is worse (I21). Gate: 1
@@ -524,6 +526,17 @@ net credit from "the favorable resolution of prior year tax positions".
 Q4 = −152M is what Exxon reported. Recorded in `exceptions.toml` with this
 evidence. 12 of 15 pass; 8 errors: 5 Oracle interest expense (negative
 sign), 3 sign flip (I11).
+
+**After fixing I11 (wrong signs, Dec 16, D023): 15 of 15 pass, 0 errors.**
+Exactly 7 defaults changed, all only in sign: Walmart FY2009 income tax
+(7,133M), Amazon FY2013 Q4 income tax (179M), Oracle interest expense FY2008
+(394M) and FY2009 Q1-Q4 (159M, 157M, 154M, 159M). The four Oracle quarters
+now add up to 629M against a filed year of 630M. 8 errors removed, 0 added.
+Amazon FY2014 Q4 was a false alarm: the default was already right. Control:
+with the sign review switched off, the gate reports the 7 wrong values. The
+income-tax maths alone is not proof: it also "disagrees" with Pfizer FY2012
+and FY2013 and J&J FY2021, whose only sign is positive; the likely reason is
+income from discontinued businesses (not checked in the filings). 273 tests pass.
 
 **Root causes of the 11 never-negative errors (investigated Dec 12, not yet
 fixed):** 4 J&J R&D Q4 values are a side effect of I3 (wrong tag). 5 Oracle
