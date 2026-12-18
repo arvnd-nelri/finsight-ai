@@ -161,6 +161,7 @@ class QuarterValue:
     trust: int = 2
     note: str = ""  # why this trust level (empty for plain 10-Q values)
     inputs: tuple[Input, ...] = ()  # the filed numbers it is made of (D024)
+    rejected: bool = False  # proven wrong (D023) or its formula contradicted (D026): never used
 
 
 Key = tuple[str, int, int, int]  # (metric, fiscal year, quarter, months)
@@ -220,7 +221,7 @@ def build_quarters(named: dict[Key, list[MetricValue]], catalog: dict[str, Metri
         kind = v.kind if v.kind == "sign-corrected" else "reported"
         return QuarterValue(v.metric, fy, q, v.end, v.value, kind, v.source, (v.accn,),
                             v.filed, trust=level, note="; ".join(n for n in (note, v.note) if n),
-                            inputs=inputs_of(v))
+                            inputs=inputs_of(v), rejected=v.rejected)
 
     def ytd(metric: str, fy: int, q: int) -> list[MetricValue]:
         """Every version of the year-to-date total through quarter q (Q4: the

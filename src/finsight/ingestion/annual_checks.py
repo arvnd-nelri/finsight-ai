@@ -84,7 +84,8 @@ def missing_years(values: list[MetricValue], catalog: dict[str, Metric]) -> list
     bought Activision in FY2024)."""
     years: dict[str, set[int]] = defaultdict(set)
     for v in values:
-        years[v.metric].add(v.fiscal_year)
+        if not v.rejected:  # a rejected version (D023, D026) is never used: not a value
+            years[v.metric].add(v.fiscal_year)
     latest = max((v.fiscal_year for v in values), default=None)
     problems = []
     for name, m in catalog.items():

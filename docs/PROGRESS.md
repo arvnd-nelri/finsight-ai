@@ -8,7 +8,7 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Write the list of about 15 real questions with correct answers and run them on the database (2.7), compare values with the filed reports (2.6), confirm the company list (2.9). Known: I21 (Apple FY2017 depreciation tag), I22 (Exxon 2017-18 quarterly revenue), I15-I19 |
+| **Next step** | Reload all 15 companies (I26/I27 fix, D026). Then compute the answer key for `docs/QUESTIONS.md` and run it on the database (2.7), compare values with the filed reports (2.6), confirm the company list (2.9). Known: I21 (Apple FY2017 depreciation tag), I22 (Exxon 2017-18 quarterly revenue), I23 (Deere long-term debt), I15-I19 |
 | **Blockers** | None |
 | **Last updated** | December 16, 2026 |
 
@@ -741,3 +741,13 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   independent check: of 17 expert numeric answers, 13 match our default, 2
   match our first-reported version (J&J restated), 1 close, 1 gap (I26:
   older `CostOfGoodsSold` tag, 25 company-years).
+- Dec 17: fixed I26 and I27 (D026). The older `CostOfGoodsSold` tag fills 36
+  empty cost-of-revenue years; gross profit is no longer calculated where the
+  company's own figures contradict the formula (Deere: none; Costco: only its
+  own FY2019 figure). New gate check "formula contradicted"; control test
+  catches Deere and Costco with the rule off. Measured first on all formula
+  metrics; compared every version of all 15 companies: only cost of revenue
+  and gross profit changed at Pfizer, J&J, Deere, Nike, Costco. 15 of 15 pass
+  (0 errors), 303 tests pass (11 new). FinanceBench: 14 of 17 now match our
+  default. Not yet reloaded into the database.
+

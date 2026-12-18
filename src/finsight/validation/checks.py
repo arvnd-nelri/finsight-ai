@@ -15,6 +15,7 @@ Levels:
 
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import date
 
 from finsight.catalog import Metric, formula_terms
 from finsight.ingestion.annual import ANNUAL_FORMS, inputs_of, wanted_tags
@@ -65,6 +66,7 @@ def one_default(c: CleanedCompany) -> list[Finding]:
     unresolved = {(v.metric, v.fiscal_year, v.quarter) for v in c.quarters if v.trust == 0}
     unresolved -= {(v.metric, v.fiscal_year, v.quarter) for v in c.quarters if v.trust > 0}
     unresolved |= {(m, fy, None) for m, fy in _unresolved_years(c)}
+    unresolved |= _all_rejected(c)  # those: see formula_contradicted
     for rows, key in ((c.annual, lambda v: (v.metric, v.fiscal_year, None)),
                       (c.quarters, lambda v: (v.metric, v.fiscal_year, v.quarter))):
         count: dict[tuple, int] = defaultdict(int)
@@ -144,7 +146,86 @@ def unresolved_quarters(c: CleanedCompany) -> list[Finding]:
         groups[v.metric, v.fiscal_year, v.quarter].append(v)
     return [Finding("error", "unresolved quarter", c.cik, m, fy, q,
                     f"no trusted value; rejected: " + "; ".join(f"{v.value:,} ({v.note})" for v in vs))
-            for (m, fy, q), vs in groups.items() if all(v.trust == 0 for v in vs)]
+            for (m, fy, q), vs in groups.items()
+            if all(v.trust == 0 for v in vs) and (m, fy, q) not in _all_rejected(c)]
+
+
+def _all_rejected(c: CleanedCompany) -> set[tuple]:
+    """Periods (metric, year, quarter or None) whose every version is rejected."""
+    groups = defaultdict(list)
+    for v in c.annual:
+        groups[v.metric, v.fiscal_year, None].append(v)
+    for v in c.quarters:
+        groups[v.metric, v.fiscal_year, v.quarter].append(v)
+    return {k for k, vs in groups.items() if all(v.rejected for v in vs)}
+
+
+def _period(start: str | date | None, end: str | date) -> tuple[str, str] | None:
+    """(end date, "Y" or "Q") for a full-year or one-quarter duration."""
+    if start is None:
+        return None
+    days = (date.fromisoformat(str(end)) - date.fromisoformat(str(start))).days
+    return (str(end), "Y") if 350 <= days <= 380 else (str(end), "Q") if 80 <= days <= 100 else None
+
+
+def formula_contradicted(c: CleanedCompany, catalog: dict[str, Metric]) -> list[Finding]:
+    """A catalog formula must fit the company's own figures (D026). For each
+    metric with a formula of catalog metrics (gross profit = revenue - cost of
+    revenue), compare the company's reported value (raw file, the metric's own
+    tags, any filing) with the formula applied to our default values for the
+    same year or quarter. Disagreeing in at least 2 periods and in most
+    periods compared means the formula does not fit this company (Deere:
+    revenue includes the finance business, cost of sales only machines).
+    Then serving a formula value is an error; not serving it is correct. A
+    formula value rejected without this evidence is an error."""
+    gaap = c.raw.get("facts", {}).get("us-gaap", {})
+    defaults: dict[tuple, float] = {}
+    for v in c.annual:
+        if v.is_default and (p := _period(v.start, v.end)):
+            defaults[(v.metric, *p)] = v.value
+    for v in c.quarters:
+        if v.is_default and v.quarter:
+            defaults[(v.metric, str(v.end), "Q")] = v.value
+    out = []
+    for m, metric in catalog.items():
+        formula = next((f for f in metric.formulas
+                        if all(t in catalog for _, t in formula_terms(f))), None)
+        if formula is None or metric.unit != "USD":
+            continue
+        reported: dict[tuple, list[float]] = defaultdict(list)
+        for tag in metric.tags:
+            for e in gaap.get(tag, {}).get("units", {}).get("USD", []):
+                if p := _period(e.get("start"), e["end"]):
+                    reported[p].append(e["val"])
+        compared, against = 0, []
+        for p, values in sorted(reported.items()):
+            terms = [(sign, defaults.get((t, *p))) for sign, t in formula_terms(formula)]
+            if any(x is None for _, x in terms):
+                continue
+            calc = sum(sign * x for sign, x in terms)
+            compared += 1
+            if all(_differ(r, calc) and abs(r - calc) > ROUNDING for r in values):
+                against.append(f"{p[0]} {'year' if p[1] == 'Y' else 'quarter'}: reported "
+                               f"{min(values):,}, formula {calc:,}")
+        contradicted = len(against) >= 2 and 2 * len(against) > compared
+        def uses(v) -> bool:  # made with the formula: an input is not one of the metric's own tags
+            return bool(v.inputs or hasattr(v, "accn")) and any(i.tag not in metric.tags for i in inputs_of(v))
+        versions = [v for v in [*c.annual, *c.quarters] if v.metric == m]
+        served = [v for v in versions if v.is_default and uses(v)]
+        rejected = [v for v in versions if v.rejected and uses(v)]
+        where = f"{len(against)} of {compared} periods, e.g. {against[0]}" if against else ""
+        if contradicted and served:
+            out.append(Finding("error", "formula contradicted", c.cik, m, None, None,
+                               f"{len(served)} served values use '{formula}', which the company's own "
+                               f"figures contradict in {where}"))
+        elif contradicted and rejected:
+            out.append(Finding("info", "formula not used", c.cik, m, None, None,
+                               f"'{formula}' not used: the company's own figures contradict it in {where}"))
+        elif rejected and not contradicted:
+            out.append(Finding("error", "formula rejected without evidence", c.cik, m, None, None,
+                               f"{len(rejected)} values of '{formula}' rejected, but the company's own "
+                               f"figures disagree in only {len(against)} of {compared} periods"))
+    return out
 
 
 def filings_consistent(c: CleanedCompany) -> list[Finding]:
@@ -856,7 +937,7 @@ def run_checks(c: CleanedCompany, catalog: dict[str, Metric], golden: list[dict]
         *filings_consistent(c), *traceable(c, catalog), *inputs_traceable(c),
         *never_negative(c), *sign_flip(c), *sign_corrections(c), *chosen_tag_too_small(c, catalog), *revenue_below_total(c),
         *quarter_from_another_period(c, catalog), *derived_quarter_same_era(c),
-        *derivation_matches_reported(c, catalog), *period_dates(c, catalog),
+        *derivation_matches_reported(c, catalog), *formula_contradicted(c, catalog), *period_dates(c, catalog),
         *quarters_add_up(c, catalog), *accounting_rules(c), *sudden_jumps(c),
         *mixed_basis(c), *versions_scale(c, catalog), *diluted_vs_basic(c),
         *balance_sheet_balances(c), *inconsistent_duplicates(c, catalog),

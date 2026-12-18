@@ -56,6 +56,7 @@ tags = [
     "CostOfRevenue",
     "CostOfGoodsAndServicesSold",
     "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization",  # excludes D&A
+    "CostOfGoodsSold",  # older name (before the 2018 taxonomy) of CostOfGoodsAndServicesSold; last, so it only fills gaps (I26)
 ]
 # Not CostOfServices: at Oracle (FY2010-2018) and Deere (FY2011-2017) it is only
 # one cost line among several, so it understated cost and overstated gross profit
@@ -68,7 +69,7 @@ statement = "income"
 period_type = "duration"
 unit = "USD"
 subtractable = true
-may_be_absent = true  # only where cost of revenue exists
+may_be_absent = true  # only where cost of revenue exists and the company does not contradict the formula (D026)
 tags = ["GrossProfit"]
 formulas = ["revenue - cost_of_revenue"]
 coverage_pct = 64.0

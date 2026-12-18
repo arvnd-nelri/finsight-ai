@@ -52,6 +52,7 @@ finsight-ai/
 │                        splits.py: find stock splits, add split-adjusted defaults (D018)
 │                        scale.py: share counts in the wrong scale: review, correct (D020)
 │                        signs.py: numbers filed with the wrong sign: prove, reject, correct (D023)
+│                        formulas.py: formulas the company's own figures contradict: reject (D026)
 │                        pipeline.py: clean_company(), every cleaning step for one company
 │   ├── validation/      data quality gate before the database (D016)
 │   └── db/              schema.sql (6 tables, 3 views) and the loader (D024)
@@ -216,7 +217,8 @@ finsight.validation.validate(company, catalog) --> GateResult (passed = no open 
                  never negative, sign flip, sign correction traceable, chosen tag too small, quarter from
                  another period, derived quarter same era, period dates, mixed
                  basis (stock splits, scale), diluted vs basic, balance sheet
-                 balances, inconsistent duplicate, golden values
+                 balances, inconsistent duplicate, golden values, formula
+                 contradicted by the company's own figures (D026)
                  warning checks: quarters add up, 10-K quarter differs from 10-Q,
                  derivation differs from reported, versions differ in scale,
                  accounting rules (gross profit, EPS), sudden jumps, annual report

@@ -25,6 +25,7 @@ from finsight.ingestion.quarterly import (
     quarterly_facts,
 )
 from finsight.ingestion.scale import ScaleReview, apply_to_annual, quarterly_overrides, review_share_scale
+from finsight.ingestion.formulas import review_formulas
 from finsight.ingestion.signs import review_signs
 from finsight.ingestion.splits import Split, adjust_annual, adjust_quarters, find_splits
 
@@ -56,14 +57,16 @@ def clean_company(raw: dict, catalog: dict[str, Metric],
     # Signs first (D023), on annual and quarterly values together: a filing's
     # wrong sign can be proven by any period it shares with another filing.
     signs = review_signs(map_to_metrics(facts, catalog), named)
-    annual = mark_defaults(signs.annual)
+    # Then formulas the company's own figures contradict (D026, Deere gross profit).
+    formulas = review_formulas(signs.annual, signs.named)
+    annual = mark_defaults(formulas.annual)
     # Splits first (scale errors of about 1,000x are never taken for splits),
     # then scale corrections on the as-filed values, then split adjustment of
     # the corrected defaults: each factor is applied once.
     splits = find_splits(annual, named)
     scale = review_share_scale(annual, named, splits, documents)
     annual = apply_to_annual(annual, scale)
-    built, overrides = quarterly_overrides(signs.named, scale)
+    built, overrides = quarterly_overrides(formulas.named, scale)
     quarters = mark_quarter_defaults(build_quarters(built, catalog, annual, overrides))
     return CleanedCompany(int(raw.get("cik", 0)), raw.get("entityName", ""), raw,
                           facts, adjust_annual(annual, splits), qfacts, named,

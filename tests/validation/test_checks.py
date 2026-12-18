@@ -21,6 +21,7 @@ from finsight.validation.checks import (
     derivation_matches_reported,
     derived_quarter_same_era,
     diluted_vs_basic,
+    formula_contradicted,
     golden_values,
     inconsistent_duplicates,
     inputs_traceable,
@@ -645,3 +646,44 @@ def test_a_share_count_year_left_empty_is_an_unresolved_error():
     c = CleanedCompany(**{**c.__dict__, "scale": ScaleReview(unresolved={key: "scale unresolved: ..."})})
     assert levels(unresolved_scale(c)) == [("error", "unresolved scale", "basic_shares", 2025, None)]
     assert one_default(c) == []  # reported once
+
+
+# --- formula contradicted (D026) ---------------------------------------------------
+
+
+def _gross_profit_company(reported_gp, formula_rejected, years=(2024, 2025)):
+    """Revenue 40B, cost 25B: the formula gives 15B. The raw file reports
+    `reported_gp` as GrossProfit for each year."""
+    raw = {"facts": {"us-gaap": {"GrossProfit": {"units": {"USD": [
+        {"start": f"{fy - 1}-07-01", "end": f"{fy}-06-30", "val": reported_gp, "accn": "K",
+         "form": "10-K", "filed": f"{fy}-08-01"} for fy in years]}}}}}
+    annual = []
+    for fy in years:
+        annual += [year("revenue", 40 * B, fy=fy), year("cost_of_revenue", 25 * B, fy=fy, source="CostOfRevenue")]
+        gp = year("gross_profit", 15 * B, fy=fy, kind="derived", source="revenue - cost_of_revenue")
+        annual.append(replace(gp, is_default=False, rejected=True) if formula_rejected else gp)
+    return company(annual, raw=raw)
+
+
+def test_serving_a_formula_the_company_contradicts_is_an_error():
+    # Deere before D026: reported 10B, revenue - cost of sales 15B, served.
+    assert levels(formula_contradicted(_gross_profit_company(10 * B, False), CATALOG)) == [
+        ("error", "formula contradicted", "gross_profit", None, None)]
+
+
+def test_rejecting_a_contradicted_formula_is_correct():
+    c = _gross_profit_company(10 * B, True)
+    assert levels(formula_contradicted(c, CATALOG)) == [
+        ("info", "formula not used", "gross_profit", None, None)]
+    assert one_default(c) == []  # empty years are not "0 defaults" errors
+
+
+def test_rejecting_a_formula_without_evidence_is_an_error():
+    c = _gross_profit_company(15 * B, True)  # the company agrees with the formula
+    assert levels(formula_contradicted(c, CATALOG)) == [
+        ("error", "formula rejected without evidence", "gross_profit", None, None)]
+
+
+def test_a_formula_the_company_confirms_raises_nothing():
+    assert formula_contradicted(_gross_profit_company(15 * B, False), CATALOG) == []
+

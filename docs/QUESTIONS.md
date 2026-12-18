@@ -131,7 +131,7 @@ Each question sits where a bug was fixed or is still open (see `docs/AUDIT.md`).
 | 55 | What was Exxon's revenue in Q1 2018? | H | ⚠️ about 2-3% low, open | I22 |
 | 56 | What was Apple's depreciation and amortization in Q4 fiscal 2017? | H | ⚠️ wrong, open | I21 |
 | 57 | Which quarter of fiscal 2025 had NVIDIA's highest revenue? | E | ✅ | quarterly ranking |
-| 58 | What was Nike's cost of sales as a share of revenue, fiscal 2012 to 2016? | M | ⚠️ not found (old tag) | I26 |
+| 58 | What was Nike's cost of sales as a share of revenue, fiscal 2012 to 2016? | M | ✅ (fixed Dec 17) | I26 |
 
 ## K. Under-tested companies and user groups
 
@@ -168,8 +168,8 @@ Source: FinanceBench open sample (Patronus AI, CC BY-NC 4.0), 150 questions,
 28 about our companies. Questions are paraphrased here; the `id` points to
 the original. "Ours" was computed from the database on December 17.
 
-**Numeric (17): 13 match our default value, 2 match our "as first reported"
-version, 1 is close, 1 hits a gap.**
+**Numeric (17): 14 match our default value, 2 match our "as first reported"
+version, 1 is close (13 and 1 gap before the I26 fix).**
 
 | id | Question (short) | Expert | Ours | Verdict |
 | --- | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ version, 1 is close, 1 hits a gap.**
 | 00711 | J&J inventory turnover FY2022 | 2.7 | 2.38 now; 2.72 first reported | ✅ first-reported version |
 | 01487 | J&J Q2 net margin FY2022 vs FY2023 | 20.0% → 20.1% | 20.0% → 23.9% now; 20.0% → 20.1% first reported | ✅ first-reported version |
 | 00956 | Is J&J a high-growth company (FY2022)? | No, sales +1.3% | +1.6% now; +1.2% first reported | close; check the 10-K |
-| 04302 | Nike 3-year average cost of sales % FY2016-18 | 55.1% | FY2016 missing | ❌ gap (I26) |
+| 04302 | Nike 3-year average cost of sales % FY2016-18 | 55.1% | 55.1% (after the I26 fix) | ✅ |
 
 **Lesson:** for J&J, the experts used the numbers as first reported; our
 default is the latest (restated after the Kenvue spin-off). Both are real.

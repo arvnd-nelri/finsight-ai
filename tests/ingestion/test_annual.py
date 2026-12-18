@@ -498,3 +498,17 @@ def test_formula_input_at_least_its_part_is_used(map_catalog):
     v = values["total_liabilities", "A1"]
     assert (v.value, v.note) == (580, "")
     assert "IncludingPortion" in v.source
+
+
+def test_old_cost_of_goods_sold_tag_only_fills_gaps():
+    # I26: CostOfGoodsSold (pre-2018 name) is last. At IBM it is only the cost
+    # of products (16.6B of 57.1B), so a filing's CostOfRevenue keeps priority.
+    from finsight.catalog import load_catalog
+    from finsight.ingestion.annual import Fact, map_to_metrics
+    s, e = date(2007, 1, 1), date(2007, 12, 31)
+    both = [Fact("CostOfRevenue", "USD", s, e, 57_057, "A", "10-K", date(2008, 2, 1)),
+            Fact("CostOfGoodsSold", "USD", s, e, 16_552, "A", "10-K", date(2008, 2, 1))]
+    only_old = [Fact("CostOfGoodsSold", "USD", s, e, 17_751, "B", "10-K", date(2008, 2, 1))]
+    cost = lambda facts: [v for v in map_to_metrics(facts, load_catalog()) if v.metric == "cost_of_revenue"]
+    assert [(v.value, v.source) for v in cost(both)] == [(57_057, "CostOfRevenue")]
+    assert [(v.value, v.source) for v in cost(only_old)] == [(17_751, "CostOfGoodsSold")]

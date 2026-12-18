@@ -250,7 +250,8 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I23 | gap (found Dec 17) | Medium | Deere long-term debt FY2016, FY2022-FY2025 missing; the FY2024 10-K shows "Long-term borrowings" 43,229M | Deere tags it with its own name (`de:LongTermDebtAndFinanceLeasesNoncurrent`); the SEC company-facts file holds only standard (us-gaap) names |
 | I24 | gap (found Dec 17) | Low | AT&T R&D (955M in 2024) | Given only in the business-description text, not in the statements or XBRL; reachable with report text (Milestone 4) |
 | I25 | bug, **fixed Dec 17** | Low | `primary_document` on inline-XBRL filings (about 2019 on) | The index links to the SEC viewer (`/ix?doc=...`), so a 6 KB viewer page was saved instead of the 10-K |
-| I26 | catalog gap (found Dec 17) | Medium | Cost of revenue missing for 25 company-years: Costco FY2008-2015, Deere FY2007-2017, Nike FY2012-2016, J&J FY2016 (found by FinanceBench question 04302) | Those 10-Ks use the older tag `CostOfGoodsSold`, not in the catalog. Deere needs care: its cost lines cover only part of the business (see the catalog note on CostOfServices) |
+| I26 | catalog gap, **fixed Dec 17** | Medium | Cost of revenue missing for 36 company-years: J&J FY2007-2016, Deere FY2007-2017, Costco FY2008-2015, Nike FY2012-2016, Pfizer FY2014-2015 (found by FinanceBench question 04302; first counted as 25) | Those 10-Ks use the older tag `CostOfGoodsSold`, not in the catalog. Now accepted last (D026) |
+| I27 | bug, **fixed Dec 17** | High | Gross profit as revenue - cost contradicted the company's own figures: Deere (would have been 11 years, by about 35-60%), Costco FY2016-2026 (about 20%, served since before I26) | The formula assumes the cost belongs to the whole revenue; Deere's revenue includes finance, Costco's membership fees. The gate only warned. Formula values now rejected where the company's own figures contradict them (D026) |
 
 **I1. Derived Q4 mixes versions (bug, High).**
 - **Root cause:** `build_quarters` uses the *default* (latest) annual value
@@ -614,3 +615,5 @@ companies were compared with the database (`docs/QUESTIONS.md` section M):
 13 match our default exactly, 2 match our "as first reported" version (J&J
 FY2022, before the Kenvue restatement), 1 is close (J&J FY2022 sales growth:
 expert 1.3%, ours 1.2% as first reported; to check), 1 hit a gap (I26).
+After the I26 fix: 14 match our default (Nike FY2016-18 average cost share
+55.1%), 0 gaps.

@@ -801,3 +801,50 @@ One half is a judgement; in the 2025 data only 4 companies lie between 50%
 and 90%. Gross profit calculated as revenue - cost of revenue now includes
 membership income for Walmart (FY2024 157,983M). A filing that puts a sales
 line under `Revenues` is not detected (I22).
+
+## D026 — No Formula Value Where the Company's Own Figures Contradict the Formula
+
+Date: December 17, 2026
+
+Decision:
+For gross profit (`revenue - cost_of_revenue`), compare every period where the
+company reports gross profit itself with our formula for the same period. If
+they disagree (more than 1% and more than rounding) in at least 2 periods and
+in most periods compared, the formula does not fit that company: every
+calculated version is kept, marked `rejected`, and never used
+(`finsight.ingestion.formulas`). Reported values are untouched. The gate
+checks the same thing independently from the raw SEC file: serving a
+contradicted formula is an error, and so is rejecting one without that
+evidence. Also: the older tag `CostOfGoodsSold` is accepted last for cost of
+revenue, so it only fills empty years (I26).
+
+Reason:
+A formula is only right if its parts belong together. Deere's revenue
+includes its finance business, but its cost of sales covers only machines,
+so the subtraction counted loan income as gross profit (FY2009 Q4: Deere
+reports 828M, the formula gives 1,435M; 38 of 38 periods disagree). Costco's
+own gross profit (FY2019, the only year it reported one) is net sales minus
+merchandise costs, 16,465M; the formula includes membership fees, 19,817M.
+We never serve a number that contradicts the company's own figures.
+
+Evidence:
+All 15 companies, all formula metrics measured first: gross profit is
+contradicted at Deere (33 of 33 periods in the cleaning data) and Costco (6
+of 6); it agrees at Microsoft (16 of 16) and Amazon (6 of 6). Balance-sheet
+formulas disagree only in 1-2 periods by 1-4% (restatements), so they are
+not reviewed. Control test: with the rule off, the new gate check flags
+Deere (20 values served) and Costco (91); Microsoft and Amazon stay clean.
+
+Alternatives:
+A. Accept the formula values (gate only warned): wrong numbers served.
+B. Leave `CostOfGoodsSold` out: 25 good company-years at J&J, Costco, Nike and
+   Pfizer stay empty.
+C. A Costco exception (keep its formula values): a company-specific rule.
+
+Trade-offs:
+Costco has gross profit only for FY2019 (its own figure); Deere has none. The
+AI can still compute revenue minus cost from stored values, labelled as our
+calculation. Walmart's formula gross profit includes membership income (D025)
+because Walmart never reports gross profit itself, so nothing contradicts it:
+the rule depends on the company publishing its own figure.
+
