@@ -247,6 +247,10 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I19 | design (suspected Dec 15, not measured) | Medium | `find_splits` | Uses only share counts and per-share values; a split never changes net income, which is not checked |
 | I20 | bug, **fixed Dec 16** | High | 79 derived quarters at 14 companies, e.g. IBM FY2020 Q4 cost of revenue −3,888M (should be 9,844M), revenue 1,926M (should be 20,367M) | The same-era rule (D017) dates the shorter total by its latest copy; a later 10-Q repeats it unchanged after the year was restated (Kyndryl spin-off), so it is paired with the restated year. The gate's same-era check uses the same rule, so it cannot see this |
 | I21 | bug (found Dec 16) | Medium | Apple FY2017 depreciation: its first 10-K tags 8,200M (depreciation of property only) as DepreciationDepletionAndAmortization and the 10,157M total as DepreciationAmortizationAndAccretionNet; Q4 2017 is now 527M (was 2,484M) | "First tag wins" picks a sub-item inside one filing, without a part rule to catch it (the I3 family) |
+| I23 | gap (found Dec 17) | Medium | Deere long-term debt FY2016, FY2022-FY2025 missing; the FY2024 10-K shows "Long-term borrowings" 43,229M | Deere tags it with its own name (`de:LongTermDebtAndFinanceLeasesNoncurrent`); the SEC company-facts file holds only standard (us-gaap) names |
+| I24 | gap (found Dec 17) | Low | AT&T R&D (955M in 2024) | Given only in the business-description text, not in the statements or XBRL; reachable with report text (Milestone 4) |
+| I25 | bug, **fixed Dec 17** | Low | `primary_document` on inline-XBRL filings (about 2019 on) | The index links to the SEC viewer (`/ix?doc=...`), so a 6 KB viewer page was saved instead of the 10-K |
+| I26 | catalog gap (found Dec 17) | Medium | Cost of revenue missing for 25 company-years: Costco FY2008-2015, Deere FY2007-2017, Nike FY2012-2016, J&J FY2016 (found by FinanceBench question 04302) | Those 10-Ks use the older tag `CostOfGoodsSold`, not in the catalog. Deere needs care: its cost lines cover only part of the business (see the catalog note on CostOfServices) |
 
 **I1. Derived Q4 mixes versions (bug, High).**
 - **Root cause:** `build_quarters` uses the *default* (latest) annual value
@@ -580,3 +584,33 @@ too small (I3), 4 balance sheet (I14), 3 sign flip (I11), 2 EPS rule
   - Microsoft balance-sheet items that rely on "a missing line is zero"
     (intangibles, short-term debt; task 2.6).
   - The proposed fixes themselves.
+
+## Missing-Value Check (December 17)
+
+The test questions (`docs/QUESTIONS.md`) hit 13 missing FY2024 values. Each
+one was checked in two places: the raw company-facts file (any standard tag
+for it) and the company's own FY2024 10-K (its XBRL tags and statement text;
+IBM's statements are in its Exhibit 13).
+
+| Missing | Verdict | Evidence in the FY2024 10-K |
+| --- | --- | --- |
+| Operating income: Pfizer, J&J, Exxon, IBM | not reported | No such line, tag or wording; the statement goes from costs straight to income before tax |
+| Operating income: Nike | not reported | No such line; MD&A gives EBIT (6,539M), a different measure |
+| R&D: Walmart, Costco | not reported | No line and no amount |
+| R&D: Nike | not reported | Included in "operating overhead expense"; no amount given |
+| R&D: Amazon | not reported | "Technology and infrastructure" (own tag) includes R&D plus other costs: not the same thing |
+| R&D: AT&T | **reported in text only** | 955M in the business section (I24) |
+| Interest expense: Apple | not reported | Only a rate-sensitivity figure (+100 bp → +139M) |
+| Interest expense: Nike | not reported | Only a net figure: "Interest expense (income), net" (161M of net income) |
+| Long-term debt: Deere | **reported, not found** | "Long-term borrowings" 43,229M under Deere's own tag (I23) |
+
+Result: 11 of 13 are truly not reported, so a blank is correct. 2 were
+reported but not reachable from the company-facts file.
+
+## Independent Check Against FinanceBench (December 17)
+
+17 numeric FinanceBench answers (written by finance experts) about 7 of our
+companies were compared with the database (`docs/QUESTIONS.md` section M):
+13 match our default exactly, 2 match our "as first reported" version (J&J
+FY2022, before the Kenvue restatement), 1 is close (J&J FY2022 sales growth:
+expert 1.3%, ours 1.2% as first reported; to check), 1 hit a gap (I26).

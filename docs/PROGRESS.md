@@ -78,7 +78,7 @@ analytical SQL works.
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
 | 2.5 | Load into PostgreSQL | Done | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views (D024, `finsight.db`, `scripts/load_database.py`). All 15 companies loaded Dec 16: 75,586 values (44,514 in use), 1,021 filings, 44 MB; 66 of 66 hand-checked values match in the database |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
-| 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year. Proposed (Dec 16): a saved list of about 15 real user questions with correct answers, run against the database to find design drawbacks; reused to test Text-to-SQL (Milestone 3) and the evaluation (Milestone 6) |
+| 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year. Proposed (Dec 16): a saved list of about 15 real user questions with correct answers, run against the database to find design drawbacks; reused to test Text-to-SQL (Milestone 3) and the evaluation (Milestone 6). Dec 17: the 15 were too easy and missed lenders, so a draft of 47 questions based on 3 expert benchmarks is in `docs/QUESTIONS.md` (awaiting approval; answers not computed yet) |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
 | 2.9 | Decide the final company list | Not started | Based on real effort per company after 2.8; current lean: about 10 companies across industries |
 
@@ -728,3 +728,16 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   would have been wrong for 17 of them. 114 defaults changed (67 revenue, 47
   gross profit). New gate check. 15 of 15 pass, 291 tests pass (5 new).
   Reloaded all 15 companies.
+- Dec 17: reviewed the 15 test questions against 3 expert benchmarks
+  (Finance Agent Benchmark, SECQUE, FinanceBench) and credit checklists:
+  too easy, no lender questions. Draft of 47 in `docs/QUESTIONS.md`.
+  Checked the 13 missing FY2024 values they hit in each company's own 10-K:
+  11 truly not reported, 2 reported but not in our data (AUDIT I23 Deere
+  long-term debt under its own tag, I24 AT&T R&D in text only). Fixed I25
+  (the filing downloader saved the SEC viewer page). 292 tests pass (1 new).
+- Dec 17: question bank expanded to 76 own questions + 28 FinanceBench
+  questions with expert answers (`docs/QUESTIONS.md`); every company, user
+  group, quarterly and old-year slice now covered at least twice. First
+  independent check: of 17 expert numeric answers, 13 match our default, 2
+  match our first-reported version (J&J restated), 1 close, 1 gap (I26:
+  older `CostOfGoodsSold` tag, 25 company-years).

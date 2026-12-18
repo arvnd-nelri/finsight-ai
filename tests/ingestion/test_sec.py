@@ -227,6 +227,15 @@ def test_primary_document_is_the_10k_or_10q_row_of_the_index():
     assert primary_document("<table><tr><td>EX-21</td><td><a href=\"a.htm\">a</a></td></tr></table>") is None
 
 
+def test_primary_document_skips_the_inline_xbrl_viewer():
+    # Newer indexes link to the SEC viewer page, not the 10-K itself.
+    from finsight.ingestion.sec import primary_document
+    index = ("<table><tr><td>1</td><td>10-K</td>"
+             "<td><a href=\"/ix?doc=/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm\">"
+             "nke-20240531.htm</a></td><td>10-K</td></tr></table>")
+    assert primary_document(index) == "/Archives/edgar/data/320187/000032018724000044/nke-20240531.htm"
+
+
 def test_filing_index_url_and_document_loading(tmp_path):
     from finsight.ingestion.sec import filing_dir, filing_index_url, load_filing_documents
     assert filing_index_url(1045810, "0001045810-11-000015") == (

@@ -217,7 +217,9 @@ def primary_document(index_html: str) -> str | None:
         cells = [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S | re.I)]
         links = re.findall(r'href="([^"]+\.htm[l]?)"', row, re.I)
         if links and any(c in PRIMARY_FORMS for c in cells):
-            return links[0]
+            # Inline-XBRL filings (about 2019 onward) link to the SEC viewer,
+            # "/ix?doc=/Archives/...": the document itself is the part after doc=.
+            return links[0].split("/ix?doc=", 1)[-1]
     return None
 
 
