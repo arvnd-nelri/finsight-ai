@@ -78,3 +78,9 @@ Create the tables and load a downloaded company (it must pass the checks):
 ```bash
 python scripts/load_database.py 789019        # Microsoft
 ```
+
+Check the test questions' answers against the database (after any data change):
+
+```bash
+python scripts/answer_key.py            # compare with eval/answer_key.json
+```

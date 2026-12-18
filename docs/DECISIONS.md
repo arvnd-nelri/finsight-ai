@@ -848,3 +848,84 @@ calculation. Walmart's formula gross profit includes membership income (D025)
 because Walmart never reports gross profit itself, so nothing contradicts it:
 the rule depends on the company publishing its own figure.
 
+## D027 — The Answer Key: Reference SQL Plus Frozen Results
+
+Date: December 17, 2026
+
+Decision:
+The test questions live in `eval/questions.toml`: each has the question, its
+type, a reference ("gold") SQL query on the views, the expected behavior and
+the correct answer in plain English (FinanceBench questions also keep the
+expert's answer). `scripts/answer_key.py --freeze` runs every query in a
+read-only transaction and stores the results in `eval/answer_key.json`;
+without `--freeze` it compares the database with the frozen results.
+
+Reason:
+One source serves three uses: Milestone 2 (can the database answer real
+questions?), Milestone 3 (Text-to-SQL is graded by comparing the results of
+its SQL with the reference results, not the SQL text) and Milestone 6
+(evaluation). Frozen results turn every later data change into a visible,
+explained difference instead of a silent one.
+
+Alternatives:
+A. Answers written by hand only: no automatic check after data changes.
+B. A pytest test against the real database: tests would need the loaded
+   database; the existing tests run without it.
+
+Trade-offs:
+Most reference answers come from our own database, so they test whether the
+database can answer, not whether its numbers are right; that is task 2.6
+and the 17 FinanceBench answers. Questions 55 and 56 freeze values known to
+be wrong (I22, I21) and will change when those are fixed.
+
+## D028 — Easier Questions: Tickers, Calendar Labels, Wide and Helper Views
+
+Date: December 17, 2026
+
+Decision:
+Fix the 6 weak spots the answer key showed (`docs/QUESTIONS.md`), without
+changing any stored value:
+1. Calendar labels in `annual_values` and `quarterly_values`, following the
+   SEC's own labels ("frames"): fiscal years ending January-May count for the
+   year before, June-December for the year they end in; a quarter gets the
+   calendar quarter of the day 45 days before its end.
+2. `companies` gets the ticker, a short name and aliases (from
+   `src/finsight/catalog/companies.toml`; 11 tickers read from the FY2024
+   10-K cover, 4 entered by hand and marked so).
+3. `annual_wide` and `quarterly_wide`: one row per company and period, one
+   column per metric, generated from the catalog.
+4. `first_reported`: the earliest version that is not rejected, as printed
+   (not split-adjusted).
+5. `companies.downloaded_at` and the `company_coverage` view.
+6. Partly: `missing_reasons` holds the 13 reasons checked by hand (FY2024);
+   the `missing_values` view lists every other gap as "not checked".
+
+Reason:
+Each one made a test question hard or easy to get wrong (fiscal vs calendar
+2024, "IBM" not matching, pivots for every ratio, restated vs first
+reported, stale data, missing vs zero). The AI in Milestone 3 writes SQL on
+these views, so simple SQL means fewer mistakes.
+
+Evidence:
+- Stored data identical before and after (fingerprints of all 76,250 values,
+  86,059 sources, 527 problems, 1,021 filings).
+- Calendar labels match the SEC's on all 18,066 used values that have one
+  (5,421 annual, 12,645 quarterly). A first rule (the middle day of the
+  year) disagreed for all 401 Microsoft years, so it was changed.
+- 9 reference queries rewritten on the new views give the same results.
+
+Alternatives:
+A. Wait for Milestone 3 to see what the AI struggles with: the answer key
+   already shows it, and the fixes are small.
+B. A wide table instead of a view: a second copy of every number to keep in
+   step.
+
+Trade-offs:
+- Costco's quarters are 12, 12, 12 and 16 weeks, so its Q2 and Q3 usually
+  share a calendar quarter (the SEC labels them the same way): for Costco,
+  use calendar years, not calendar quarters.
+- Microsoft's year to June is split evenly; "calendar 2024" for it is best
+  answered by adding up quarters.
+- The full fix for missing reasons (checking every gap in the 10-K) is not
+  done; most gaps say "not checked".
+

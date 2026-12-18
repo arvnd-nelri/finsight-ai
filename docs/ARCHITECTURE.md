@@ -55,8 +55,10 @@ finsight-ai/
 │                        formulas.py: formulas the company's own figures contradict: reject (D026)
 │                        pipeline.py: clean_company(), every cleaning step for one company
 │   ├── validation/      data quality gate before the database (D016)
-│   └── db/              schema.sql (6 tables, 3 views) and the loader (D024)
+│   └── db/              schema.sql (7 tables, 8 views) and the loader (D024, D028)
 ├── tests/               pytest tests, mirroring src/finsight/
+├── eval/                test questions: questions.toml (question, reference SQL, answer),
+│                        answer_key.json (frozen results; scripts/answer_key.py, D027)
 ├── data/                local data; raw/ and processed/ are git-ignored
 ├── scripts/             helper scripts (e.g. start-notion-mcp.sh)
 ├── docs/                project documentation
@@ -239,11 +241,19 @@ CleanedCompany + GateResult --> finsight.db.load_company() --> PostgreSQL `finsi
                                 transaction: replace, verify, then commit)
 
 metric_values   every version of every number, with a status
-  -> companies, metrics            who, what
+  -> companies, metrics            who (with ticker, short name, aliases,
+                                   download date: catalog/companies.toml), what
 value_sources   receipt lines (sign, amount, as filed) -> metric_values, filings
 problems        warnings and accepted errors -> metric_values
-views           annual_values, quarterly_values (used values only);
-                value_history (every version)
+missing_reasons checked reasons for missing annual values (companies.toml)
+views           annual_values, quarterly_values (used values only, with
+                ticker and calendar year / quarter);
+                value_history (every version); first_reported (earliest
+                non-rejected version);
+                annual_wide, quarterly_wide (one row per company and period,
+                one column per metric; generated from the catalog);
+                company_coverage (years, latest period, download date);
+                missing_values (every gap, with its reason or "not checked")
 
 scripts/load_database.py CIK ... | --downloaded [--rebuild]
 ```

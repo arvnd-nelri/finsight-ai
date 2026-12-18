@@ -1,11 +1,29 @@
 <!-- QUESTIONS.md — the test question bank (answer key built in task 2.7, reused in Milestones 3, 5, 6) -->
 
-# Test Question Bank (DRAFT, December 17, 2026)
+# Test Question Bank (December 17, 2026)
 
-**Status:** draft. 76 own questions (answers not computed yet) plus 29
-FinanceBench questions with expert answers (17 numeric ones already compared,
-section M). "DB" column facts come from queries on the loaded database (code
-version 1fc112a); everything else is to be verified in task 2.7.
+**Status:** answer key built (task 2.7, D027). 76 own questions plus 28
+FinanceBench questions with expert answers. The questions, reference SQL and
+correct answers are in `eval/questions.toml`; the frozen query results are in
+`eval/answer_key.json` (83 queries, database code version 33eb84a). 21
+questions have no SQL: report text (Milestone 4) or "not in our data".
+
+## What Running the Questions Showed (design drawbacks)
+
+| # | Drawback | Questions | Fix (D028, December 17) |
+| --- | --- | --- | --- |
+| 1 | Fiscal years end in different months, so "2024" compares different periods across companies | 7, 9, 14, 18, 19, 20, 70, 71 | **Fixed:** `calendar_year` (and `calendar_quarter`) in the views, matching the SEC's labels |
+| 2 | Only legal names ("INTERNATIONAL BUSINESS MACHINES CORP"), so "IBM", "J&J", "Google" do not match | 34 and most others | **Fixed:** `ticker`, `short_name`, `aliases` |
+| 3 | Every ratio needs a pivot, because values are stored one per row | most of B, D, E | **Fixed:** `annual_wide`, `quarterly_wide` |
+| 4 | "As first reported" needs `value_history` plus `distinct on` | 63, FB-00711, FB-01487, FB-00956 | **Fixed:** `first_reported` view |
+| 5 | Data end at different dates per company (Exxon: March 2026) | 16, 33, 45 | **Fixed:** `downloaded_at`, `company_coverage` view |
+| 6 | A missing value's reason is not in the database | 14, 19, 23, 26, 76 | **Partly fixed:** `missing_values` view; 13 checked reasons, every other gap "not checked" |
+
+Limits: Costco's Q2 and Q3 usually share a calendar quarter (12/12/12/16-week
+quarters); Microsoft's year to June is half in each calendar year.
+
+Answers also need the definitions they use (free cash flow, net debt, DPO,
+ROE): the reference answers state them.
 
 ## Where the question types come from
 

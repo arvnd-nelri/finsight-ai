@@ -8,7 +8,7 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Reload all 15 companies (I26/I27 fix, D026). Then compute the answer key for `docs/QUESTIONS.md` and run it on the database (2.7), compare values with the filed reports (2.6), confirm the company list (2.9). Known: I21 (Apple FY2017 depreciation tag), I22 (Exxon 2017-18 quarterly revenue), I23 (Deere long-term debt), I15-I19 |
+| **Next step** | Compare values with the filed reports (2.6), confirm the company list (2.9). Known: I21 (Apple FY2017 depreciation tag), I22 (Exxon 2017-18 quarterly revenue), I23 (Deere long-term debt), I15-I19 |
 | **Blockers** | None |
 | **Last updated** | December 16, 2026 |
 
@@ -78,7 +78,7 @@ analytical SQL works.
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
 | 2.5 | Load into PostgreSQL | Done | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views (D024, `finsight.db`, `scripts/load_database.py`). All 15 companies loaded Dec 16: 75,586 values (44,514 in use), 1,021 filings, 44 MB; 66 of 66 hand-checked values match in the database |
 | 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
-| 2.7 | Basic SQL queries | Not started | e.g. revenue by fiscal year. Proposed (Dec 16): a saved list of about 15 real user questions with correct answers, run against the database to find design drawbacks; reused to test Text-to-SQL (Milestone 3) and the evaluation (Milestone 6). Dec 17: the 15 were too easy and missed lenders, so a draft of 47 questions based on 3 expert benchmarks is in `docs/QUESTIONS.md` (awaiting approval; answers not computed yet) |
+| 2.7 | Basic SQL queries | Done | Answer key (D027): `eval/questions.toml` (104 questions, 83 reference SQL queries, plain-English answers) and `eval/answer_key.json` (frozen results); `scripts/answer_key.py` checks them after data changes. 6 design drawbacks found (`docs/QUESTIONS.md`) |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
 | 2.9 | Decide the final company list | Not started | Based on real effort per company after 2.8; current lean: about 10 companies across industries |
 
@@ -749,5 +749,25 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   metrics; compared every version of all 15 companies: only cost of revenue
   and gross profit changed at Pfizer, J&J, Deere, Nike, Costco. 15 of 15 pass
   (0 errors), 303 tests pass (11 new). FinanceBench: 14 of 17 now match our
-  default. Not yet reloaded into the database.
+  default. Reloaded all 15 (code version 33eb84a): 76,250 values (44,653
+  used, 434 rejected and kept), 86,059 sources, 527 problems (1 accepted
+  error, Exxon). Gross profit FY2024: 10 companies (Costco left).
+- Dec 17: built the answer key (task 2.7, D027): reference SQL for 83 of
+  104 questions, run read-only and frozen; plain-English answers written from
+  the results. All queries run; FinanceBench: 14 match, 2 match the
+  first-reported version, 1 close. Found 6 design drawbacks (fiscal vs
+  calendar years, company names, pivots for ratios, first-reported values,
+  data dates, missing-value reasons), listed in `docs/QUESTIONS.md`.
+  306 tests pass (3 new).
+- Dec 17: fixed the 6 answer-key weak spots (D028): tickers and short names,
+  calendar year/quarter labels (match the SEC's on all 18,066 labelled
+  values), wide views, `first_reported`, `company_coverage`, and
+  `missing_values` with the 13 checked reasons (the rest "not checked").
+  Rebuilt and reloaded all 15: stored data identical, 83 of 83 answers
+  unchanged after rewriting 9 queries on the new views. Found: Deere FY2015-16
+  balance sheets dated a day before the year end. 317 tests pass.
 
+- Dec 17 (idea, not decided): RAG as a backup for missing numbers. Verdict:
+  useful with limits; only for gaps marked "reported, not in our data" or
+  "not checked", labelled "from the 10-K, not checked", cited, and tested in
+  Milestone 6. To decide in Milestone 5.

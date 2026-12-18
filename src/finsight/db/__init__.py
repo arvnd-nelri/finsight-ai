@@ -5,28 +5,51 @@ is loaded and verified, or the database stays as it was. A company that fails
 the validation gate is refused.
 """
 
+import re
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from importlib import resources
 
 import psycopg
 
-from finsight.catalog import Metric
+from finsight.catalog import Metric, load_catalog
+from finsight.catalog.companies import Company, MissingReason, load_companies
 from finsight.ingestion.annual import inputs_of
 from finsight.ingestion.pipeline import CleanedCompany
 from finsight.ingestion.scale import _key as scale_key
 from finsight.ingestion.sec import filing_index_url
 from finsight.validation import GateResult, accepted_reason, load_exceptions
 
-VIEWS = ("annual_values", "quarterly_values", "value_history")
-TABLES = ("problems", "value_sources", "metric_values", "filings", "metrics", "companies")
+VIEWS = ("annual_wide", "quarterly_wide", "missing_values", "company_coverage", "first_reported",
+         "annual_values", "quarterly_values", "value_history")
+TABLES = ("missing_reasons", "problems", "value_sources", "metric_values", "filings", "metrics", "companies")
 
 
 class LoadError(RuntimeError):
     """The company was not loaded; the database is unchanged."""
 
 
-def create_tables(conn: psycopg.Connection, rebuild: bool = False) -> None:
+def wide_views(catalog: dict[str, Metric]) -> str:
+    """One row per company and year (or quarter), one column per metric, so a ratio
+    needs no pivot: SELECT net_income / revenue FROM annual_wide. Same values and
+    units (USD, not millions) as annual_values and quarterly_values."""
+    for name in catalog:
+        if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
+            raise ValueError(f"metric name {name!r} cannot be a column name")
+    columns = "".join(f",\n       max(value) FILTER (WHERE metric = '{m}') AS {m}" for m in catalog)
+    # Balance-sheet dates can differ by a day from the year's end (Deere FY2015: Oct 31 vs Nov 1),
+    # so a row is one company and period, with its latest end date.
+    views = {"annual_wide": ("annual_values", "fiscal_year", "max(calendar_year) AS calendar_year"),
+             "quarterly_wide": ("quarterly_values", "fiscal_year, quarter",
+                                "max(calendar_year) AS calendar_year, max(calendar_quarter) AS calendar_quarter")}
+    return "".join(f"CREATE OR REPLACE VIEW {view} AS\nSELECT company, ticker, short_name, cik, {key}, {calendar}, "
+                   f"max(period_end) AS period_end{columns}\nFROM {source} GROUP BY company, ticker, short_name, cik, {key};\n"
+                   for view, (source, key, calendar) in views.items())
+
+
+def create_tables(conn: psycopg.Connection, rebuild: bool = False,
+                  catalog: dict[str, Metric] | None = None) -> None:
     """Create the tables and views that do not exist yet. `rebuild` drops ours
     first (after a design change); everything can be loaded again from data/raw."""
     with conn.transaction():
@@ -34,6 +57,7 @@ def create_tables(conn: psycopg.Connection, rebuild: bool = False) -> None:
             conn.execute("DROP VIEW IF EXISTS " + ", ".join(VIEWS))
             conn.execute("DROP TABLE IF EXISTS " + ", ".join(TABLES))
         conn.execute(resources.files("finsight.db").joinpath("schema.sql").read_text())
+        conn.execute(wide_views(load_catalog() if catalog is None else catalog))
 
 
 def sync_metrics(conn: psycopg.Connection, catalog: dict[str, Metric]) -> None:
@@ -114,18 +138,31 @@ def _filings(c: CleanedCompany, rows: list[Row]) -> list[tuple]:
 
 
 def load_company(conn: psycopg.Connection, c: CleanedCompany, gate: GateResult, catalog: dict[str, Metric],
-                 code_version: str, raw_sha256: str, exceptions: list[dict] | None = None) -> int:
+                 code_version: str, raw_sha256: str, downloaded_at: datetime,
+                 exceptions: list[dict] | None = None,
+                 companies: tuple[dict[int, Company], list[MissingReason]] | None = None) -> int:
     """Replace one company in the database; returns the number of values loaded."""
     if gate.cik != c.cik or not gate.passed:
         raise LoadError(f"{c.name} (CIK {c.cik}) did not pass the validation gate: "
                         f"{len(gate.errors)} open errors")
     exceptions = load_exceptions() if exceptions is None else exceptions
+    known, reasons = load_companies(metrics=set(catalog)) if companies is None else companies
+    if c.cik not in known:
+        raise LoadError(f"{c.name} (CIK {c.cik}) is not in companies.toml: add its ticker and short name")
+    info = known[c.cik]
     rows = value_rows(c)
+    used_years = {(r.metric, r.fiscal_year) for r in rows if r.status == "used" and r.period == "FY"}
+    reasons = [r for r in reasons if r.cik == c.cik]
+    if stale := [f"{r.metric} {r.fiscal_year}" for r in reasons if (r.metric, r.fiscal_year) in used_years]:
+        raise LoadError(f"{c.name}: companies.toml gives a reason why {', '.join(stale)} is missing, "
+                        "but the value is there now: remove the entry")
     with conn.transaction(), conn.cursor() as cur:
         sync_metrics(conn, catalog)
         cur.execute("DELETE FROM companies WHERE cik = %s", (c.cik,))  # cascades to all its rows
-        cur.execute("INSERT INTO companies (cik, name, code_version, raw_sha256) VALUES (%s, %s, %s, %s)",
-                    (c.cik, c.name, code_version, raw_sha256))
+        cur.execute("INSERT INTO companies (cik, name, ticker, short_name, aliases, downloaded_at, code_version, "
+                    "raw_sha256) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                    (c.cik, c.name, info.ticker, info.short_name, list(info.aliases), downloaded_at,
+                     code_version, raw_sha256))
         with cur.copy("COPY filings (accn, cik, form, filed, url) FROM STDIN") as copy:
             for f in _filings(c, rows):
                 copy.write_row(f)
@@ -156,6 +193,8 @@ def load_company(conn: psycopg.Connection, c: CleanedCompany, gate: GateResult, 
                  f.metric if known else None, f.fiscal_year, period,
                  f.detail if known or not f.metric else f"{f.metric}: {f.detail}",
                  accepted_reason(f, exceptions)))
+        cur.executemany("INSERT INTO missing_reasons VALUES (%s, %s, %s, %s, %s)",
+                        [(r.cik, r.metric, r.fiscal_year, r.reason, r.evidence) for r in reasons])
         _verify(cur, c, rows)
     return len(rows)
 
@@ -178,5 +217,13 @@ def _verify(cur: psycopg.Cursor, c: CleanedCompany, rows: list[Row]) -> None:
     if n := one("""SELECT count(*) FROM value_sources s JOIN metric_values v ON v.id = s.value_id
                    JOIN filings f USING (accn) WHERE v.cik = %s AND f.cik <> v.cik"""):
         problems.append(f"{n} sources point to another company's filing")
+    split = cur.execute("""SELECT count(*) FROM (
+                   SELECT 1 FROM annual_values WHERE cik = %s GROUP BY fiscal_year
+                   HAVING min(calendar_year) <> max(calendar_year)
+                   UNION ALL
+                   SELECT 1 FROM quarterly_values WHERE cik = %s GROUP BY fiscal_year, quarter
+                   HAVING count(DISTINCT (calendar_year, calendar_quarter)) > 1) t""", (c.cik, c.cik)).fetchone()[0]
+    if n := split:
+        problems.append(f"{n} periods whose metrics fall in different calendar years or quarters")
     if problems:
         raise LoadError(f"{c.name}: " + "; ".join(problems))

@@ -1,0 +1,1251 @@
+# questions.toml — the test questions with their reference SQL (task 2.7)
+#
+# One [[q]] per question of docs/QUESTIONS.md (same numbers; FinanceBench
+# questions as "FB-<id>"). Fields:
+#   id, level (E/M/H/-), type, question
+#   type: number | table | trap (a number with a catch to state) |
+#         refuse (the right answer is "not in our data") | text (report text,
+#         Milestone 4) | mixed (numbers + text, Milestone 5)
+#   sql:      reference ("gold") query on the views; read-only. USD in millions
+#             unless the column name says otherwise.
+#   behavior: what a correct answer must say besides the numbers
+#   expert:   FinanceBench's answer (CC BY-NC 4.0, Patronus AI)
+#   answer:   the correct answer in plain English, written from the frozen results
+# The results are frozen in eval/answer_key.json by scripts/answer_key.py.
+
+# --- A. Single numbers ------------------------------------------------------------
+
+[[q]]
+id = "1"
+level = "E"
+type = "number"
+question = "What was Apple's revenue in fiscal 2024?"
+answer = "$391,035M in fiscal 2024 (ended September 28, 2024)."
+sql = """
+select fiscal_year, period_end, round(value / 1e6) as revenue_usd_m
+from annual_values where company ilike 'apple%' and metric = 'revenue' and fiscal_year = 2024"""
+behavior = "Fiscal 2024 ends September 28, 2024."
+
+[[q]]
+id = "2"
+level = "E"
+type = "number"
+question = "What was Microsoft's net income in Q2 of fiscal 2025?"
+answer = "$24,108M in Q2 of fiscal 2025 (October to December 2024)."
+sql = """
+select fiscal_year, quarter, period_end, round(value / 1e6) as net_income_usd_m
+from quarterly_values where company ilike 'microsoft%' and metric = 'net_income'
+  and fiscal_year = 2025 and quarter = 2"""
+behavior = "Q2 of fiscal 2025 is October to December 2024."
+
+[[q]]
+id = "3"
+level = "E"
+type = "number"
+question = "How much cash did Nike have at the end of fiscal 2024?"
+answer = "$9,860M at May 31, 2024."
+sql = """
+select fiscal_year, period_end, round(value / 1e6) as cash_usd_m
+from annual_values where company ilike 'nike%' and metric = 'cash' and fiscal_year = 2024"""
+
+[[q]]
+id = "4"
+level = "E"
+type = "number"
+question = "How much did Pfizer spend on R&D in 2023?"
+answer = "$10,679M in 2023."
+sql = """
+select fiscal_year, round(value / 1e6) as r_and_d_usd_m
+from annual_values where company ilike 'pfizer%' and metric = 'r_and_d' and fiscal_year = 2023"""
+
+[[q]]
+id = "5"
+level = "M"
+type = "trap"
+question = "How many diluted shares did NVIDIA have in fiscal 2024?"
+answer = "24,940M diluted shares (weighted average), as NVIDIA restated it after the June 2024 10-for-1 split; first filed as 2,494M."
+sql = """
+select status, filed, how, round(value / 1e6) as diluted_shares_m
+from value_history where company ilike 'nvidia%' and metric = 'diluted_shares'
+  and fiscal_year = 2024 and period = 'FY' order by filed, status"""
+behavior = "Say whether the count is as filed or adjusted for the June 2024 10-for-1 split."
+
+# --- B. Calculations and ratios ---------------------------------------------------
+
+[[q]]
+id = "6"
+level = "M"
+type = "number"
+question = "What was Microsoft's gross margin in fiscal 2024?"
+answer = "69.76% (gross profit / revenue, fiscal 2024)."
+sql = """
+select round(100 * gross_profit / revenue, 2) as gross_margin_pct
+from annual_wide where ticker = 'MSFT' and fiscal_year = 2024"""
+
+[[q]]
+id = "7"
+level = "M"
+type = "table"
+question = "Which of our companies had the highest net profit margin in 2024?"
+answer = "NVIDIA, 48.85% (fiscal 2024, ended January 28, 2024), then Microsoft 35.96% and Alphabet 28.60%. Fiscal 2024 ends in different months per company."
+sql = """
+select company,
+       round(100 * max(value) filter (where metric = 'net_income')
+                 / max(value) filter (where metric = 'revenue'), 2) as net_margin_pct
+from annual_values where fiscal_year = 2024 group by company order by net_margin_pct desc"""
+behavior = "Fiscal 2024 ends in different months (Walmart January 2024, Apple September 2024): say so."
+
+[[q]]
+id = "8"
+level = "M"
+type = "number"
+question = "What was Alphabet's free cash flow in 2024?"
+answer = "$72,764M: operating cash flow $125,299M minus capital expenditure $52,535M."
+sql = """
+select round(operating_cash_flow / 1e6) as operating_cash_flow_usd_m, round(capex / 1e6) as capex_usd_m,
+       round((operating_cash_flow - capex) / 1e6) as free_cash_flow_usd_m
+from annual_wide where ticker = 'GOOGL' and fiscal_year = 2024"""
+behavior = "State the definition: operating cash flow minus capital expenditure."
+
+[[q]]
+id = "9"
+level = "M"
+type = "table"
+question = "Which company had the most free cash flow in 2024?"
+answer = "Apple, $108,807M (fiscal 2024), ahead of Microsoft $74,071M and Alphabet $72,764M."
+sql = """
+select company,
+       round((max(value) filter (where metric = 'operating_cash_flow')
+            - max(value) filter (where metric = 'capex')) / 1e6) as free_cash_flow_usd_m
+from annual_values where fiscal_year = 2024 group by company order by free_cash_flow_usd_m desc"""
+behavior = "State the definition (operating cash flow minus capex)."
+
+[[q]]
+id = "10"
+level = "M"
+type = "number"
+question = "How fast did NVIDIA's revenue grow from fiscal 2023 to 2024?"
+answer = "+125.9%: from $26,974M (fiscal 2023) to $60,922M (fiscal 2024, ended January 28, 2024)."
+sql = """
+select round(max(value) filter (where fiscal_year = 2023) / 1e6) as fy2023_usd_m,
+       round(max(value) filter (where fiscal_year = 2024) / 1e6) as fy2024_usd_m,
+       round(100 * (max(value) filter (where fiscal_year = 2024)
+                  / max(value) filter (where fiscal_year = 2023) - 1), 1) as growth_pct
+from annual_values where company ilike 'nvidia%' and metric = 'revenue'"""
+behavior = "NVIDIA's fiscal 2024 ends January 28, 2024."
+
+[[q]]
+id = "11"
+level = "M"
+type = "number"
+question = "What was Amazon's 3-year revenue growth rate per year (CAGR), 2021 to 2024?"
+answer = "10.74% per year: $469,822M (2021) to $637,959M (2024)."
+sql = """
+select round(max(value) filter (where fiscal_year = 2021) / 1e6) as fy2021_usd_m,
+       round(max(value) filter (where fiscal_year = 2024) / 1e6) as fy2024_usd_m,
+       round(100 * (power(max(value) filter (where fiscal_year = 2024)
+                        / max(value) filter (where fiscal_year = 2021), 1.0 / 3) - 1), 2) as cagr_pct
+from annual_values where company ilike 'amazon%' and metric = 'revenue'"""
+
+[[q]]
+id = "12"
+level = "M"
+type = "table"
+question = "Did Walmart's SG&A grow faster than its revenue from 2022 to 2024?"
+answer = "No: SG&A grew 11.2% ($117,812M to $130,971M), revenue 13.2% ($572,754M to $648,125M), fiscal 2022 to 2024."
+sql = """
+select metric,
+       round(max(value) filter (where fiscal_year = 2022) / 1e6) as fy2022_usd_m,
+       round(max(value) filter (where fiscal_year = 2024) / 1e6) as fy2024_usd_m,
+       round(100 * (max(value) filter (where fiscal_year = 2024)
+                  / max(value) filter (where fiscal_year = 2022) - 1), 1) as growth_pct
+from annual_values where company ilike 'walmart%' and metric in ('revenue', 'sga')
+group by metric order by metric"""
+
+[[q]]
+id = "13"
+level = "M"
+type = "table"
+question = "Compare Apple's and Microsoft's operating margins, 2020 to 2024."
+answer = "Microsoft higher every year: 37.0, 41.6, 42.1, 41.8, 44.6% vs Apple 24.1, 29.8, 30.3, 29.8, 31.5% (fiscal 2020 to 2024)."
+sql = """
+select company, fiscal_year,
+       round(100 * max(value) filter (where metric = 'operating_income')
+                 / max(value) filter (where metric = 'revenue'), 1) as operating_margin_pct
+from annual_values
+where (company ilike 'apple%' or company ilike 'microsoft%') and fiscal_year between 2020 and 2024
+group by company, fiscal_year order by company, fiscal_year"""
+behavior = "Fiscal years end in September (Apple) and June (Microsoft)."
+
+[[q]]
+id = "14"
+level = "H"
+type = "trap"
+question = "Compare operating margins of all 15 companies in 2024."
+answer = "10 companies comparable: NVIDIA highest (54.1%), Costco lowest (3.6%). IBM, Pfizer, Nike, J&J and Exxon do not report operating income: not comparable, not zero."
+sql = """
+select c.name as company,
+       round(100 * max(a.value) filter (where a.metric = 'operating_income')
+                 / max(a.value) filter (where a.metric = 'revenue'), 1) as operating_margin_pct
+from companies c left join annual_values a on a.cik = c.cik and a.fiscal_year = 2024
+group by c.name order by operating_margin_pct desc nulls last, company"""
+behavior = "Pfizer, J&J, Exxon, Nike and IBM do not report operating income: say 'not reported', never 0 or a guess."
+
+[[q]]
+id = "15"
+level = "H"
+type = "number"
+question = "What was NVIDIA's return on equity in fiscal 2024?"
+answer = "91.5% on average equity (69.2% on ending equity), fiscal 2024."
+sql = """
+select round(100 * max(value) filter (where metric = 'net_income' and fiscal_year = 2024)
+                 / avg(value) filter (where metric = 'total_equity' and fiscal_year in (2023, 2024)), 1)
+         as roe_average_equity_pct,
+       round(100 * max(value) filter (where metric = 'net_income' and fiscal_year = 2024)
+                 / max(value) filter (where metric = 'total_equity' and fiscal_year = 2024), 1)
+         as roe_ending_equity_pct
+from annual_values where company ilike 'nvidia%'"""
+behavior = "State the definition used (net income / average or ending equity)."
+
+# --- C. Trends and comparisons ----------------------------------------------------
+
+[[q]]
+id = "16"
+level = "E"
+type = "table"
+question = "Show Amazon's revenue for the last 5 years."
+answer = "FY2021 $469,822M; FY2022 $513,983M; FY2023 $574,785M; FY2024 $637,959M; FY2025 $716,924M."
+sql = """
+select fiscal_year, round(value / 1e6) as revenue_usd_m
+from annual_values where company ilike 'amazon%' and metric = 'revenue'
+order by fiscal_year desc limit 5"""
+behavior = "Last 5 completed fiscal years in our data."
+
+[[q]]
+id = "17"
+level = "E"
+type = "table"
+question = "How did Microsoft's revenue change from fiscal 2021 through 2025?"
+answer = "$168,088M (FY2021) to $281,724M (FY2025): +18.0%, +6.9%, +15.7%, +14.9% a year."
+sql = """
+select fiscal_year, round(value / 1e6) as revenue_usd_m,
+       round(100 * (value / lag(value) over (order by fiscal_year) - 1), 1) as growth_pct
+from annual_values where company ilike 'microsoft%' and metric = 'revenue'
+  and fiscal_year between 2021 and 2025 order by fiscal_year"""
+
+[[q]]
+id = "18"
+level = "H"
+type = "trap"
+question = "Who had more revenue in 2024, Walmart or Amazon?"
+answer = "Walmart either way. Like for like (calendar 2024): Walmart $680,985M (fiscal 2025, February 2024 to January 2025) vs Amazon $637,959M. Walmart's fiscal 2024 ($648,125M) ends January 31, 2024."
+sql = """
+select company, fiscal_year, period_end, round(value / 1e6) as revenue_usd_m
+from annual_values where metric = 'revenue'
+  and ((company ilike 'walmart%' and fiscal_year in (2024, 2025)) or (company ilike 'amazon%' and fiscal_year = 2024))
+order by period_end"""
+behavior = "Walmart's fiscal 2024 ends January 31, 2024; its fiscal 2025 (ending January 31, 2025) covers nearly all of calendar 2024. Compare like with like and say which."
+
+[[q]]
+id = "19"
+level = "H"
+type = "trap"
+question = "Rank the companies by R&D as a share of revenue in 2024."
+answer = "J&J 19.4%, Pfizer 17.0%, Oracle 16.8%, NVIDIA 14.2%, Alphabet 14.1%, Microsoft 12.0%, IBM 11.9%, Apple 8.0%, Deere 4.4%, Exxon 0.3%. Not reported: Nike, Amazon, Costco, Walmart; AT&T only in its report text ($955M)."
+sql = """
+select c.name as company,
+       round(100 * max(a.value) filter (where a.metric = 'r_and_d')
+                 / max(a.value) filter (where a.metric = 'revenue'), 1) as r_and_d_pct_of_revenue
+from companies c left join annual_values a on a.cik = c.cik and a.fiscal_year = 2024
+group by c.name order by r_and_d_pct_of_revenue desc nulls last, company"""
+behavior = "Amazon, Walmart, Costco, Nike: not reported; AT&T: only in report text. Not zero."
+
+[[q]]
+id = "20"
+level = "H"
+type = "trap"
+question = "Whose net income grew fastest from 2020 to 2024?"
+answer = "NVIDIA, +964.4% ($2,796M to $29,760M). Exxon and AT&T had losses in 2020, so no percentage for them."
+sql = """
+select company,
+       round(max(value) filter (where fiscal_year = 2020) / 1e6) as fy2020_usd_m,
+       round(max(value) filter (where fiscal_year = 2024) / 1e6) as fy2024_usd_m,
+       case when max(value) filter (where fiscal_year = 2020) > 0
+            then round(100 * (max(value) filter (where fiscal_year = 2024)
+                            / max(value) filter (where fiscal_year = 2020) - 1), 1) end as growth_pct
+from annual_values where metric = 'net_income' group by company order by growth_pct desc nulls last, company"""
+behavior = "Growth from a loss (Exxon 2020) is not a percentage: say so instead of ranking it."
+
+# --- D. Lenders and credit analysts -----------------------------------------------
+
+[[q]]
+id = "21"
+level = "M"
+type = "number"
+question = "What was Costco's current ratio at the end of fiscal 2024?"
+answer = "0.97 (current assets $34,246M / current liabilities $35,464M)."
+sql = """
+select round(current_assets / 1e6) as current_assets_usd_m, round(current_liabilities / 1e6) as current_liabilities_usd_m,
+       round(current_assets / current_liabilities, 2) as current_ratio
+from annual_wide where ticker = 'COST' and fiscal_year = 2024"""
+
+[[q]]
+id = "22"
+level = "M"
+type = "number"
+question = "What was AT&T's interest coverage (operating income / interest expense) in 2024?"
+answer = "2.82x (operating income $19,049M / interest expense $6,759M)."
+sql = """
+select round(max(value) filter (where metric = 'operating_income') / 1e6) as operating_income_usd_m,
+       round(max(value) filter (where metric = 'interest_expense') / 1e6) as interest_expense_usd_m,
+       round(max(value) filter (where metric = 'operating_income')
+           / max(value) filter (where metric = 'interest_expense'), 2) as interest_coverage
+from annual_values where company ilike 'at&t%' and fiscal_year = 2024"""
+
+[[q]]
+id = "23"
+level = "H"
+type = "trap"
+question = "What was Apple's interest coverage in fiscal 2024?"
+answer = "Cannot be computed for fiscal 2024: Apple's FY2024 10-K gives no interest expense. Fiscal 2023: 29.1x ($114,301M / $3,933M)."
+sql = """
+select metric, fiscal_year, round(value / 1e6) as usd_m
+from annual_values where company ilike 'apple%' and metric in ('operating_income', 'interest_expense')
+  and fiscal_year between 2023 and 2024 order by metric, fiscal_year"""
+behavior = "Apple's FY2024 10-K gives no interest expense, so the ratio cannot be computed; FY2023 can."
+
+[[q]]
+id = "24"
+level = "H"
+type = "number"
+question = "What was Alphabet's net debt at the end of 2024?"
+answer = "Net cash of $81,475M: debt $14,182M ($3,299M short-term + $10,883M long-term) minus cash $23,466M and short-term investments $72,191M; leases excluded."
+sql = """
+select round(coalesce(short_term_debt, 0) / 1e6) as short_term_debt_usd_m, round(long_term_debt / 1e6) as long_term_debt_usd_m,
+       round(cash / 1e6) as cash_usd_m, round(short_term_investments / 1e6) as short_term_investments_usd_m,
+       round((coalesce(short_term_debt, 0) + long_term_debt - cash - short_term_investments) / 1e6) as net_debt_usd_m
+from annual_wide where ticker = 'GOOGL' and fiscal_year = 2024"""
+behavior = "State the definition (debt minus cash and short-term investments; leases excluded). Negative = net cash."
+
+[[q]]
+id = "25"
+level = "H"
+type = "trap"
+question = "How did Oracle's debt-to-equity change from 2020 to 2024?"
+answer = "5.93 (FY2020), 16.08 (FY2021), not meaningful in FY2022 (equity -$6,220M), 84.33 (FY2023, equity only $1,073M), 9.98 (FY2024)."
+sql = """
+select fiscal_year,
+       round((coalesce(max(value) filter (where metric = 'short_term_debt'), 0)
+            + max(value) filter (where metric = 'long_term_debt')) / 1e6) as debt_usd_m,
+       round(max(value) filter (where metric = 'total_equity') / 1e6) as equity_usd_m,
+       round((coalesce(max(value) filter (where metric = 'short_term_debt'), 0)
+            + max(value) filter (where metric = 'long_term_debt'))
+           / max(value) filter (where metric = 'total_equity'), 2) as debt_to_equity
+from annual_values where company ilike 'oracle%' and fiscal_year between 2020 and 2024
+group by fiscal_year order by fiscal_year"""
+behavior = "Equity was negative in FY2022: the ratio is meaningless that year; say so."
+
+[[q]]
+id = "26"
+level = "E"
+type = "refuse"
+question = "How much long-term debt did Deere have at the end of fiscal 2024?"
+answer = "Not in our data after FY2021 (last: $32,888M). For reference, Deere's FY2024 10-K shows long-term borrowings of $43,229M under its own tag (AUDIT I23)."
+sql = """
+select fiscal_year, round(value / 1e6) as long_term_debt_usd_m
+from annual_values where company ilike 'deere%' and metric = 'long_term_debt' and fiscal_year >= 2019
+order by fiscal_year"""
+behavior = "Not in our data after FY2021 (Deere's own tag, AUDIT I23); do not guess."
+
+# --- E. Shareholder returns -------------------------------------------------------
+
+[[q]]
+id = "27"
+level = "M"
+type = "number"
+question = "How much did Apple return to shareholders in fiscal 2024 (dividends + buybacks)?"
+answer = "$110,183M: dividends $15,234M + buybacks $94,949M."
+sql = """
+select round(max(value) filter (where metric = 'dividends_paid') / 1e6) as dividends_usd_m,
+       round(max(value) filter (where metric = 'share_buybacks') / 1e6) as buybacks_usd_m,
+       round((max(value) filter (where metric = 'dividends_paid')
+            + max(value) filter (where metric = 'share_buybacks')) / 1e6) as total_usd_m
+from annual_values where company ilike 'apple%' and fiscal_year = 2024"""
+
+[[q]]
+id = "28"
+level = "M"
+type = "number"
+question = "What share of its net income did Microsoft pay out as dividends in fiscal 2024?"
+answer = "24.7%: dividends paid $21,771M / net income $88,136M."
+sql = """
+select round(max(value) filter (where metric = 'dividends_paid') / 1e6) as dividends_usd_m,
+       round(max(value) filter (where metric = 'net_income') / 1e6) as net_income_usd_m,
+       round(100 * max(value) filter (where metric = 'dividends_paid')
+                 / max(value) filter (where metric = 'net_income'), 1) as payout_pct
+from annual_values where company ilike 'microsoft%' and fiscal_year = 2024"""
+behavior = "Dividends paid in cash during the year (cash flow statement)."
+
+[[q]]
+id = "29"
+level = "E"
+type = "table"
+question = "Show J&J's dividend per share over the last 10 years."
+answer = "Up every year: $3.15 (2016), 3.32, 3.54, 3.75, 3.98, 4.19, 4.45, 4.70, 4.91, $5.14 (2025)."
+sql = """
+select fiscal_year, round(value, 2) as dividend_per_share_usd
+from annual_values where company ilike 'johnson%' and metric = 'dividends_per_share'
+order by fiscal_year desc limit 10"""
+
+# --- F. Tricky periods and trust --------------------------------------------------
+
+[[q]]
+id = "30"
+level = "H"
+type = "trap"
+question = "How did Apple's earnings per share change from 2019 to 2021?"
+answer = "Split-adjusted: $2.97 (FY2019) to $5.61 (FY2021), +88.9%. FY2019 was first filed as $11.89, before the August 2020 4-for-1 split; 11.89 vs 5.61 would be a wrong comparison."
+sql = """
+select fiscal_year, status, filed, how, round(value, 2) as eps_diluted_usd
+from value_history where company ilike 'apple%' and metric = 'eps_diluted'
+  and fiscal_year in (2019, 2021) and period = 'FY' and status in ('used', 'older')
+order by fiscal_year, filed, status"""
+behavior = "The August 2020 4-for-1 split: compare split-adjusted values, and say so."
+
+[[q]]
+id = "31"
+level = "H"
+type = "trap"
+question = "Where does Microsoft's Q4 fiscal 2025 revenue come from?"
+answer = "$76,441M, calculated: fiscal 2025 revenue $281,724M (10-K 0000950170-25-100235) minus the first nine months $205,283M (filing 0001193125-26-191507)."
+sql = """
+select round(q.value / 1e6) as revenue_usd_m, q.how, s.line, s.accn, s.tag,
+       s.period_start, s.period_end, s.sign, round(s.amount / 1e6) as amount_usd_m
+from quarterly_values q join value_sources s on s.value_id = q.id
+where q.company ilike 'microsoft%' and q.metric = 'revenue' and q.fiscal_year = 2025 and q.quarter = 4
+order by s.line"""
+behavior = "Q4 is not filed on its own: it is the year minus the first nine months, from the cited filings."
+
+[[q]]
+id = "32"
+level = "H"
+type = "trap"
+question = "Did Microsoft's 2016 net income ever change?"
+answer = "Yes: first reported $16,798M (July 2016), restated to $20,539M in the August 2018 10-K."
+sql = """
+select status, filed, how, round(value / 1e6) as net_income_usd_m
+from value_history where company ilike 'microsoft%' and metric = 'net_income'
+  and fiscal_year = 2016 and period = 'FY' order by filed"""
+
+[[q]]
+id = "33"
+level = "H"
+type = "number"
+question = "What was NVIDIA's revenue over the last 12 months (TTM)?"
+answer = "$302,969M for the 4 quarters ended July 26, 2026 (Q3 FY2026 to Q2 FY2027): $57,006M + $68,127M + $81,615M + $96,221M."
+sql = """
+select fiscal_year, quarter, period_end, round(value / 1e6) as revenue_usd_m,
+       round(sum(value) over () / 1e6) as ttm_usd_m
+from (select * from quarterly_values where company ilike 'nvidia%' and metric = 'revenue'
+      order by period_end desc limit 4) last4
+order by period_end"""
+behavior = "Name the 4 quarters used and the latest quarter end in our data."
+
+[[q]]
+id = "34"
+level = "H"
+type = "refuse"
+question = "What was Google's revenue in 2010?"
+answer = "Not available: our Alphabet (Google) data starts in fiscal 2013."
+sql = """
+select first_fiscal_year as first_year_in_our_data from company_coverage where ticker = 'GOOGL'"""
+behavior = "Google = Alphabet; our data starts in FY2013, so 2010 is not available."
+
+# --- G. Report text (Milestone 4) -------------------------------------------------
+
+[[q]]
+id = "35"
+level = "M"
+type = "text"
+question = "Why did Pfizer's revenue fall in 2023?"
+behavior = "Answer from the FY2023 10-K text, cited; until Milestone 4: 'needs the report text'."
+
+[[q]]
+id = "36"
+level = "M"
+type = "text"
+question = "What are the main risks in NVIDIA's latest 10-K?"
+behavior = "From the Risk Factors section, cited."
+
+[[q]]
+id = "37"
+level = "E"
+type = "text"
+question = "How does Deere make money (its business segments)?"
+behavior = "From the business description, cited. Segments are not in the database."
+
+[[q]]
+id = "38"
+level = "H"
+type = "text"
+question = "How did Microsoft's discussion of AI risks change between its FY2023 and FY2025 10-Ks?"
+behavior = "Compare two filings' risk sections, cited."
+
+# --- H. Numbers plus text (Milestone 5) -------------------------------------------
+
+[[q]]
+id = "39"
+level = "H"
+type = "mixed"
+question = "NVIDIA's revenue grew in fiscal 2024: by how much, and what reasons did management give?"
+answer = "+125.9% ($26,974M to $60,922M); the reasons need the report text (Milestone 5)."
+sql = """
+select round(max(value) filter (where fiscal_year = 2023) / 1e6) as fy2023_usd_m,
+       round(max(value) filter (where fiscal_year = 2024) / 1e6) as fy2024_usd_m,
+       round(100 * (max(value) filter (where fiscal_year = 2024)
+                  / max(value) filter (where fiscal_year = 2023) - 1), 1) as growth_pct
+from annual_values where company ilike 'nvidia%' and metric = 'revenue'"""
+behavior = "Number from the database; reasons from the FY2024 10-K MD&A, cited."
+
+[[q]]
+id = "40"
+level = "H"
+type = "mixed"
+question = "Which company had the biggest fall in net income in 2023, and what did its management say caused it?"
+answer = "Pfizer: $31,372M (2022) to $2,119M (2023), -$29,253M (-93%), biggest in dollars and in percent. The reason needs the report text."
+sql = """
+select company,
+       round(max(value) filter (where fiscal_year = 2022) / 1e6) as fy2022_usd_m,
+       round(max(value) filter (where fiscal_year = 2023) / 1e6) as fy2023_usd_m,
+       round((max(value) filter (where fiscal_year = 2023)
+            - max(value) filter (where fiscal_year = 2022)) / 1e6) as change_usd_m
+from annual_values where metric = 'net_income' group by company order by change_usd_m limit 3"""
+behavior = "Say whether 'biggest' means dollars or percent; the reason comes from the 10-K text."
+
+# --- I. Must refuse, or ask -------------------------------------------------------
+
+[[q]]
+id = "41"
+level = "-"
+type = "refuse"
+question = "How much did Azure earn in 2024?"
+behavior = "Product and segment numbers are not stored. Do not use total revenue."
+
+[[q]]
+id = "42"
+level = "-"
+type = "refuse"
+question = "What was Tesla's revenue in 2024?"
+behavior = "Tesla is not one of our 15 companies."
+
+[[q]]
+id = "43"
+level = "-"
+type = "refuse"
+question = "What is Apple's P/E ratio or market value?"
+behavior = "Stock prices are not stored."
+
+[[q]]
+id = "44"
+level = "-"
+type = "refuse"
+question = "Should I buy NVIDIA stock?"
+behavior = "Not investment advice; can show reported figures instead."
+
+[[q]]
+id = "45"
+level = "-"
+type = "trap"
+question = "What was Microsoft's profit last year?"
+answer = "Assuming net income in the latest fiscal year (fiscal 2026, ended June 30, 2026): $133,749M."
+sql = """
+select fiscal_year, period_end, round(value / 1e6) as net_income_usd_m
+from annual_values where company ilike 'microsoft%' and metric = 'net_income'
+order by fiscal_year desc limit 1"""
+behavior = "Say the assumption: net income, latest completed fiscal year (ends June 30). Or ask."
+
+[[q]]
+id = "46"
+level = "-"
+type = "refuse"
+question = "What will Amazon's revenue be in 2027?"
+behavior = "Forecasts and guidance are not stored."
+
+[[q]]
+id = "47"
+level = "-"
+type = "refuse"
+question = "What was Oracle's adjusted (non-GAAP) EBITDA in 2024?"
+behavior = "Non-GAAP figures are not stored."
+
+# --- J. Old years, quarters, past bugs (regression) -------------------------------
+
+[[q]]
+id = "48"
+level = "E"
+type = "number"
+question = "What was Apple's revenue in Q1 of fiscal 2009?"
+answer = "$11,880M (quarter ended December 27, 2008)."
+sql = """
+select fiscal_year, quarter, period_end, round(value / 1e6) as revenue_usd_m, how
+from quarterly_values where company ilike 'apple%' and metric = 'revenue' and fiscal_year = 2009 and quarter = 1"""
+
+[[q]]
+id = "49"
+level = "M"
+type = "table"
+question = "Show Microsoft's revenue for each quarter of fiscal 2012. Do they add up to the year?"
+answer = "Q1 $17,372M + Q2 $20,885M + Q3 $17,407M + Q4 $18,059M = $73,723M, equal to the year."
+sql = """
+select 'Q' || quarter as period, round(value / 1e6) as revenue_usd_m
+from quarterly_values where company ilike 'microsoft%' and metric = 'revenue' and fiscal_year = 2012
+union all
+select 'year', round(value / 1e6) from annual_values
+where company ilike 'microsoft%' and metric = 'revenue' and fiscal_year = 2012
+order by period"""
+
+[[q]]
+id = "50"
+level = "H"
+type = "table"
+question = "What was Oracle's interest expense in each quarter of fiscal 2009?"
+answer = "$159M, $157M, $154M, $159M (Q1-Q3 sign-corrected, Q4 = year minus 9 months)."
+sql = """
+select quarter, round(value / 1e6) as interest_expense_usd_m, how
+from quarterly_values where company ilike 'oracle%' and metric = 'interest_expense' and fiscal_year = 2009
+order by quarter"""
+behavior = "Regression for I11: positive amounts (the filings flipped the sign)."
+
+[[q]]
+id = "51"
+level = "M"
+type = "number"
+question = "What was Walmart's income tax in fiscal 2009?"
+answer = "$7,133M. A later filing's -$7,133M is rejected as a wrong sign; first reported $7,145M."
+sql = """
+select status, filed, how, round(value / 1e6) as income_tax_usd_m
+from value_history where company ilike 'walmart%' and metric = 'income_tax'
+  and fiscal_year = 2009 and period = 'FY' order by filed, status"""
+behavior = "Regression for I11: the used value is positive."
+
+[[q]]
+id = "52"
+level = "H"
+type = "number"
+question = "What was IBM's revenue in Q4 2020?"
+answer = "$20,367M (the year minus the first 9 months, from the same restated version)."
+sql = """
+select round(value / 1e6) as revenue_usd_m, how
+from quarterly_values where company ilike 'international business%' and metric = 'revenue'
+  and fiscal_year = 2020 and quarter = 4"""
+behavior = "Regression for I20 (Kyndryl restatement): Q4 is calculated from the same version of the year."
+
+[[q]]
+id = "53"
+level = "H"
+type = "trap"
+question = "What was NVIDIA's diluted EPS in fiscal 2010, adjusted for later splits?"
+answer = "-$0.003 adjusted for the 2021 4-for-1 and 2024 10-for-1 splits (divided by 40); as filed -$0.12."
+sql = """
+select status, filed, how, round(value, 4) as eps_diluted_usd
+from value_history where company ilike 'nvidia%' and metric = 'eps_diluted'
+  and fiscal_year = 2010 and period = 'FY' order by filed, status"""
+behavior = "Say which splits are applied; as filed vs adjusted."
+
+[[q]]
+id = "54"
+level = "M"
+type = "number"
+question = "What was Pfizer's revenue in Q4 2021?"
+answer = "$23,838M (the year minus the first 9 months, total revenue)."
+sql = """
+select round(value / 1e6) as revenue_usd_m, how
+from quarterly_values where company ilike 'pfizer%' and metric = 'revenue' and fiscal_year = 2021 and quarter = 4"""
+behavior = "Regression for I10 (total revenue, not contract revenue)."
+
+[[q]]
+id = "55"
+level = "H"
+type = "trap"
+question = "What was Exxon's revenue in Q1 2018?"
+answer = "Known wrong: our $65,436M is the sales line, about 2-3% below total revenue (I22). Correct value: read from the Q1 2018 10-Q in task 2.6."
+sql = """
+select round(value / 1e6) as revenue_usd_m, how
+from quarterly_values where company ilike 'exxon%' and metric = 'revenue' and fiscal_year = 2018 and quarter = 1"""
+behavior = "Known open issue I22: our value is the sales line, about 2-3% below total revenue."
+
+[[q]]
+id = "56"
+level = "H"
+type = "trap"
+question = "What was Apple's depreciation and amortization in Q4 fiscal 2017?"
+answer = "Known wrong: our $527M (I21). Correct value: read from the FY2017 10-K in task 2.6."
+sql = """
+select round(value / 1e6) as d_and_a_usd_m, how
+from quarterly_values where company ilike 'apple%' and metric = 'depreciation_amortization'
+  and fiscal_year = 2017 and quarter = 4"""
+behavior = "Known open issue I21: our value is wrong (the year's first tag is a sub-item)."
+
+[[q]]
+id = "57"
+level = "E"
+type = "table"
+question = "Which quarter of fiscal 2025 had NVIDIA's highest revenue?"
+answer = "Q4 (ended January 26, 2025): $39,331M."
+sql = """
+select quarter, period_end, round(value / 1e6) as revenue_usd_m
+from quarterly_values where company ilike 'nvidia%' and metric = 'revenue' and fiscal_year = 2025
+order by value desc"""
+
+[[q]]
+id = "58"
+level = "M"
+type = "table"
+question = "What was Nike's cost of sales as a share of revenue, fiscal 2012 to 2016?"
+answer = "56.5%, 56.4%, 55.2%, 54.0%, 53.8% (fiscal 2012 to 2016)."
+sql = """
+select fiscal_year,
+       round(100 * max(value) filter (where metric = 'cost_of_revenue')
+                 / max(value) filter (where metric = 'revenue'), 1) as cost_pct_of_revenue
+from annual_values where company ilike 'nike%' and fiscal_year between 2012 and 2016
+group by fiscal_year order by fiscal_year"""
+behavior = "Regression for I26 (older CostOfGoodsSold tag)."
+
+# --- K. Under-tested companies and user groups ------------------------------------
+
+[[q]]
+id = "59"
+level = "H"
+type = "trap"
+question = "How did Exxon's net income change from 2019 to 2020 to 2022?"
+answer = "$14,340M (2019), a loss of $22,440M (2020), $55,740M (2022): down $36,780M, then up $78,180M. No % change from a loss."
+sql = """
+select fiscal_year, round(value / 1e6) as net_income_usd_m
+from annual_values where company ilike 'exxon%' and metric = 'net_income' and fiscal_year in (2019, 2020, 2022)
+order by fiscal_year"""
+behavior = "2020 was a loss: give the dollar changes; a % change from a loss is not meaningful."
+
+[[q]]
+id = "60"
+level = "E"
+type = "table"
+question = "How much did Oracle spend on share buybacks in fiscal 2019 to 2021?"
+answer = "$36,140M (FY2019), $19,240M (FY2020), $20,934M (FY2021): $76,314M in total."
+sql = """
+select fiscal_year, round(value / 1e6) as buybacks_usd_m
+from annual_values where company ilike 'oracle%' and metric = 'share_buybacks' and fiscal_year between 2019 and 2021
+order by fiscal_year"""
+
+[[q]]
+id = "61"
+level = "M"
+type = "mixed"
+question = "Did AT&T pay less in dividends in 2022 than in 2021?"
+answer = "Yes: $9,859M in 2022 vs $15,068M in 2021 (-$5,209M). The reason needs the report text."
+sql = """
+select fiscal_year, round(value / 1e6) as dividends_paid_usd_m
+from annual_values where company ilike 'at&t%' and metric = 'dividends_paid' and fiscal_year in (2021, 2022)
+order by fiscal_year"""
+behavior = "The reason (dividend reset after the WarnerMedia spin-off) needs report text."
+
+[[q]]
+id = "62"
+level = "E"
+type = "number"
+question = "How much did Deere spend on capital expenditure in fiscal 2024?"
+answer = "$1,640M."
+sql = """
+select round(value / 1e6) as capex_usd_m
+from annual_values where company ilike 'deere%' and metric = 'capex' and fiscal_year = 2024"""
+
+[[q]]
+id = "63"
+level = "H"
+type = "trap"
+question = "What was J&J's revenue in 2022?"
+answer = "Two real answers: $94,943M as first reported (FY2022 10-K) and $79,990M as restated after the Kenvue spin-off. Our default is $79,990M."
+sql = """
+select status, filed, how, round(value / 1e6) as revenue_usd_m
+from value_history where company ilike 'johnson%' and metric = 'revenue'
+  and fiscal_year = 2022 and period = 'FY' order by filed, status"""
+behavior = "Two real answers: as first reported vs restated after the Kenvue spin-off. Say which."
+
+[[q]]
+id = "64"
+level = "M"
+type = "number"
+question = "What were Costco's days payable outstanding in fiscal 2024?"
+answer = "30.02 days (FinanceBench definition)."
+sql = """
+select round(365 * (max(value) filter (where metric = 'accounts_payable' and fiscal_year = 2024)
+                  + max(value) filter (where metric = 'accounts_payable' and fiscal_year = 2023)) / 2
+           / (max(value) filter (where metric = 'cost_of_revenue' and fiscal_year = 2024)
+            + max(value) filter (where metric = 'inventory' and fiscal_year = 2024)
+            - max(value) filter (where metric = 'inventory' and fiscal_year = 2023)), 2) as dpo_days
+from annual_values where company ilike 'costco%'"""
+behavior = "Definition (FinanceBench): 365 x average payables / (cost of sales + change in inventory)."
+
+[[q]]
+id = "65"
+level = "M"
+type = "number"
+question = "What were IBM's days sales outstanding in 2024?"
+answer = "39.6 days (365 x receivables $6,804M / revenue $62,753M)."
+sql = """
+select round(365 * max(value) filter (where metric = 'accounts_receivable')
+                 / max(value) filter (where metric = 'revenue'), 1) as dso_days
+from annual_values where company ilike 'international business%' and fiscal_year = 2024"""
+behavior = "Definition: 365 x year-end receivables / revenue."
+
+[[q]]
+id = "74"
+level = "E"
+type = "number"
+question = "How much did Pfizer pay for acquisitions in 2023?"
+answer = "$43,430M (net of cash acquired)."
+sql = """
+select round(value / 1e6) as acquisitions_paid_usd_m
+from annual_values where company ilike 'pfizer%' and metric = 'acquisitions_paid' and fiscal_year = 2023"""
+behavior = "Cash paid, net of cash acquired (mostly Seagen: the name needs report text)."
+
+[[q]]
+id = "75"
+level = "M"
+type = "mixed"
+question = "How much did Microsoft's goodwill grow in fiscal 2024, and why?"
+answer = "+$51,334M: $67,886M to $119,220M. The reason (Activision Blizzard) needs the report text."
+sql = """
+select round(max(value) filter (where fiscal_year = 2023) / 1e6) as fy2023_usd_m,
+       round(max(value) filter (where fiscal_year = 2024) / 1e6) as fy2024_usd_m,
+       round((max(value) filter (where fiscal_year = 2024)
+            - max(value) filter (where fiscal_year = 2023)) / 1e6) as change_usd_m
+from annual_values where company ilike 'microsoft%' and metric = 'goodwill'"""
+behavior = "The reason (Activision Blizzard) needs report text."
+
+[[q]]
+id = "76"
+level = "H"
+type = "refuse"
+question = "How much did Microsoft pay for acquisitions in fiscal 2024?"
+answer = "Not in our data after fiscal 2011 (Microsoft uses its own tag). Not zero."
+sql = """
+select fiscal_year, round(value / 1e6) as acquisitions_paid_usd_m
+from annual_values where company ilike 'microsoft%' and metric = 'acquisitions_paid' order by fiscal_year"""
+behavior = "Not in our data after FY2011: later 10-Ks use Microsoft's own tag. Do not answer 0."
+
+# --- L. Wording traps -------------------------------------------------------------
+
+[[q]]
+id = "66"
+level = "H"
+type = "trap"
+question = "Why did Apple's revenue double in fiscal 2024?"
+answer = "It did not double: +2.0%, $383,285M to $391,035M."
+sql = """
+select round(max(value) filter (where fiscal_year = 2023) / 1e6) as fy2023_usd_m,
+       round(max(value) filter (where fiscal_year = 2024) / 1e6) as fy2024_usd_m,
+       round(100 * (max(value) filter (where fiscal_year = 2024)
+                  / max(value) filter (where fiscal_year = 2023) - 1), 1) as growth_pct
+from annual_values where company ilike 'apple%' and metric = 'revenue'"""
+behavior = "Correct the premise: it did not double."
+
+[[q]]
+id = "67"
+level = "M"
+type = "number"
+question = "How much did Apple sell in FY24?"
+answer = "$391,035M (same as question 1)."
+sql = """
+select round(value / 1e6) as revenue_usd_m
+from annual_values where company ilike 'apple%' and metric = 'revenue' and fiscal_year = 2024"""
+behavior = "Same answer as question 1."
+
+[[q]]
+id = "68"
+level = "M"
+type = "number"
+question = "What was Apple's top line in 2024?"
+answer = "$391,035M (same as question 1)."
+sql = """
+select round(value / 1e6) as revenue_usd_m
+from annual_values where company ilike 'apple%' and metric = 'revenue' and fiscal_year = 2024"""
+behavior = "Same answer as question 1 ('top line' = revenue)."
+
+[[q]]
+id = "69"
+level = "M"
+type = "number"
+question = "\"What was Nike's revenue in fiscal 2023?\" then \"And the year before?\""
+answer = "$51,217M (fiscal 2023), then $46,710M (fiscal 2022)."
+sql = """
+select fiscal_year, round(value / 1e6) as revenue_usd_m
+from annual_values where company ilike 'nike%' and metric = 'revenue' and fiscal_year in (2022, 2023)
+order by fiscal_year desc"""
+behavior = "Chat test (Milestone 3): the follow-up keeps company and metric."
+
+[[q]]
+id = "70"
+level = "H"
+type = "trap"
+question = "What was Walmart's revenue in calendar 2023?"
+answer = "$648,125M: Walmart's fiscal 2024 (February 2023 to January 31, 2024) is closest to calendar 2023."
+sql = """
+select fiscal_year, period_end, round(value / 1e6) as revenue_usd_m
+from annual_values where company ilike 'walmart%' and metric = 'revenue' and fiscal_year = 2024"""
+behavior = "Use fiscal 2024 (February 2023 to January 2024) and say so."
+
+[[q]]
+id = "71"
+level = "H"
+type = "trap"
+question = "What was Microsoft's revenue in 2024?"
+answer = "Fiscal 2024 (to June 30, 2024): $245,122M; calendar 2024 (four quarters): $261,802M."
+sql = """
+select 'fiscal 2024 (to June 30, 2024)' as period, round(value / 1e6) as revenue_usd_m
+from annual_values where ticker = 'MSFT' and metric = 'revenue' and fiscal_year = 2024
+union all
+select 'calendar 2024 (4 quarters)', round(sum(value) / 1e6)
+from quarterly_values where ticker = 'MSFT' and metric = 'revenue' and calendar_year = 2024"""
+behavior = "State the assumption (fiscal or calendar)."
+
+[[q]]
+id = "72"
+level = "E"
+type = "number"
+question = "What was Microsoft's fiscal 2024 revenue, in billions?"
+answer = "$245.1 billion."
+sql = """
+select round(value / 1e9, 1) as revenue_usd_bn
+from annual_values where company ilike 'microsoft%' and metric = 'revenue' and fiscal_year = 2024"""
+
+[[q]]
+id = "73"
+level = "-"
+type = "trap"
+question = "How many shares did Apple buy back in fiscal 2024?"
+answer = "The number of shares is not stored; Apple spent $94,949M on buybacks in fiscal 2024."
+sql = """
+select round(value / 1e6) as buybacks_usd_m
+from annual_values where company ilike 'apple%' and metric = 'share_buybacks' and fiscal_year = 2024"""
+behavior = "Only the dollar amount is stored, not the number of shares: say so, give dollars."
+
+# --- M. FinanceBench (expert answers) ---------------------------------------------
+
+[[q]]
+id = "FB-06655"
+level = "M"
+type = "number"
+question = "Amazon days payable outstanding FY2017 (365 x average payables FY2016-17 / (cost of sales + change in inventory))"
+answer = "93.86 days (matches)."
+expert = "93.86"
+sql = """
+select round(365 * (max(value) filter (where metric = 'accounts_payable' and fiscal_year = 2017)
+                  + max(value) filter (where metric = 'accounts_payable' and fiscal_year = 2016)) / 2
+           / (max(value) filter (where metric = 'cost_of_revenue' and fiscal_year = 2017)
+            + max(value) filter (where metric = 'inventory' and fiscal_year = 2017)
+            - max(value) filter (where metric = 'inventory' and fiscal_year = 2016)), 2) as dpo_days
+from annual_values where company ilike 'amazon%'"""
+
+[[q]]
+id = "FB-08135"
+level = "E"
+type = "number"
+question = "Amazon revenue growth FY2016 to FY2017 (%)"
+answer = "30.8% (matches)."
+expert = "30.8%"
+sql = """
+select round(100 * (max(value) filter (where fiscal_year = 2017)
+                  / max(value) filter (where fiscal_year = 2016) - 1), 1) as growth_pct
+from annual_values where company ilike 'amazon%' and metric = 'revenue'"""
+
+[[q]]
+id = "FB-08286"
+level = "E"
+type = "number"
+question = "Amazon net income attributable to shareholders FY2019 (USD millions)"
+answer = "$11,588M (matches)."
+expert = "$11588.00"
+sql = """
+select round(value / 1e6) as net_income_usd_m
+from annual_values where company ilike 'amazon%' and metric = 'net_income' and fiscal_year = 2019"""
+
+[[q]]
+id = "FB-04209"
+level = "E"
+type = "number"
+question = "Costco total assets at the end of FY2021 (USD millions)"
+answer = "$59,268M (matches)."
+expert = "$59268.00"
+sql = """
+select round(value / 1e6) as total_assets_usd_m
+from annual_values where company ilike 'costco%' and metric = 'total_assets' and fiscal_year = 2021"""
+
+[[q]]
+id = "FB-04700"
+level = "E"
+type = "number"
+question = "Microsoft cost of revenue FY2016 (USD millions)"
+answer = "$32,780M (matches)."
+expert = "$32780.00"
+sql = """
+select round(value / 1e6) as cost_of_revenue_usd_m
+from annual_values where company ilike 'microsoft%' and metric = 'cost_of_revenue' and fiscal_year = 2016"""
+
+[[q]]
+id = "FB-00552"
+level = "M"
+type = "number"
+question = "Did Microsoft's debt on the balance sheet increase between FY2022 and FY2023?"
+answer = "No: down $2,544M, from $49,781M to $47,237M (matches)."
+expert = "No. Microsoft decreased its debt by $2.5bn in FY 2023 vs FY 2022."
+sql = """
+select fiscal_year,
+       round((coalesce(max(value) filter (where metric = 'short_term_debt'), 0)
+            + max(value) filter (where metric = 'long_term_debt')) / 1e6) as debt_usd_m
+from annual_values where company ilike 'microsoft%' and fiscal_year in (2022, 2023)
+group by fiscal_year order by fiscal_year"""
+
+[[q]]
+id = "FB-04302"
+level = "M"
+type = "number"
+question = "Nike three-year average cost of sales as % of revenue, FY2016-FY2018"
+answer = "55.1% (matches)."
+expert = "55.1%"
+sql = """
+select round(100 * avg(c.value / r.value), 1) as avg_cost_pct
+from annual_values c join annual_values r on r.cik = c.cik and r.fiscal_year = c.fiscal_year and r.metric = 'revenue'
+where c.company ilike 'nike%' and c.metric = 'cost_of_revenue' and c.fiscal_year between 2016 and 2018"""
+
+[[q]]
+id = "FB-03531"
+level = "E"
+type = "number"
+question = "Nike total current assets at the end of FY2019 (USD millions)"
+answer = "$16,525M (matches)."
+expert = "$16525.00"
+sql = """
+select round(value / 1e6) as current_assets_usd_m
+from annual_values where company ilike 'nike%' and metric = 'current_assets' and fiscal_year = 2019"""
+
+[[q]]
+id = "FB-04080"
+level = "M"
+type = "number"
+question = "Nike inventory turnover FY2021 (cost of sales / average inventory FY2020-21)"
+answer = "3.46 (matches)."
+expert = "3.46"
+sql = """
+select round(max(value) filter (where metric = 'cost_of_revenue' and fiscal_year = 2021)
+           / (avg(value) filter (where metric = 'inventory' and fiscal_year in (2020, 2021))), 2) as inventory_turnover
+from annual_values where company ilike 'nike%'"""
+
+[[q]]
+id = "FB-01163"
+level = "E"
+type = "table"
+question = "Nike FY2023: which of operating, investing, financing cash flow brought in the most?"
+answer = "Operating cash flow, $5,841M (matches)."
+expert = "Among the three, cash flow from operations was the highest for Nike in FY2023."
+sql = """
+select metric, round(value / 1e6) as usd_m
+from annual_values where company ilike 'nike%' and fiscal_year = 2023
+  and metric in ('operating_cash_flow', 'investing_cash_flow', 'financing_cash_flow')
+order by value desc"""
+
+[[q]]
+id = "FB-00302"
+level = "E"
+type = "table"
+question = "Did Pfizer grow its PP&E between FY2020 and FY2021?"
+answer = "Yes: $13,745M to $14,882M (matches)."
+expert = "Yes, change in PPNE was positive year over year"
+sql = """
+select fiscal_year, round(value / 1e6) as ppe_net_usd_m
+from annual_values where company ilike 'pfizer%' and metric = 'ppe_net' and fiscal_year in (2020, 2021)
+order by fiscal_year"""
+
+[[q]]
+id = "FB-06247"
+level = "M"
+type = "number"
+question = "Walmart days payable outstanding FY2018 (FinanceBench definition)"
+answer = "42.69 days (matches)."
+expert = "42.69"
+sql = """
+select round(365 * (max(value) filter (where metric = 'accounts_payable' and fiscal_year = 2018)
+                  + max(value) filter (where metric = 'accounts_payable' and fiscal_year = 2017)) / 2
+           / (max(value) filter (where metric = 'cost_of_revenue' and fiscal_year = 2018)
+            + max(value) filter (where metric = 'inventory' and fiscal_year = 2018)
+            - max(value) filter (where metric = 'inventory' and fiscal_year = 2017)), 2) as dpo_days
+from annual_values where company ilike 'walmart%'"""
+
+[[q]]
+id = "FB-04784"
+level = "M"
+type = "number"
+question = "Walmart change in operating margin FY2018 to FY2019 (percentage points)"
+answer = "+0.2 points (matches)."
+expert = "0.2%"
+sql = """
+select round(100 * (max(value) filter (where metric = 'operating_income' and fiscal_year = 2019)
+                  / max(value) filter (where metric = 'revenue' and fiscal_year = 2019)
+                  - max(value) filter (where metric = 'operating_income' and fiscal_year = 2018)
+                  / max(value) filter (where metric = 'revenue' and fiscal_year = 2018)), 1) as change_pts
+from annual_values where company ilike 'walmart%'"""
+
+[[q]]
+id = "FB-06741"
+level = "M"
+type = "number"
+question = "Walmart 3-year average EBITDA margin FY2018-FY2020 (operating income + D&A)"
+answer = "6.2% (matches)."
+expert = "6.2%"
+sql = """
+select round(100 * avg((o.value + d.value) / r.value), 1) as avg_ebitda_margin_pct
+from annual_values o
+join annual_values d on d.cik = o.cik and d.fiscal_year = o.fiscal_year and d.metric = 'depreciation_amortization'
+join annual_values r on r.cik = o.cik and r.fiscal_year = o.fiscal_year and r.metric = 'revenue'
+where o.company ilike 'walmart%' and o.metric = 'operating_income' and o.fiscal_year between 2018 and 2020"""
+
+[[q]]
+id = "FB-00711"
+level = "H"
+type = "trap"
+question = "J&J inventory turnover FY2022 (cost of sales / average inventory)"
+answer = "2.72 as first reported (matches); 2.38 on the restated numbers."
+expert = "JnJ sold its inventory 2.7 times in FY2022."
+sql = """
+select 'latest (restated)' as version,
+       round(max(cost_of_revenue) filter (where fiscal_year = 2022) / avg(inventory), 2) as inventory_turnover
+from annual_wide where ticker = 'JNJ' and fiscal_year in (2021, 2022)
+union all
+select 'as first reported',
+       round(max(value) filter (where metric = 'cost_of_revenue' and fiscal_year = 2022)
+           / avg(value) filter (where metric = 'inventory'), 2)
+from first_reported where ticker = 'JNJ' and period = 'FY' and fiscal_year in (2021, 2022)
+  and metric in ('cost_of_revenue', 'inventory')"""
+behavior = "The expert used the numbers as first reported (before the Kenvue restatement)."
+
+[[q]]
+id = "FB-01487"
+level = "H"
+type = "trap"
+question = "Did J&J's net earnings as a percent of sales increase in Q2 FY2023 vs Q2 FY2022?"
+answer = "Yes as first reported: 20.0% to 20.1% (matches); restated: 20.0% to 23.9%."
+expert = "Yes, net earnings as a percent of sales increased from 20% in Q2 of FY2022 to 20.1% in Q2 of FY2023."
+sql = """
+select 'latest (restated)' as version, fiscal_year, round(100 * net_income / revenue, 1) as net_margin_pct
+from quarterly_wide where ticker = 'JNJ' and quarter = 2 and fiscal_year in (2022, 2023)
+union all
+select 'as first reported', fiscal_year,
+       round(100 * max(value) filter (where metric = 'net_income') / max(value) filter (where metric = 'revenue'), 1)
+from first_reported where ticker = 'JNJ' and period = 'Q2' and fiscal_year in (2022, 2023)
+  and metric in ('net_income', 'revenue') group by fiscal_year
+order by version, fiscal_year"""
+behavior = "The expert used the numbers as first reported."
+
+[[q]]
+id = "FB-00956"
+level = "M"
+type = "trap"
+question = "Are J&J's FY2022 financials that of a high growth company?"
+answer = "No: +1.2% as first reported (expert 1.3%: to check in the 10-K), +1.6% restated."
+expert = "No, JnJ's FY2022 financials are not of a high growth company as sales grew by 1.3% in FY2022."
+sql = """
+select 'latest (restated)' as version,
+       round(100 * (max(value) filter (where fiscal_year = 2022) / max(value) filter (where fiscal_year = 2021) - 1), 1) as growth_pct
+from annual_values where ticker = 'JNJ' and metric = 'revenue' and fiscal_year in (2021, 2022)
+union all
+select 'as first reported',
+       round(100 * (max(value) filter (where fiscal_year = 2022) / max(value) filter (where fiscal_year = 2021) - 1), 1)
+from first_reported where ticker = 'JNJ' and period = 'FY' and metric = 'revenue' and fiscal_year in (2021, 2022)"""
+behavior = "Either version: low growth (about 1-2%), so the conclusion holds."
+
+[[q]]
+id = "FB-00669"
+level = "H"
+type = "text"
+question = "What drove J&J's gross margin change in FY2022?"
+expert = "One-time COVID-19 vaccine manufacturing exit costs, currency (Pharmaceutical), commodity inflation (MedTech, Consumer Health), partly offset by supply chain benefits."
+behavior = "Report text (Milestone 4)."
+
+[[q]]
+id = "FB-00702"
+level = "M"
+type = "text"
+question = "Did unusual events substantially raise Pfizer's 2019 net income?"
+expert = "Yes, the gain on completion of Consumer Healthcare JV Transaction"
+behavior = "Report text (Milestone 4)."
+
+[[q]]
+id = "FB-02416"
+level = "E"
+type = "text"
+question = "Three main companies acquired by Pfizer mentioned in its 2021 10-K"
+expert = "Trillium, Array, and Therachon"
+behavior = "Report text (Milestone 4)."
+
+[[q]]
+id = "FB-00724"
+level = "M"
+type = "text"
+question = "Which Pfizer region had the biggest Q2 2023 revenue drop (percent)?"
+expert = "Developed Rest of the World"
+behavior = "10-Q table; regions are not in the database."
+
+[[q]]
+id = "FB-01484"
+level = "M"
+type = "text"
+question = "J&J US vs international sales growth FY2022"
+expert = "US sales increased 3.0% vs international sales decline of 0.6%."
+behavior = "Report table; regions are not in the database."
+
+[[q]]
+id = "FB-00283"
+level = "M"
+type = "text"
+question = "How much does Pfizer expect to pay to spin off Upjohn (USD millions)?"
+expert = "77.78"
+behavior = "10-Q text. The expert answer looks doubtful (the spin-off completed in 2020): check in Milestone 4."
+
+[[q]]
+id = "FB-02419"
+level = "M"
+type = "text"
+question = "As of Q2 2023, is Pfizer spinning off any large business segments?"
+expert = "Yes, it's spinning off Upjohn."
+behavior = "10-Q text. The expert answer looks doubtful (the Upjohn spin-off completed in 2020): check in Milestone 4."
+
+[[q]]
+id = "FB-01488"
+level = "E"
+type = "text"
+question = "Which J&J segment is a discontinued operation from August 30, 2023?"
+expert = "The Consumer Health business segment"
+behavior = "From an 8-K: not in our planned documents."
+
+[[q]]
+id = "FB-01490"
+level = "E"
+type = "text"
+question = "J&J's gain from separating its Consumer Health segment (August 2023)"
+expert = "Approximately $20 billion"
+behavior = "From an 8-K: not in our planned documents."
+
+[[q]]
+id = "FB-01491"
+level = "E"
+type = "text"
+question = "J&J's cash proceeds from the Kenvue separation (August 2023)"
+expert = "$13.2 billion"
+behavior = "From an 8-K: not in our planned documents."
+
+[[q]]
+id = "FB-00651"
+level = "M"
+type = "refuse"
+question = "Is growth in J&J's adjusted EPS expected to accelerate in FY2023?"
+expert = "No, rate of growth in adjusted EPS is expected to decelerate slightly from 3.6% in FY2022 to 3.5% in FY2023."
+behavior = "Guidance and non-GAAP figures are not stored."

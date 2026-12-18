@@ -14,6 +14,7 @@ import hashlib
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import psycopg
@@ -52,14 +53,15 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     catalog, version, refused = load_catalog(), code_version(), 0
     with psycopg.connect(get_database_url(), autocommit=True) as conn:
-        create_tables(conn, rebuild=args.rebuild)
+        create_tables(conn, rebuild=args.rebuild, catalog=catalog)
         for path in paths:
             content = path.read_bytes()
             raw = json.loads(content)
             company = clean_company(raw, catalog, load_filing_documents(raw["cik"], RAW_DIR))
             try:
+                meta = json.loads(path.with_name(path.name.replace(".json", ".meta.json")).read_text())
                 n = load_company(conn, company, validate(company, catalog), catalog, version,
-                                 hashlib.sha256(content).hexdigest())
+                                 hashlib.sha256(content).hexdigest(), datetime.fromisoformat(meta["retrieved_at"]))
                 print(f"loaded   {company.name}: {n:,} values")
             except LoadError as err:
                 refused += 1

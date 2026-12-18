@@ -617,3 +617,25 @@ FY2022, before the Kenvue restatement), 1 is close (J&J FY2022 sales growth:
 expert 1.3%, ours 1.2% as first reported; to check), 1 hit a gap (I26).
 After the I26 fix: 14 match our default (Nike FY2016-18 average cost share
 55.1%), 0 gaps.
+
+## Design Fixes Check (December 17, D028)
+
+Rebuilt the database with the new columns and views and reloaded all 15
+companies (15 of 15 pass).
+
+| Check | Result |
+| --- | --- |
+| Stored data unchanged (fingerprints of values, sources, problems, filings) | identical: 76,250 / 86,059 / 527 / 1,021 |
+| Calendar labels vs the SEC's own labels (frames), used values | 18,066 of 18,066 agree (5,421 annual, 12,645 quarterly) |
+| First rule tried (middle day of the year) | disagreed for all 401 Microsoft annual values: changed |
+| Two fiscal quarters with one calendar quarter | only Costco (586 values): its 12/12/12/16-week quarters; the SEC labels them the same way |
+| Wide views: one row per company and period | 280 company-years, 1,079 company-quarters, as in the long views |
+| 9 reference queries rewritten on the new views | same results |
+| `first_reported` vs "earliest version of any status" | differs in 76 values, all where the earliest was rejected (wrong sign, contradicted formula) |
+
+Found on the way: Deere's FY2015 and FY2016 10-Ks date the balance sheet
+October 31 while the year ends November 1, 2015 and October 30, 2016 (as
+filed; not an error). The first wide view split those years in two; it now
+groups by company and fiscal year. The loader now refuses a company whose
+metrics in one period get different calendar labels.
+

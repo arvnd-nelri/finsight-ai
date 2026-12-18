@@ -1,0 +1,1853 @@
+{
+ "frozen_at": "2026-12-18T01:45:33+00:00",
+ "code_version": "33eb84a-dirty",
+ "answers": {
+  "1": {
+   "columns": [
+    "fiscal_year",
+    "period_end",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2024,
+     "2024-09-28",
+     "391035"
+    ]
+   ]
+  },
+  "2": {
+   "columns": [
+    "fiscal_year",
+    "quarter",
+    "period_end",
+    "net_income_usd_m"
+   ],
+   "rows": [
+    [
+     2025,
+     2,
+     "2024-12-31",
+     "24108"
+    ]
+   ]
+  },
+  "3": {
+   "columns": [
+    "fiscal_year",
+    "period_end",
+    "cash_usd_m"
+   ],
+   "rows": [
+    [
+     2024,
+     "2024-05-31",
+     "9860"
+    ]
+   ]
+  },
+  "4": {
+   "columns": [
+    "fiscal_year",
+    "r_and_d_usd_m"
+   ],
+   "rows": [
+    [
+     2023,
+     "10679"
+    ]
+   ]
+  },
+  "5": {
+   "columns": [
+    "status",
+    "filed",
+    "how",
+    "diluted_shares_m"
+   ],
+   "rows": [
+    [
+     "older",
+     "2024-02-21",
+     "as filed",
+     "2494"
+    ],
+    [
+     "older",
+     "2025-02-26",
+     "as filed",
+     "24940"
+    ],
+    [
+     "used",
+     "2026-02-25",
+     "as filed",
+     "24940"
+    ]
+   ]
+  },
+  "6": {
+   "columns": [
+    "gross_margin_pct"
+   ],
+   "rows": [
+    [
+     "69.76"
+    ]
+   ]
+  },
+  "7": {
+   "columns": [
+    "company",
+    "net_margin_pct"
+   ],
+   "rows": [
+    [
+     "NVIDIA CORP",
+     "48.85"
+    ],
+    [
+     "MICROSOFT CORP",
+     "35.96"
+    ],
+    [
+     "Alphabet Inc.",
+     "28.60"
+    ],
+    [
+     "Apple Inc.",
+     "23.97"
+    ],
+    [
+     "ORACLE CORP",
+     "19.76"
+    ],
+    [
+     "Johnson & Johnson",
+     "15.84"
+    ],
+    [
+     "DEERE & CO",
+     "13.73"
+    ],
+    [
+     "PFIZER INC",
+     "12.62"
+    ],
+    [
+     "NIKE, Inc.",
+     "11.10"
+    ],
+    [
+     "Exxon Mobil Corporation",
+     "9.63"
+    ],
+    [
+     "INTERNATIONAL BUSINESS MACHINES CORP",
+     "9.60"
+    ],
+    [
+     "AMAZON.COM, INC.",
+     "9.29"
+    ],
+    [
+     "AT&T INC.",
+     "8.95"
+    ],
+    [
+     "COSTCO WHOLESALE CORP /NEW",
+     "2.90"
+    ],
+    [
+     "Walmart Inc.",
+     "2.39"
+    ]
+   ]
+  },
+  "8": {
+   "columns": [
+    "operating_cash_flow_usd_m",
+    "capex_usd_m",
+    "free_cash_flow_usd_m"
+   ],
+   "rows": [
+    [
+     "125299",
+     "52535",
+     "72764"
+    ]
+   ]
+  },
+  "9": {
+   "columns": [
+    "company",
+    "free_cash_flow_usd_m"
+   ],
+   "rows": [
+    [
+     "Apple Inc.",
+     "108807"
+    ],
+    [
+     "MICROSOFT CORP",
+     "74071"
+    ],
+    [
+     "Alphabet Inc.",
+     "72764"
+    ],
+    [
+     "AMAZON.COM, INC.",
+     "32878"
+    ],
+    [
+     "Exxon Mobil Corporation",
+     "30716"
+    ],
+    [
+     "NVIDIA CORP",
+     "27021"
+    ],
+    [
+     "Johnson & Johnson",
+     "19842"
+    ],
+    [
+     "AT&T INC.",
+     "18508"
+    ],
+    [
+     "Walmart Inc.",
+     "15120"
+    ],
+    [
+     "INTERNATIONAL BUSINESS MACHINES CORP",
+     "12397"
+    ],
+    [
+     "ORACLE CORP",
+     "11807"
+    ],
+    [
+     "PFIZER INC",
+     "9835"
+    ],
+    [
+     "DEERE & CO",
+     "7591"
+    ],
+    [
+     "COSTCO WHOLESALE CORP /NEW",
+     "6629"
+    ],
+    [
+     "NIKE, Inc.",
+     "6617"
+    ]
+   ]
+  },
+  "10": {
+   "columns": [
+    "fy2023_usd_m",
+    "fy2024_usd_m",
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     "26974",
+     "60922",
+     "125.9"
+    ]
+   ]
+  },
+  "11": {
+   "columns": [
+    "fy2021_usd_m",
+    "fy2024_usd_m",
+    "cagr_pct"
+   ],
+   "rows": [
+    [
+     "469822",
+     "637959",
+     "10.74"
+    ]
+   ]
+  },
+  "12": {
+   "columns": [
+    "metric",
+    "fy2022_usd_m",
+    "fy2024_usd_m",
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     "revenue",
+     "572754",
+     "648125",
+     "13.2"
+    ],
+    [
+     "sga",
+     "117812",
+     "130971",
+     "11.2"
+    ]
+   ]
+  },
+  "13": {
+   "columns": [
+    "company",
+    "fiscal_year",
+    "operating_margin_pct"
+   ],
+   "rows": [
+    [
+     "Apple Inc.",
+     2020,
+     "24.1"
+    ],
+    [
+     "Apple Inc.",
+     2021,
+     "29.8"
+    ],
+    [
+     "Apple Inc.",
+     2022,
+     "30.3"
+    ],
+    [
+     "Apple Inc.",
+     2023,
+     "29.8"
+    ],
+    [
+     "Apple Inc.",
+     2024,
+     "31.5"
+    ],
+    [
+     "MICROSOFT CORP",
+     2020,
+     "37"
+    ],
+    [
+     "MICROSOFT CORP",
+     2021,
+     "41.6"
+    ],
+    [
+     "MICROSOFT CORP",
+     2022,
+     "42.1"
+    ],
+    [
+     "MICROSOFT CORP",
+     2023,
+     "41.8"
+    ],
+    [
+     "MICROSOFT CORP",
+     2024,
+     "44.6"
+    ]
+   ]
+  },
+  "14": {
+   "columns": [
+    "company",
+    "operating_margin_pct"
+   ],
+   "rows": [
+    [
+     "NVIDIA CORP",
+     "54.1"
+    ],
+    [
+     "MICROSOFT CORP",
+     "44.6"
+    ],
+    [
+     "Alphabet Inc.",
+     "32.1"
+    ],
+    [
+     "Apple Inc.",
+     "31.5"
+    ],
+    [
+     "ORACLE CORP",
+     "29"
+    ],
+    [
+     "DEERE & CO",
+     "17.5"
+    ],
+    [
+     "AT&T INC.",
+     "15.6"
+    ],
+    [
+     "AMAZON.COM, INC.",
+     "10.8"
+    ],
+    [
+     "Walmart Inc.",
+     "4.2"
+    ],
+    [
+     "COSTCO WHOLESALE CORP /NEW",
+     "3.6"
+    ],
+    [
+     "Exxon Mobil Corporation",
+     null
+    ],
+    [
+     "INTERNATIONAL BUSINESS MACHINES CORP",
+     null
+    ],
+    [
+     "Johnson & Johnson",
+     null
+    ],
+    [
+     "NIKE, Inc.",
+     null
+    ],
+    [
+     "PFIZER INC",
+     null
+    ]
+   ]
+  },
+  "15": {
+   "columns": [
+    "roe_average_equity_pct",
+    "roe_ending_equity_pct"
+   ],
+   "rows": [
+    [
+     "91.5",
+     "69.2"
+    ]
+   ]
+  },
+  "16": {
+   "columns": [
+    "fiscal_year",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2025,
+     "716924"
+    ],
+    [
+     2024,
+     "637959"
+    ],
+    [
+     2023,
+     "574785"
+    ],
+    [
+     2022,
+     "513983"
+    ],
+    [
+     2021,
+     "469822"
+    ]
+   ]
+  },
+  "17": {
+   "columns": [
+    "fiscal_year",
+    "revenue_usd_m",
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     2021,
+     "168088",
+     null
+    ],
+    [
+     2022,
+     "198270",
+     "18"
+    ],
+    [
+     2023,
+     "211915",
+     "6.9"
+    ],
+    [
+     2024,
+     "245122",
+     "15.7"
+    ],
+    [
+     2025,
+     "281724",
+     "14.9"
+    ]
+   ]
+  },
+  "18": {
+   "columns": [
+    "company",
+    "fiscal_year",
+    "period_end",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     "Walmart Inc.",
+     2024,
+     "2024-01-31",
+     "648125"
+    ],
+    [
+     "AMAZON.COM, INC.",
+     2024,
+     "2024-12-31",
+     "637959"
+    ],
+    [
+     "Walmart Inc.",
+     2025,
+     "2025-01-31",
+     "680985"
+    ]
+   ]
+  },
+  "19": {
+   "columns": [
+    "company",
+    "r_and_d_pct_of_revenue"
+   ],
+   "rows": [
+    [
+     "Johnson & Johnson",
+     "19.4"
+    ],
+    [
+     "PFIZER INC",
+     "17"
+    ],
+    [
+     "ORACLE CORP",
+     "16.8"
+    ],
+    [
+     "NVIDIA CORP",
+     "14.2"
+    ],
+    [
+     "Alphabet Inc.",
+     "14.1"
+    ],
+    [
+     "MICROSOFT CORP",
+     "12"
+    ],
+    [
+     "INTERNATIONAL BUSINESS MACHINES CORP",
+     "11.9"
+    ],
+    [
+     "Apple Inc.",
+     "8"
+    ],
+    [
+     "DEERE & CO",
+     "4.4"
+    ],
+    [
+     "Exxon Mobil Corporation",
+     "0.3"
+    ],
+    [
+     "AMAZON.COM, INC.",
+     null
+    ],
+    [
+     "AT&T INC.",
+     null
+    ],
+    [
+     "COSTCO WHOLESALE CORP /NEW",
+     null
+    ],
+    [
+     "NIKE, Inc.",
+     null
+    ],
+    [
+     "Walmart Inc.",
+     null
+    ]
+   ]
+  },
+  "20": {
+   "columns": [
+    "company",
+    "fy2020_usd_m",
+    "fy2024_usd_m",
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     "NVIDIA CORP",
+     "2796",
+     "29760",
+     "964.4"
+    ],
+    [
+     "AMAZON.COM, INC.",
+     "21331",
+     "59248",
+     "177.8"
+    ],
+    [
+     "DEERE & CO",
+     "2751",
+     "7100",
+     "158.1"
+    ],
+    [
+     "Alphabet Inc.",
+     "40269",
+     "100118",
+     "148.6"
+    ],
+    [
+     "NIKE, Inc.",
+     "2539",
+     "5700",
+     "124.5"
+    ],
+    [
+     "MICROSOFT CORP",
+     "44281",
+     "88136",
+     "99"
+    ],
+    [
+     "COSTCO WHOLESALE CORP /NEW",
+     "4002",
+     "7367",
+     "84.1"
+    ],
+    [
+     "Apple Inc.",
+     "57411",
+     "93736",
+     "63.3"
+    ],
+    [
+     "INTERNATIONAL BUSINESS MACHINES CORP",
+     "5590",
+     "6023",
+     "7.7"
+    ],
+    [
+     "Walmart Inc.",
+     "14881",
+     "15511",
+     "4.2"
+    ],
+    [
+     "ORACLE CORP",
+     "10135",
+     "10467",
+     "3.3"
+    ],
+    [
+     "Johnson & Johnson",
+     "14714",
+     "14066",
+     "-4.4"
+    ],
+    [
+     "PFIZER INC",
+     "9159",
+     "8031",
+     "-12.3"
+    ],
+    [
+     "AT&T INC.",
+     "-5176",
+     "10948",
+     null
+    ],
+    [
+     "Exxon Mobil Corporation",
+     "-22440",
+     "33680",
+     null
+    ]
+   ]
+  },
+  "21": {
+   "columns": [
+    "current_assets_usd_m",
+    "current_liabilities_usd_m",
+    "current_ratio"
+   ],
+   "rows": [
+    [
+     "34246",
+     "35464",
+     "0.97"
+    ]
+   ]
+  },
+  "22": {
+   "columns": [
+    "operating_income_usd_m",
+    "interest_expense_usd_m",
+    "interest_coverage"
+   ],
+   "rows": [
+    [
+     "19049",
+     "6759",
+     "2.82"
+    ]
+   ]
+  },
+  "23": {
+   "columns": [
+    "metric",
+    "fiscal_year",
+    "usd_m"
+   ],
+   "rows": [
+    [
+     "interest_expense",
+     2023,
+     "3933"
+    ],
+    [
+     "operating_income",
+     2023,
+     "114301"
+    ],
+    [
+     "operating_income",
+     2024,
+     "123216"
+    ]
+   ]
+  },
+  "24": {
+   "columns": [
+    "short_term_debt_usd_m",
+    "long_term_debt_usd_m",
+    "cash_usd_m",
+    "short_term_investments_usd_m",
+    "net_debt_usd_m"
+   ],
+   "rows": [
+    [
+     "3299",
+     "10883",
+     "23466",
+     "72191",
+     "-81475"
+    ]
+   ]
+  },
+  "25": {
+   "columns": [
+    "fiscal_year",
+    "debt_usd_m",
+    "equity_usd_m",
+    "debt_to_equity"
+   ],
+   "rows": [
+    [
+     2020,
+     "71597",
+     "12074",
+     "5.93"
+    ],
+    [
+     2021,
+     "84245",
+     "5238",
+     "16.08"
+    ],
+    [
+     2022,
+     "75859",
+     "-6220",
+     "-12.20"
+    ],
+    [
+     2023,
+     "90481",
+     "1073",
+     "84.33"
+    ],
+    [
+     2024,
+     "86869",
+     "8704",
+     "9.98"
+    ]
+   ]
+  },
+  "26": {
+   "columns": [
+    "fiscal_year",
+    "long_term_debt_usd_m"
+   ],
+   "rows": [
+    [
+     2019,
+     "30229"
+    ],
+    [
+     2020,
+     "32734"
+    ],
+    [
+     2021,
+     "32888"
+    ]
+   ]
+  },
+  "27": {
+   "columns": [
+    "dividends_usd_m",
+    "buybacks_usd_m",
+    "total_usd_m"
+   ],
+   "rows": [
+    [
+     "15234",
+     "94949",
+     "110183"
+    ]
+   ]
+  },
+  "28": {
+   "columns": [
+    "dividends_usd_m",
+    "net_income_usd_m",
+    "payout_pct"
+   ],
+   "rows": [
+    [
+     "21771",
+     "88136",
+     "24.7"
+    ]
+   ]
+  },
+  "29": {
+   "columns": [
+    "fiscal_year",
+    "dividend_per_share_usd"
+   ],
+   "rows": [
+    [
+     2025,
+     "5.14"
+    ],
+    [
+     2024,
+     "4.91"
+    ],
+    [
+     2023,
+     "4.70"
+    ],
+    [
+     2022,
+     "4.45"
+    ],
+    [
+     2021,
+     "4.19"
+    ],
+    [
+     2020,
+     "3.98"
+    ],
+    [
+     2019,
+     "3.75"
+    ],
+    [
+     2018,
+     "3.54"
+    ],
+    [
+     2017,
+     "3.32"
+    ],
+    [
+     2016,
+     "3.15"
+    ]
+   ]
+  },
+  "30": {
+   "columns": [
+    "fiscal_year",
+    "status",
+    "filed",
+    "how",
+    "eps_diluted_usd"
+   ],
+   "rows": [
+    [
+     2019,
+     "older",
+     "2019-10-31",
+     "as filed",
+     "11.89"
+    ],
+    [
+     2019,
+     "older",
+     "2020-10-30",
+     "as filed",
+     "2.97"
+    ],
+    [
+     2019,
+     "used",
+     "2021-10-29",
+     "as filed",
+     "2.97"
+    ],
+    [
+     2021,
+     "older",
+     "2021-10-29",
+     "as filed",
+     "5.61"
+    ],
+    [
+     2021,
+     "older",
+     "2022-10-28",
+     "as filed",
+     "5.61"
+    ],
+    [
+     2021,
+     "used",
+     "2023-11-03",
+     "as filed",
+     "5.61"
+    ]
+   ]
+  },
+  "31": {
+   "columns": [
+    "revenue_usd_m",
+    "how",
+    "line",
+    "accn",
+    "tag",
+    "period_start",
+    "period_end",
+    "sign",
+    "amount_usd_m"
+   ],
+   "rows": [
+    [
+     "76441",
+     "calculated: year - 9 months",
+     1,
+     "0000950170-25-100235",
+     "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "2024-07-01",
+     "2025-06-30",
+     1,
+     "281724"
+    ],
+    [
+     "76441",
+     "calculated: year - 9 months",
+     2,
+     "0001193125-26-191507",
+     "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "2024-07-01",
+     "2025-03-31",
+     -1,
+     "205283"
+    ]
+   ]
+  },
+  "32": {
+   "columns": [
+    "status",
+    "filed",
+    "how",
+    "net_income_usd_m"
+   ],
+   "rows": [
+    [
+     "older",
+     "2016-07-28",
+     "as filed",
+     "16798"
+    ],
+    [
+     "older",
+     "2017-08-02",
+     "as filed",
+     "16798"
+    ],
+    [
+     "used",
+     "2018-08-03",
+     "as filed",
+     "20539"
+    ]
+   ]
+  },
+  "33": {
+   "columns": [
+    "fiscal_year",
+    "quarter",
+    "period_end",
+    "revenue_usd_m",
+    "ttm_usd_m"
+   ],
+   "rows": [
+    [
+     2026,
+     3,
+     "2025-10-26",
+     "57006",
+     "302969"
+    ],
+    [
+     2026,
+     4,
+     "2026-01-25",
+     "68127",
+     "302969"
+    ],
+    [
+     2027,
+     1,
+     "2026-04-26",
+     "81615",
+     "302969"
+    ],
+    [
+     2027,
+     2,
+     "2026-07-26",
+     "96221",
+     "302969"
+    ]
+   ]
+  },
+  "34": {
+   "columns": [
+    "first_year_in_our_data"
+   ],
+   "rows": [
+    [
+     2013
+    ]
+   ]
+  },
+  "39": {
+   "columns": [
+    "fy2023_usd_m",
+    "fy2024_usd_m",
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     "26974",
+     "60922",
+     "125.9"
+    ]
+   ]
+  },
+  "40": {
+   "columns": [
+    "company",
+    "fy2022_usd_m",
+    "fy2023_usd_m",
+    "change_usd_m"
+   ],
+   "rows": [
+    [
+     "PFIZER INC",
+     "31372",
+     "2119",
+     "-29253"
+    ],
+    [
+     "Exxon Mobil Corporation",
+     "55740",
+     "36010",
+     "-19730"
+    ],
+    [
+     "NVIDIA CORP",
+     "9752",
+     "4368",
+     "-5384"
+    ]
+   ]
+  },
+  "45": {
+   "columns": [
+    "fiscal_year",
+    "period_end",
+    "net_income_usd_m"
+   ],
+   "rows": [
+    [
+     2026,
+     "2026-06-30",
+     "133749"
+    ]
+   ]
+  },
+  "48": {
+   "columns": [
+    "fiscal_year",
+    "quarter",
+    "period_end",
+    "revenue_usd_m",
+    "how"
+   ],
+   "rows": [
+    [
+     2009,
+     1,
+     "2008-12-27",
+     "11880",
+     "as filed"
+    ]
+   ]
+  },
+  "49": {
+   "columns": [
+    "period",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     "Q1",
+     "17372"
+    ],
+    [
+     "Q2",
+     "20885"
+    ],
+    [
+     "Q3",
+     "17407"
+    ],
+    [
+     "Q4",
+     "18059"
+    ],
+    [
+     "year",
+     "73723"
+    ]
+   ]
+  },
+  "50": {
+   "columns": [
+    "quarter",
+    "interest_expense_usd_m",
+    "how"
+   ],
+   "rows": [
+    [
+     1,
+     "159",
+     "sign corrected: InterestExpense"
+    ],
+    [
+     2,
+     "157",
+     "sign corrected: InterestExpense"
+    ],
+    [
+     3,
+     "154",
+     "sign corrected: InterestExpense"
+    ],
+    [
+     4,
+     "159",
+     "calculated: year - 9 months"
+    ]
+   ]
+  },
+  "51": {
+   "columns": [
+    "status",
+    "filed",
+    "how",
+    "income_tax_usd_m"
+   ],
+   "rows": [
+    [
+     "older",
+     "2010-03-30",
+     "as filed",
+     "7145"
+    ],
+    [
+     "rejected",
+     "2011-03-30",
+     "as filed",
+     "-7133"
+    ],
+    [
+     "used",
+     "2011-03-30",
+     "sign corrected: IncomeTaxExpenseBenefit",
+     "7133"
+    ]
+   ]
+  },
+  "52": {
+   "columns": [
+    "revenue_usd_m",
+    "how"
+   ],
+   "rows": [
+    [
+     "20367",
+     "calculated: year - 9 months"
+    ]
+   ]
+  },
+  "53": {
+   "columns": [
+    "status",
+    "filed",
+    "how",
+    "eps_diluted_usd"
+   ],
+   "rows": [
+    [
+     "older",
+     "2010-03-18",
+     "as filed",
+     "-0.1200"
+    ],
+    [
+     "older",
+     "2011-03-16",
+     "as filed",
+     "-0.1200"
+    ],
+    [
+     "not preferred",
+     "2012-03-13",
+     "as filed",
+     "-0.1200"
+    ],
+    [
+     "used",
+     "2012-03-13",
+     "split adjusted: EarningsPerShareDiluted / 40 (4-for-1 split between 2021-05-26 and 2021-08-20; 10-for-1 split between 2024-05-29 and 2024-08-28)",
+     "-0.0030"
+    ]
+   ]
+  },
+  "54": {
+   "columns": [
+    "revenue_usd_m",
+    "how"
+   ],
+   "rows": [
+    [
+     "23838",
+     "calculated: year - 9 months"
+    ]
+   ]
+  },
+  "55": {
+   "columns": [
+    "revenue_usd_m",
+    "how"
+   ],
+   "rows": [
+    [
+     "65436",
+     "as filed"
+    ]
+   ]
+  },
+  "56": {
+   "columns": [
+    "d_and_a_usd_m",
+    "how"
+   ],
+   "rows": [
+    [
+     "527",
+     "calculated: year - 9 months"
+    ]
+   ]
+  },
+  "57": {
+   "columns": [
+    "quarter",
+    "period_end",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     4,
+     "2025-01-26",
+     "39331"
+    ],
+    [
+     3,
+     "2024-10-27",
+     "35082"
+    ],
+    [
+     2,
+     "2024-07-28",
+     "30040"
+    ],
+    [
+     1,
+     "2024-04-28",
+     "26044"
+    ]
+   ]
+  },
+  "58": {
+   "columns": [
+    "fiscal_year",
+    "cost_pct_of_revenue"
+   ],
+   "rows": [
+    [
+     2012,
+     "56.5"
+    ],
+    [
+     2013,
+     "56.4"
+    ],
+    [
+     2014,
+     "55.2"
+    ],
+    [
+     2015,
+     "54"
+    ],
+    [
+     2016,
+     "53.8"
+    ]
+   ]
+  },
+  "59": {
+   "columns": [
+    "fiscal_year",
+    "net_income_usd_m"
+   ],
+   "rows": [
+    [
+     2019,
+     "14340"
+    ],
+    [
+     2020,
+     "-22440"
+    ],
+    [
+     2022,
+     "55740"
+    ]
+   ]
+  },
+  "60": {
+   "columns": [
+    "fiscal_year",
+    "buybacks_usd_m"
+   ],
+   "rows": [
+    [
+     2019,
+     "36140"
+    ],
+    [
+     2020,
+     "19240"
+    ],
+    [
+     2021,
+     "20934"
+    ]
+   ]
+  },
+  "61": {
+   "columns": [
+    "fiscal_year",
+    "dividends_paid_usd_m"
+   ],
+   "rows": [
+    [
+     2021,
+     "15068"
+    ],
+    [
+     2022,
+     "9859"
+    ]
+   ]
+  },
+  "62": {
+   "columns": [
+    "capex_usd_m"
+   ],
+   "rows": [
+    [
+     "1640"
+    ]
+   ]
+  },
+  "63": {
+   "columns": [
+    "status",
+    "filed",
+    "how",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     "older",
+     "2023-02-16",
+     "as filed",
+     "94943"
+    ],
+    [
+     "older",
+     "2024-02-16",
+     "as filed",
+     "79990"
+    ],
+    [
+     "used",
+     "2025-02-13",
+     "as filed",
+     "79990"
+    ]
+   ]
+  },
+  "64": {
+   "columns": [
+    "dpo_days"
+   ],
+   "rows": [
+    [
+     "30.02"
+    ]
+   ]
+  },
+  "65": {
+   "columns": [
+    "dso_days"
+   ],
+   "rows": [
+    [
+     "39.6"
+    ]
+   ]
+  },
+  "74": {
+   "columns": [
+    "acquisitions_paid_usd_m"
+   ],
+   "rows": [
+    [
+     "43430"
+    ]
+   ]
+  },
+  "75": {
+   "columns": [
+    "fy2023_usd_m",
+    "fy2024_usd_m",
+    "change_usd_m"
+   ],
+   "rows": [
+    [
+     "67886",
+     "119220",
+     "51334"
+    ]
+   ]
+  },
+  "76": {
+   "columns": [
+    "fiscal_year",
+    "acquisitions_paid_usd_m"
+   ],
+   "rows": [
+    [
+     2008,
+     "8053"
+    ],
+    [
+     2009,
+     "868"
+    ],
+    [
+     2010,
+     "245"
+    ],
+    [
+     2011,
+     "71"
+    ]
+   ]
+  },
+  "66": {
+   "columns": [
+    "fy2023_usd_m",
+    "fy2024_usd_m",
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     "383285",
+     "391035",
+     "2"
+    ]
+   ]
+  },
+  "67": {
+   "columns": [
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     "391035"
+    ]
+   ]
+  },
+  "68": {
+   "columns": [
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     "391035"
+    ]
+   ]
+  },
+  "69": {
+   "columns": [
+    "fiscal_year",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2023,
+     "51217"
+    ],
+    [
+     2022,
+     "46710"
+    ]
+   ]
+  },
+  "70": {
+   "columns": [
+    "fiscal_year",
+    "period_end",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2024,
+     "2024-01-31",
+     "648125"
+    ]
+   ]
+  },
+  "71": {
+   "columns": [
+    "period",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     "fiscal 2024 (to June 30, 2024)",
+     "245122"
+    ],
+    [
+     "calendar 2024 (4 quarters)",
+     "261802"
+    ]
+   ]
+  },
+  "72": {
+   "columns": [
+    "revenue_usd_bn"
+   ],
+   "rows": [
+    [
+     "245.1"
+    ]
+   ]
+  },
+  "73": {
+   "columns": [
+    "buybacks_usd_m"
+   ],
+   "rows": [
+    [
+     "94949"
+    ]
+   ]
+  },
+  "FB-06655": {
+   "columns": [
+    "dpo_days"
+   ],
+   "rows": [
+    [
+     "93.86"
+    ]
+   ]
+  },
+  "FB-08135": {
+   "columns": [
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     "30.8"
+    ]
+   ]
+  },
+  "FB-08286": {
+   "columns": [
+    "net_income_usd_m"
+   ],
+   "rows": [
+    [
+     "11588"
+    ]
+   ]
+  },
+  "FB-04209": {
+   "columns": [
+    "total_assets_usd_m"
+   ],
+   "rows": [
+    [
+     "59268"
+    ]
+   ]
+  },
+  "FB-04700": {
+   "columns": [
+    "cost_of_revenue_usd_m"
+   ],
+   "rows": [
+    [
+     "32780"
+    ]
+   ]
+  },
+  "FB-00552": {
+   "columns": [
+    "fiscal_year",
+    "debt_usd_m"
+   ],
+   "rows": [
+    [
+     2022,
+     "49781"
+    ],
+    [
+     2023,
+     "47237"
+    ]
+   ]
+  },
+  "FB-04302": {
+   "columns": [
+    "avg_cost_pct"
+   ],
+   "rows": [
+    [
+     "55.1"
+    ]
+   ]
+  },
+  "FB-03531": {
+   "columns": [
+    "current_assets_usd_m"
+   ],
+   "rows": [
+    [
+     "16525"
+    ]
+   ]
+  },
+  "FB-04080": {
+   "columns": [
+    "inventory_turnover"
+   ],
+   "rows": [
+    [
+     "3.46"
+    ]
+   ]
+  },
+  "FB-01163": {
+   "columns": [
+    "metric",
+    "usd_m"
+   ],
+   "rows": [
+    [
+     "operating_cash_flow",
+     "5841"
+    ],
+    [
+     "investing_cash_flow",
+     "564"
+    ],
+    [
+     "financing_cash_flow",
+     "-7447"
+    ]
+   ]
+  },
+  "FB-00302": {
+   "columns": [
+    "fiscal_year",
+    "ppe_net_usd_m"
+   ],
+   "rows": [
+    [
+     2020,
+     "13745"
+    ],
+    [
+     2021,
+     "14882"
+    ]
+   ]
+  },
+  "FB-06247": {
+   "columns": [
+    "dpo_days"
+   ],
+   "rows": [
+    [
+     "42.69"
+    ]
+   ]
+  },
+  "FB-04784": {
+   "columns": [
+    "change_pts"
+   ],
+   "rows": [
+    [
+     "0.2"
+    ]
+   ]
+  },
+  "FB-06741": {
+   "columns": [
+    "avg_ebitda_margin_pct"
+   ],
+   "rows": [
+    [
+     "6.2"
+    ]
+   ]
+  },
+  "FB-00711": {
+   "columns": [
+    "version",
+    "inventory_turnover"
+   ],
+   "rows": [
+    [
+     "latest (restated)",
+     "2.38"
+    ],
+    [
+     "as first reported",
+     "2.72"
+    ]
+   ]
+  },
+  "FB-01487": {
+   "columns": [
+    "version",
+    "fiscal_year",
+    "net_margin_pct"
+   ],
+   "rows": [
+    [
+     "as first reported",
+     2022,
+     "20"
+    ],
+    [
+     "as first reported",
+     2023,
+     "20.1"
+    ],
+    [
+     "latest (restated)",
+     2022,
+     "20"
+    ],
+    [
+     "latest (restated)",
+     2023,
+     "23.9"
+    ]
+   ]
+  },
+  "FB-00956": {
+   "columns": [
+    "version",
+    "growth_pct"
+   ],
+   "rows": [
+    [
+     "latest (restated)",
+     "1.6"
+    ],
+    [
+     "as first reported",
+     "1.2"
+    ]
+   ]
+  }
+ }
+}

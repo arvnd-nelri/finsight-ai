@@ -1,10 +1,14 @@
--- The financial database (PostgreSQL, D024): 6 tables and 3 views.
+-- The financial database (PostgreSQL, D024, D028): 7 tables and 8 views.
 -- Every number is in metric_values, old and rejected versions included.
 -- Questions are answered from the views, never from metric_values directly.
 
 CREATE TABLE IF NOT EXISTS companies (
     cik           bigint PRIMARY KEY,            -- the SEC's company number
-    name          text NOT NULL,
+    name          text NOT NULL,                 -- legal name, as the SEC has it
+    ticker        text NOT NULL UNIQUE,          -- main stock ticker (companies.toml)
+    short_name    text NOT NULL,                 -- e.g. IBM, not INTERNATIONAL BUSINESS MACHINES CORP
+    aliases       text[] NOT NULL,               -- other names people use: Google, J&J
+    downloaded_at timestamptz NOT NULL,          -- when the SEC file was downloaded: data are "as of" then
     loaded_at     timestamptz NOT NULL DEFAULT now(),
     code_version  text NOT NULL,                 -- git commit of the cleaning code
     raw_sha256    text NOT NULL                  -- checksum of the SEC file it was built from
@@ -75,20 +79,77 @@ CREATE TABLE IF NOT EXISTS problems (            -- warnings and accepted errors
 );
 CREATE INDEX IF NOT EXISTS problems_value ON problems (value_id);
 
+CREATE TABLE IF NOT EXISTS missing_reasons (     -- why an annual value is missing, checked by a person
+    cik          bigint NOT NULL REFERENCES companies ON DELETE CASCADE,
+    metric       text NOT NULL REFERENCES metrics,
+    fiscal_year  integer NOT NULL,
+    reason       text NOT NULL CHECK (reason IN ('not reported', 'reported, not in our data')),
+    evidence     text NOT NULL,
+    PRIMARY KEY (cik, metric, fiscal_year)
+);
+
 -- The windows: one correct row per number.
 CREATE OR REPLACE VIEW annual_values AS
-SELECT v.id, c.name AS company, v.cik, v.metric, v.fiscal_year, v.period_end, v.value, m.unit, v.how
+SELECT v.id, c.name AS company, v.cik, v.metric, v.fiscal_year, v.period_end, v.value, m.unit, v.how,
+       c.ticker, c.short_name,
+       -- the calendar year holding most of the fiscal year, as the SEC labels it: years ending
+       -- January-May count for the year before (Walmart to Jan 31, 2025 -> 2024; NVIDIA to
+       -- Jan 28, 2024 -> 2023); June-December for the year they end in (Microsoft's even split)
+       (extract(year FROM v.period_end) - (extract(month FROM v.period_end) < 6)::integer)::integer AS calendar_year
 FROM metric_values v JOIN companies c USING (cik) JOIN metrics m ON m.name = v.metric
 WHERE v.status = 'used' AND v.period = 'FY';
 
 CREATE OR REPLACE VIEW quarterly_values AS
 SELECT v.id, c.name AS company, v.cik, v.metric, v.fiscal_year, right(v.period, 1)::integer AS quarter,
-       v.period_end, v.value, m.unit, v.how
+       v.period_end, v.value, m.unit, v.how, c.ticker, c.short_name,
+       -- the calendar quarter of the day 45 days before the quarter ends (the middle of a 13-week
+       -- quarter), as the SEC labels it: Microsoft's Q2 to Dec 31 -> calendar Q4. For a calendar
+       -- year, sum its 4 quarters. Costco's quarters are 12, 12, 12 and 16 weeks, so its Q2 and Q3
+       -- usually both get calendar Q1: for Costco use calendar_year only.
+       extract(year FROM v.period_end - 45)::integer AS calendar_year,
+       extract(quarter FROM v.period_end - 45)::integer AS calendar_quarter
 FROM metric_values v JOIN companies c USING (cik) JOIN metrics m ON m.name = v.metric
 WHERE v.status = 'used' AND v.period <> 'FY';
 
 -- Every version of a number, labelled: only for "did this change?" questions.
 CREATE OR REPLACE VIEW value_history AS
 SELECT v.id, c.name AS company, v.cik, v.metric, v.fiscal_year, v.period, v.period_end, v.value, m.unit,
-       v.status, v.filed, v.how, v.note
+       v.status, v.filed, v.how, v.note, c.ticker, c.short_name
 FROM metric_values v JOIN companies c USING (cik) JOIN metrics m ON m.name = v.metric;
+
+-- Each number as the company first reported it (before restatements and later splits;
+-- wrong signs corrected). For "what did the 10-K say at the time?" questions.
+CREATE OR REPLACE VIEW first_reported AS
+SELECT DISTINCT ON (v.cik, v.metric, v.fiscal_year, v.period)
+       v.id, c.name AS company, v.cik, v.metric, v.fiscal_year, v.period, v.period_end, v.value, m.unit,
+       v.filed, v.how, c.ticker, c.short_name
+FROM metric_values v JOIN companies c USING (cik) JOIN metrics m ON m.name = v.metric
+WHERE v.status <> 'rejected'
+ORDER BY v.cik, v.metric, v.fiscal_year, v.period, v.filed,
+         v.how LIKE 'split adjusted%',                      -- the number as printed, not adjusted
+         array_position(ARRAY['used', 'older', 'not preferred'], v.status), v.id;
+
+-- What the database covers per company: data are only as recent as the download.
+CREATE OR REPLACE VIEW company_coverage AS
+SELECT c.name AS company, c.ticker, c.short_name, c.cik, c.downloaded_at,
+       min(v.fiscal_year) FILTER (WHERE v.period = 'FY') AS first_fiscal_year,
+       max(v.fiscal_year) FILTER (WHERE v.period = 'FY') AS last_fiscal_year,
+       max(v.period_end) FILTER (WHERE v.period = 'FY') AS latest_year_end,
+       max(v.period_end) FILTER (WHERE v.period <> 'FY') AS latest_quarter_end,
+       (SELECT max(f.filed) FROM filings f WHERE f.cik = c.cik) AS last_filed
+FROM companies c LEFT JOIN metric_values v ON v.cik = c.cik AND v.status = 'used'
+GROUP BY c.cik;
+
+-- Every annual value we do not have, within each company's years, with the reason if a
+-- person checked it. "not checked" means unknown: never zero.
+CREATE OR REPLACE VIEW missing_values AS
+SELECT c.name AS company, c.ticker, c.short_name, c.cik, m.name AS metric, y.fiscal_year,
+       coalesce(r.reason, 'not checked') AS reason, r.evidence
+FROM companies c
+CROSS JOIN metrics m
+CROSS JOIN LATERAL (SELECT min(fiscal_year) AS lo, max(fiscal_year) AS hi FROM metric_values
+                    WHERE cik = c.cik AND status = 'used' AND period = 'FY') span
+CROSS JOIN LATERAL generate_series(span.lo, span.hi) AS y(fiscal_year)
+LEFT JOIN missing_reasons r ON r.cik = c.cik AND r.metric = m.name AND r.fiscal_year = y.fiscal_year
+WHERE NOT EXISTS (SELECT 1 FROM metric_values v WHERE v.cik = c.cik AND v.metric = m.name
+                  AND v.fiscal_year = y.fiscal_year AND v.period = 'FY' AND v.status = 'used');

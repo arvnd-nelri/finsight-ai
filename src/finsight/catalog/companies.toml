@@ -1,0 +1,213 @@
+# companies.toml — how people name our companies, and why some values are missing.
+#
+# [[company]]: the CIK, the main stock ticker, a short name and other names
+# people use ("Google", "J&J"), so questions can be matched to a company.
+# The loader refuses a company that is not listed here.
+#   ticker_source: where the ticker comes from. "10-K cover" = the dei:TradingSymbol
+#   tag on the cover page of the FY2024 10-K. "by hand" = not checked yet.
+#
+# [[missing]]: a missing annual value whose reason was checked by a person
+# (docs/AUDIT.md, Missing-Value Check). Everything not listed shows as
+# "not checked" in the missing_values view: never as zero, never as a guess.
+#   reason: "not reported" (the company gives no such number) or
+#           "reported, not in our data" (it is in the report, but not under a
+#           standard tag; RAG could find it later)
+# The loader refuses an entry for a value that exists: remove it after a fix.
+
+[[company]]
+cik = 320193
+ticker = "AAPL"
+short_name = "Apple"
+aliases = []
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 789019
+ticker = "MSFT"
+short_name = "Microsoft"
+aliases = []
+ticker_source = "by hand"
+
+[[company]]
+cik = 1652044
+ticker = "GOOGL"
+short_name = "Alphabet"
+aliases = ["Google", "GOOG"]
+ticker_source = "by hand"
+
+[[company]]
+cik = 1018724
+ticker = "AMZN"
+short_name = "Amazon"
+aliases = []
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 1045810
+ticker = "NVDA"
+short_name = "NVIDIA"
+aliases = []
+ticker_source = "by hand"
+
+[[company]]
+cik = 1341439
+ticker = "ORCL"
+short_name = "Oracle"
+aliases = []
+ticker_source = "by hand"
+
+[[company]]
+cik = 51143
+ticker = "IBM"
+short_name = "IBM"
+aliases = ["International Business Machines"]
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 732717
+ticker = "T"
+short_name = "AT&T"
+aliases = []
+ticker_source = "10-K cover (TBB and TBC on the cover are AT&T notes, not shares)"
+
+[[company]]
+cik = 104169
+ticker = "WMT"
+short_name = "Walmart"
+aliases = ["Wal-Mart"]
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 909832
+ticker = "COST"
+short_name = "Costco"
+aliases = []
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 320187
+ticker = "NKE"
+short_name = "Nike"
+aliases = []
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 78003
+ticker = "PFE"
+short_name = "Pfizer"
+aliases = []
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 200406
+ticker = "JNJ"
+short_name = "Johnson & Johnson"
+aliases = ["J&J"]
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 34088
+ticker = "XOM"
+short_name = "Exxon Mobil"
+aliases = ["Exxon", "ExxonMobil"]
+ticker_source = "10-K cover"
+
+[[company]]
+cik = 315189
+ticker = "DE"
+short_name = "Deere"
+aliases = ["John Deere"]
+ticker_source = "10-K cover"
+
+# --- Missing values with a checked reason (all FY2024, December 17, 2026) --------
+
+[[missing]]
+cik = 78003
+metric = "operating_income"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: no such line, tag or wording; the statement goes from costs to income before tax"
+
+[[missing]]
+cik = 200406
+metric = "operating_income"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: no such line, tag or wording; the statement goes from costs to income before tax"
+
+[[missing]]
+cik = 34088
+metric = "operating_income"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: no such line, tag or wording; the statement goes from costs to income before tax"
+
+[[missing]]
+cik = 51143
+metric = "operating_income"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K (Exhibit 13): no such line, tag or wording; the statement goes from costs to income before tax"
+
+[[missing]]
+cik = 320187
+metric = "operating_income"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: no such line; MD&A gives EBIT (6,539M), a different measure"
+
+[[missing]]
+cik = 104169
+metric = "r_and_d"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: no R&D line and no amount"
+
+[[missing]]
+cik = 909832
+metric = "r_and_d"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: no R&D line and no amount"
+
+[[missing]]
+cik = 320187
+metric = "r_and_d"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: included in operating overhead expense; no amount given"
+
+[[missing]]
+cik = 1018724
+metric = "r_and_d"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: 'technology and infrastructure' (own tag) includes R&D plus other costs: not the same thing"
+
+[[missing]]
+cik = 732717
+metric = "r_and_d"
+fiscal_year = 2024
+reason = "reported, not in our data"
+evidence = "FY2024 10-K: 955M in the business section text only, no tag (AUDIT I24)"
+
+[[missing]]
+cik = 320193
+metric = "interest_expense"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: only a rate-sensitivity figure (+100 bp: +139M)"
+
+[[missing]]
+cik = 320187
+metric = "interest_expense"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K: only a net figure, 'interest expense (income), net'"
+
+[[missing]]
+cik = 315189
+metric = "long_term_debt"
+fiscal_year = 2024
+reason = "reported, not in our data"
+evidence = "FY2024 10-K: 'long-term borrowings' 43,229M under Deere's own tag de:LongTermDebtAndFinanceLeasesNoncurrent (AUDIT I23)"
