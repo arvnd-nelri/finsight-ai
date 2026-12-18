@@ -224,8 +224,12 @@ finsight.validation.validate(company, catalog) --> GateResult (passed = no open 
                  warning checks: quarters add up, 10-K quarter differs from 10-Q,
                  derivation differs from reported, versions differ in scale,
                  accounting rules (gross profit, EPS), sudden jumps, annual report
-  golden.toml    values read from filed statements (66 Microsoft values)
+  golden.toml    values read from filed statements (1,251 values, all 15 companies)
   exceptions.toml  reviewed findings accepted with a reason (1: Exxon FY2013 Q4)
+
+src/finsight/catalog/wrong_tags.toml (+ wrong_tags.py)   tags a company used for the
+                 wrong number, with evidence (D029); map_to_metrics passes them over,
+                 or keeps the value rejected if nothing else gives the metric
 
 scripts/fetch_scale_evidence.py CIK ... | --downloaded   downloads only the filed
                  statements the scale review asks for (data/raw/sec/filings/)

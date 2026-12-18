@@ -1,6 +1,6 @@
 {
- "frozen_at": "2026-12-18T01:45:33+00:00",
- "code_version": "33eb84a-dirty",
+ "frozen_at": "2026-12-18T02:20:57+00:00",
+ "code_version": "2855e16-dirty",
  "answers": {
   "1": {
    "columns": [
@@ -382,10 +382,6 @@
      "29"
     ],
     [
-     "DEERE & CO",
-     "17.5"
-    ],
-    [
      "AT&T INC.",
      "15.6"
     ],
@@ -400,6 +396,10 @@
     [
      "COSTCO WHOLESALE CORP /NEW",
      "3.6"
+    ],
+    [
+     "DEERE & CO",
+     null
     ],
     [
      "Exxon Mobil Corporation",
@@ -1288,12 +1288,7 @@
     "revenue_usd_m",
     "how"
    ],
-   "rows": [
-    [
-     "65436",
-     "as filed"
-    ]
-   ]
+   "rows": []
   },
   "56": {
    "columns": [
@@ -1302,7 +1297,7 @@
    ],
    "rows": [
     [
-     "527",
+     "2484",
      "calculated: year - 9 months"
     ]
    ]

@@ -10,7 +10,7 @@ def test_the_15_companies_have_unique_tickers_and_known_reasons():
     companies, reasons = load_companies(metrics=set(load_catalog()))
     assert len(companies) == 15
     assert companies[51143].short_name == "IBM" and "Google" in companies[1652044].aliases
-    assert len(reasons) == 13  # docs/AUDIT.md, Missing-Value Check
+    assert len(reasons) == 27  # docs/AUDIT.md, Missing-Value Check; 14 more for D029 rejections
     assert {r.reason for r in reasons} == {"not reported", "reported, not in our data"}
 
 

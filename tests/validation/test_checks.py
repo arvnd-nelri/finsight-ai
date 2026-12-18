@@ -528,6 +528,19 @@ def test_golden_value_match_and_mismatch():
     assert (f.level, f.check) == ("error", "golden value")
 
 
+def test_golden_per_share_value_is_compared_in_dollars():
+    golden = [{"cik": GOLDEN[0]["cik"], "metric": "eps_diluted", "fiscal_year": GOLDEN[0]["fiscal_year"],
+               "per_share": 6.08, "source": "test"}]
+    assert golden_values(company(annual=[year("eps_diluted", 6.08)]), golden) == []
+    [f] = golden_values(company(annual=[year("eps_diluted", 6.1)]), golden)
+    assert "$6.08" in f.detail and "$6.10" in f.detail
+
+
+def test_golden_millions_round_half_up_like_printed_statements():
+    golden = [{**GOLDEN[0], "millions": 3_341}]
+    assert golden_values(company(annual=[year("revenue", 3_340_500_000)]), golden) == []  # Deere FY2016 inventory
+
+
 def test_golden_value_missing_is_an_error():
     assert len(golden_values(company(), GOLDEN)) == 1
 

@@ -99,6 +99,21 @@ def test_balances_only_from_the_filings_own_balance_sheet():
     assert len([f for f in facts if f.tag == "Revenues"]) == 3  # totals are not affected
 
 
+def test_previous_year_balance_dated_a_day_differently_is_kept():
+    # Deere: its FY2016 10-K dates the year-end 2016-10-31; the FY2017 10-K's
+    # comparison column (restated) says 2016-10-30. Both are FY2016 balances.
+    k16 = {"accn": "K16", "filed": "2016-12-19"}
+    k17 = {"accn": "K17", "filed": "2017-12-18"}
+    facts = kept({
+        "Revenues": {"USD": [entry("2015-11-01", "2016-10-31", **k16), entry("2016-10-31", "2017-10-29", **k17),
+                             entry("2015-11-02", "2016-10-30", **k17)]},
+        "Assets": {"USD": [entry(None, "2016-10-31", val=57_981, **k16), entry(None, "2017-10-29", val=65_786, **k17),
+                           entry(None, "2016-10-30", val=57_918, **k17)]},
+    })
+    assert sorted((f.accn, f.value) for f in facts if f.tag == "Assets") == [
+        ("K16", 57_981), ("K17", 57_918), ("K17", 65_786)]
+
+
 def test_balance_without_a_full_year_in_its_filing_is_dropped():
     facts = kept({"Revenues": {"USD": [entry(*FY2025)]},
                   "Assets": {"USD": [entry(None, "2025-06-30", accn="B1")]}})
@@ -512,3 +527,79 @@ def test_old_cost_of_goods_sold_tag_only_fills_gaps():
     cost = lambda facts: [v for v in map_to_metrics(facts, load_catalog()) if v.metric == "cost_of_revenue"]
     assert [(v.value, v.source) for v in cost(both)] == [(57_057, "CostOfRevenue")]
     assert [(v.value, v.source) for v in cost(only_old)] == [(17_751, "CostOfGoodsSold")]
+
+
+# --- Tags listed as wrong for a company's filings (wrong_tags.toml, D029) ----------
+
+WRONG_CATALOG = """
+[revenue]
+label = "Revenue"
+statement = "income"
+period_type = "duration"
+unit = "USD"
+subtractable = true
+tags = ["Revenues", "SalesRevenueNet"]
+
+[cost_of_revenue]
+label = "Cost of revenue"
+statement = "income"
+period_type = "duration"
+unit = "USD"
+subtractable = true
+tags = ["CostOfRevenue"]
+
+[gross_profit]
+label = "Gross profit"
+statement = "income"
+period_type = "duration"
+unit = "USD"
+subtractable = true
+tags = ["GrossProfit"]
+formulas = ["revenue - cost_of_revenue"]
+"""
+
+
+@pytest.fixture
+def wrong_catalog(tmp_path):
+    path = tmp_path / "metrics.toml"
+    path.write_text(WRONG_CATALOG)
+    return load_catalog(path)
+
+
+def wrong(filings=("A1",), metric="revenue", tag="Revenues"):
+    from finsight.catalog.wrong_tags import WrongTag
+    return [WrongTag(1, metric, tag, None if filings is None else frozenset(filings), "a sub-item", "seen")]
+
+
+def test_listed_tag_is_passed_over_for_the_next_tag(wrong_catalog):
+    # Apple FY2017: the first tag holds a part; the same filing has the total under the next tag.
+    values = by_metric(map_to_metrics([f("Revenues", 82), f("SalesRevenueNet", 101)], wrong_catalog, wrong()))
+    v = values["revenue", "A1"]
+    assert (v.value, v.source, v.rejected) == (101, "SalesRevenueNet", False)
+    assert "Revenues = 82 is listed in wrong_tags.toml" in v.note and "a sub-item" in v.note
+
+
+def test_listed_tag_without_another_source_is_kept_rejected(wrong_catalog):
+    # Exxon: the filing tags only the sales line; it is stored, never used.
+    values = map_to_metrics([f("Revenues", 65)], wrong_catalog, wrong())
+    [v] = [v for v in values if v.metric == "revenue"]
+    assert (v.value, v.source, v.rejected) == (65, "Revenues", True) and "a sub-item" in v.note
+    assert not any(d.is_default for d in mark_defaults(values) if d.metric == "revenue")
+
+
+def test_formula_does_not_use_a_rejected_part(wrong_catalog):
+    values = by_metric(map_to_metrics([f("Revenues", 65), f("CostOfRevenue", 40)], wrong_catalog, wrong()))
+    assert ("gross_profit", "A1") not in values
+
+
+def test_listed_tag_is_used_in_other_filings(wrong_catalog):
+    values = by_metric(map_to_metrics([f("Revenues", 65, accn="A1"), f("Revenues", 70, accn="A2")],
+                                      wrong_catalog, wrong(filings=("A1",))))
+    assert values["revenue", "A1"].rejected and not values["revenue", "A2"].rejected
+    assert values["revenue", "A2"].value == 70
+
+
+def test_listed_for_all_filings(wrong_catalog):
+    values = map_to_metrics([f("Revenues", 65, accn="A1"), f("Revenues", 70, accn="A2")],
+                            wrong_catalog, wrong(filings=None))
+    assert all(v.rejected for v in values if v.metric == "revenue")

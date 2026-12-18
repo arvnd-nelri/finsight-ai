@@ -281,6 +281,13 @@ Likely work:
 - Return numerical answers with periods, calculation details and source references.
 - Build a minimal interactive interface and a set of known-answer tests.
 
+Carried forward from Milestone 2 (recommendations, not decided):
+- Give the AI the helper views (`annual_wide`, `quarterly_wide`, `first_reported`, `company_coverage`, `missing_values`) and use the reference SQL in `eval/questions.toml` as examples.
+- Grade generated SQL by its results against `eval/answer_key.json`, not by its text.
+- Answers state the period (fiscal or calendar, using `calendar_year`) and the "as of" date; a gap is never answered as zero.
+- Connect through a read-only database user; rewrite chat follow-ups ("and the year before?") into full questions.
+- Check the 4 tickers entered by hand (Microsoft, Alphabet, NVIDIA, Oracle) against their 10-Ks.
+
 **Definition of done:** A user can ask a small set of real financial questions in plain English and get verified answers from the database.
 
 **Interview learning:** LLM prompting/tool use, schema understanding, SQL generation, validation, error handling, and limitations of LLM arithmetic.
@@ -294,6 +301,10 @@ Likely work:
 - Extract appropriate narrative sections, clean and chunk text.
 - Index the content for retrieval and test passage relevance.
 - Produce answers grounded in retrieved passages with checkable citations.
+
+Carried forward from Milestone 2 (recommendations, not decided):
+- Use the 21 text questions in `eval/questions.toml` (section G and the FinanceBench text questions) as the first retrieval tests; two FinanceBench Pfizer answers look doubtful and need checking.
+- Test retrieval on numbers that exist only in report text or tables (AT&T R&D 955M, Deere long-term borrowings 43,229M): tables need care when chunking.
 
 **Definition of done:** The system answers representative management-discussion and risk questions with passages that actually support its claims.
 
@@ -309,6 +320,10 @@ Likely work:
 - Add checks for period consistency, source support and unsupported conclusions.
 - Handle ambiguous requests and missing evidence gracefully.
 
+Carried forward from Milestone 2 (recommendations, not decided):
+- RAG as a backup for missing numbers: only when `missing_values` says "reported, not in our data" or "not checked", never "not reported"; label the number "from the 10-K, not checked" and cite the passage; keep it out of calculations unless the answer says so; measure it in Milestone 6.
+- The agent must say when periods do not line up: Costco's 12/12/12/16-week quarters (use calendar years), Microsoft's July-June year (add up quarters for a calendar year), restated vs first-reported values.
+
 **Definition of done:** One system can select the needed tools and produce coherent, appropriately sourced financial answers across question types.
 
 **Interview learning:** Agent workflows, tool calling, state, safety boundaries, source verification and trade-offs of agents versus simpler pipelines.
@@ -323,6 +338,10 @@ Likely work:
 - Track answer correctness, SQL result correctness, evidence/citation support, latency, cost and failure categories.
 - Establish simple baselines and compare improvements through controlled experiments.
 - Add regression tests for previously observed failures.
+
+Carried forward from Milestone 2 (recommendations, not decided):
+- Reuse `scripts/answer_key.py` as the regression check after every data or prompt change.
+- Most frozen answers come from our own database, so they test whether it can answer, not whether it is right: keep the 17 FinanceBench numbers (CC BY-NC 4.0: non-commercial use) and the filed-report comparison (task 2.6) as the correctness checks.
 
 **Definition of done:** Reproducible benchmark results, meaningful error analysis and documented improvements or limitations.
 

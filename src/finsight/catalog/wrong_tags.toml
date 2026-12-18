@@ -1,0 +1,49 @@
+# wrong_tags.toml — a catalog tag a company used for the wrong number (D029).
+#
+# Each entry was checked by a person, with evidence from the company's own
+# filings. The cleaner passes the tag over in the listed filings ("all" =
+# every filing) and tries the metric's next tag or formula. If none gives a
+# value, the value is kept marked rejected: stored with this reason, never used.
+# Only add an entry with evidence; the loader refuses one without it.
+
+[[wrong_tag]]
+cik = 320193
+metric = "depreciation_amortization"
+tag = "DepreciationDepletionAndAmortization"
+filings = ["0000320193-17-000070"]
+reason = "Apple's FY2017 10-K put depreciation of property and equipment only (8,200M) under this tag; its total (10,157M) is under DepreciationAmortizationAndAccretionNet"
+evidence = "FY2017 10-K 0000320193-17-000070: cash-flow line 'Depreciation and amortization' 10,157 / 10,505 / 11,257; the notes say property and equipment depreciation was $8.2 billion in 2017. Bug I21 (Q4 FY2017 came out 527M instead of 2,484M)"
+
+[[wrong_tag]]
+cik = 320193
+metric = "depreciation_amortization"
+tag = "DepreciationAndAmortization"
+filings = [
+    "0001193125-10-238044", "0001193125-11-282113", "0001193125-12-444068",
+    "0001193125-13-416534", "0001193125-14-383437", "0001193125-15-356351",
+    "0001628280-16-020309",
+]
+reason = "Apple's 10-Ks filed 2010-2016 put depreciation of property and equipment only under this tag (FY2014: 6,900M); the total (FY2014: 7,946M) is under DepreciationAmortizationAndAccretionNet in the same filings"
+evidence = "The FY2017 10-K 0000320193-17-000070 prints total D&A 10,505 (2016) and 11,257 (2015) and its notes give property-only depreciation of $8.3 and $9.2 billion: exactly what the FY2016 and FY2015 10-Ks tag here (8,300, 9,200), while they tag 10,505 and 11,257 as DepreciationAmortizationAndAccretionNet. Older filings: each repeats a number of the next filing under this tag for the same year (6,900, 5,800, 2,600, 1,600, 815, 606), a chain back to FY2008. Only FY2015-2017 were seen printed. Bug I21"
+
+[[wrong_tag]]
+cik = 34088
+metric = "revenue"
+tag = "Revenues"
+filings = [
+    "0001193125-12-078102", "0000034088-13-000011", "0000034088-14-000012",
+    "0000034088-15-000013", "0000034088-16-000065", "0000034088-17-000017",
+    "0000034088-18-000015", "0000034088-18-000024", "0000034088-18-000039",
+    "0000034088-18-000048", "0000034088-19-000010", "0000034088-19-000017",
+    "0000034088-19-000042",
+]
+reason = "These Exxon filings put the 'Sales and other operating revenue' line under Revenues; our revenue for Exxon is 'Total revenues and other income' (D025), which they do not tag"
+evidence = "In every period of these 13 filings (34 periods), Revenues - CostsAndExpenses is less than income before tax (it misses the other-income lines: Q1 2018 gap 2,775 = 68,211 - 65,436, as printed); in all 27 later filings it is equal. Q1 2018 10-Q 0000034088-18-000024 prints sales 65,436 and total revenues and other income 68,211. Later filings tag the same sales numbers as RevenueFromContractWithCustomerExcludingAssessedTax (FY2017 237,162, FY2018 279,332, 9 months 2018 211,079). Bug I22"
+
+[[wrong_tag]]
+cik = 315189
+metric = "operating_income"
+tag = "OperatingIncomeLoss"
+filings = "all"
+reason = "Deere tags 'Total operating profit', a sum of its business segments before corporate expenses, pension and currency items, which already includes the finance arm's interest; its income statement has no operating income line, so it is not comparable with other companies' operating income"
+evidence = "FY2024 10-K 0001558370-24-016169 and FY2012 10-K 0001104659-12-084558: 'Total operating profit' (9,039 / 5,109) appears only in the segment note; no 'operating income' line or wording. FY2024 segment table: after total operating profit 9,039 only 396 of the 3,348M interest expense is subtracted (the rest is the finance arm's, inside its segment profit), so 9,039M is below income before tax (9,206M). Issue I29"

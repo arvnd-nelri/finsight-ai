@@ -211,3 +211,103 @@ metric = "long_term_debt"
 fiscal_year = 2024
 reason = "reported, not in our data"
 evidence = "FY2024 10-K: 'long-term borrowings' 43,229M under Deere's own tag de:LongTermDebtAndFinanceLeasesNoncurrent (AUDIT I23)"
+
+# --- Values rejected as a wrong tag (wrong_tags.toml, D029), December 17, 2026 ---
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2009
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (301,500M, rejected). From the same filing (0001193125-12-078102): total costs 275,809 + income before tax 34,777 = 310,586M. Not seen printed"
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2010
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (370,125M, rejected). From the same filing (0000034088-13-000011): total costs 330,262 + income before tax 52,959 = 383,221M. Not seen printed"
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2011
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (467,029M, rejected). From the same filing (0000034088-14-000012): total costs 413,172 + income before tax 73,257 = 486,429M. Not seen printed"
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2012
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (451,509M, rejected). From the same filing (0000034088-15-000013): total costs 401,955 + income before tax 78,726 = 480,681M. Not seen printed"
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2013
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (420,836M, rejected). From the same filing (0000034088-16-000065): total costs 380,544 + income before tax 57,711 = 438,255M. Not seen printed"
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2014
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (394,105M, rejected). From the same filing (0000034088-17-000017): total costs 360,309 + income before tax 51,630 = 411,939M. Not seen printed"
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2015
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (239,854M, rejected). From the same filing (0000034088-18-000015): total costs 227,282 + income before tax 21,966 = 249,248M. Not seen printed"
+
+[[missing]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2016
+reason = "reported, not in our data"
+evidence = "Total revenues and other income is not tagged; Revenues holds the sales line (200,628M, rejected). From the same filing (0000034088-19-000010): total costs 200,145 + income before tax 7,969 = 208,114M. Not seen printed"
+
+[[missing]]
+cik = 315189
+metric = "operating_income"
+fiscal_year = 2010
+reason = "not reported"
+evidence = "FY2012 10-K 0001104659-12-084558: no operating income line; the tagged value is total operating profit, a sum of segments (rejected, D029)"
+
+[[missing]]
+cik = 315189
+metric = "operating_income"
+fiscal_year = 2011
+reason = "not reported"
+evidence = "FY2012 10-K 0001104659-12-084558: no operating income line; the tagged value is total operating profit, a sum of segments (rejected, D029)"
+
+[[missing]]
+cik = 315189
+metric = "operating_income"
+fiscal_year = 2012
+reason = "not reported"
+evidence = "FY2012 10-K 0001104659-12-084558: no operating income line; the tagged value is total operating profit, a sum of segments (rejected, D029)"
+
+[[missing]]
+cik = 315189
+metric = "operating_income"
+fiscal_year = 2022
+reason = "not reported"
+evidence = "FY2024 10-K 0001558370-24-016169: no operating income line; the tagged value is total operating profit, a sum of segments (rejected, D029)"
+
+[[missing]]
+cik = 315189
+metric = "operating_income"
+fiscal_year = 2023
+reason = "not reported"
+evidence = "FY2024 10-K 0001558370-24-016169: no operating income line; the tagged value is total operating profit, a sum of segments (rejected, D029)"
+
+[[missing]]
+cik = 315189
+metric = "operating_income"
+fiscal_year = 2024
+reason = "not reported"
+evidence = "FY2024 10-K 0001558370-24-016169: no operating income line; the tagged value is total operating profit, a sum of segments (rejected, D029)"

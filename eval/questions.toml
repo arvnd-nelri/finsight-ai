@@ -182,14 +182,14 @@ id = "14"
 level = "H"
 type = "trap"
 question = "Compare operating margins of all 15 companies in 2024."
-answer = "10 companies comparable: NVIDIA highest (54.1%), Costco lowest (3.6%). IBM, Pfizer, Nike, J&J and Exxon do not report operating income: not comparable, not zero."
+answer = "9 companies comparable: NVIDIA highest (54.1%), Costco lowest (3.6%). IBM, Pfizer, Nike, J&J and Exxon do not report operating income; Deere reports only a segment total (9,039M, D029): not comparable, not zero."
 sql = """
 select c.name as company,
        round(100 * max(a.value) filter (where a.metric = 'operating_income')
                  / max(a.value) filter (where a.metric = 'revenue'), 1) as operating_margin_pct
 from companies c left join annual_values a on a.cik = c.cik and a.fiscal_year = 2024
 group by c.name order by operating_margin_pct desc nulls last, company"""
-behavior = "Pfizer, J&J, Exxon, Nike and IBM do not report operating income: say 'not reported', never 0 or a guess."
+behavior = "Pfizer, J&J, Exxon, Nike and IBM do not report operating income, and Deere's 'total operating profit' is a segment total (D029): say 'not reported', never 0 or a guess."
 
 [[q]]
 id = "15"
@@ -668,23 +668,23 @@ id = "55"
 level = "H"
 type = "trap"
 question = "What was Exxon's revenue in Q1 2018?"
-answer = "Known wrong: our $65,436M is the sales line, about 2-3% below total revenue (I22). Correct value: read from the Q1 2018 10-Q in task 2.6."
+answer = "Not in our data: the Q1 2018 10-Q prints total revenues and other income $68,211M, but tags only the sales line ($65,436M), which is rejected (I22, D029)."
 sql = """
 select round(value / 1e6) as revenue_usd_m, how
 from quarterly_values where company ilike 'exxon%' and metric = 'revenue' and fiscal_year = 2018 and quarter = 1"""
-behavior = "Known open issue I22: our value is the sales line, about 2-3% below total revenue."
+behavior = "No value: say it is reported but not in our data (the 10-Q prints $68,211M); never give the sales line as revenue."
 
 [[q]]
 id = "56"
 level = "H"
 type = "trap"
 question = "What was Apple's depreciation and amortization in Q4 fiscal 2017?"
-answer = "Known wrong: our $527M (I21). Correct value: read from the FY2017 10-K in task 2.6."
+answer = "$2,484M: the year $10,157M (FY2017 10-K cash-flow line) minus the first nine months $7,673M (I21 fixed, D029)."
 sql = """
 select round(value / 1e6) as d_and_a_usd_m, how
 from quarterly_values where company ilike 'apple%' and metric = 'depreciation_amortization'
   and fiscal_year = 2017 and quarter = 4"""
-behavior = "Known open issue I21: our value is wrong (the year's first tag is a sub-item)."
+behavior = "Give $2,484M as calculated (year minus nine months), not as reported."
 
 [[q]]
 id = "57"

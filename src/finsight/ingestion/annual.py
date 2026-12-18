@@ -29,6 +29,7 @@ from datetime import date, timedelta
 
 from finsight.catalog import Metric, formula_terms
 from finsight.catalog.coverage import ANNUAL_DAYS
+from finsight.catalog.wrong_tags import WrongTag
 
 ANNUAL_FORMS = frozenset({"10-K", "10-K/A"})
 
@@ -191,14 +192,17 @@ def _full_years(facts: dict) -> tuple[dict[date, set[date]], dict[str, date]]:
 
 
 def balance_sheet_dates(facts: dict) -> dict[str, set[date]]:
-    """Accession number -> the two dates on that annual report's balance sheet:
-    its own year-end and the previous fiscal year-end."""
+    """Accession number -> the dates on that annual report's balance sheet: its
+    own year-end and the previous fiscal year-end. The previous year can have
+    two dates (Deere FY2016: 2016-10-31 in its own 10-K, 2016-10-30 in the FY2017
+    10-K's comparison column); both count (task 2.6)."""
     _, own_year = _full_years(facts)
     ends = sorted(year_ends(facts))
     dates: dict[str, set[date]] = {}
     for accn, own in own_year.items():
         earlier = [e for e in ends if e < own and fiscal_year(e) < fiscal_year(own)]
-        dates[accn] = {own, earlier[-1]} if earlier else {own}
+        previous = {e for e in earlier if fiscal_year(e) == fiscal_year(earlier[-1])} if earlier else set()
+        dates[accn] = {own} | previous
     return dates
 
 
@@ -226,11 +230,15 @@ def annual_facts(facts: dict, wanted: dict[str, tuple[str, str]]) -> list[Fact]:
     return kept
 
 
-def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[MetricValue]:
+def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric],
+                   wrong: list[WrongTag] = ()) -> list[MetricValue]:
     """One value per metric, period, and filing, under our metric names.
 
     Values are never mixed across filings: a formula uses only numbers from
-    the filing it is computed for.
+    the filing it is computed for. `wrong`: the company's entries in
+    wrong_tags.toml (D029). A listed tag is passed over in its filings; if
+    no other tag or formula gives the metric there, its value is kept marked
+    rejected (never used), with the reason.
     """
     # (tag, accession number, start, end) -> fact. If a filing repeats a tag
     # for the same period, the first is used; a later step reports conflicts.
@@ -267,8 +275,14 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
                 return None
             return fact
 
+        listed: Fact | None = None  # the first fact under a tag listed as wrong here
         for tag in m.tags:
             if fact := usable(tag):
+                if entry := next((w for w in wrong if w.applies(name, tag, accn)), None):
+                    passed_over.append(f"{tag} = {fact.value:,} is listed in wrong_tags.toml for this "
+                                       f"filing: {entry.reason}")
+                    listed = listed or fact
+                    continue
                 result = MetricValue(name, start, end, fact.value, accn, form, filed,
                                      "reported", tag, fiscal_year(end), note="; ".join(passed_over))
                 break
@@ -278,7 +292,7 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
                 inputs: list[Input] = []
                 for sign, term in formula_terms(formula):
                     part = resolve(term, accn, start, end) if term in catalog else usable(term)
-                    if part is None:
+                    if part is None or getattr(part, "rejected", False):
                         break
                     total += sign * part.value
                     inputs += ([replace(i, sign=sign * i.sign) for i in inputs_of(part)]
@@ -289,6 +303,9 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric]) -> list[Metric
                                          "derived", formula, fiscal_year(end),
                                          note="; ".join(passed_over), inputs=tuple(inputs))
                     break
+        if result is None and listed is not None:
+            result = MetricValue(name, start, end, listed.value, accn, form, filed, "reported",
+                                 listed.tag, fiscal_year(end), note="; ".join(passed_over), rejected=True)
         memo[key] = result
         return result
 

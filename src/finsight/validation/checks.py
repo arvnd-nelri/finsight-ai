@@ -16,6 +16,7 @@ Levels:
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 
 from finsight.catalog import Metric, formula_terms
 from finsight.ingestion.annual import ANNUAL_FORMS, inputs_of, wanted_tags
@@ -913,6 +914,12 @@ def annual_report(c: CleanedCompany, catalog: dict[str, Metric]) -> list[Finding
 # --- Golden values ----------------------------------------------------------------
 
 
+def _millions(value: float) -> int:
+    """Rounded as statements print it: half away from zero (3,340.5 -> 3,341), not
+    Python's half to even (3,340)."""
+    return int(Decimal(str(value / 1e6)).quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
 def golden_values(c: CleanedCompany, golden: list[dict]) -> list[Finding]:
     """Values checked by hand against the filed statements (in millions, as the
     statements show them) must match our default values."""
@@ -924,7 +931,12 @@ def golden_values(c: CleanedCompany, golden: list[dict]) -> list[Finding]:
             continue
         q = g.get("quarter")
         v = quarters.get((g["metric"], g["fiscal_year"], q)) if q else annual.get((g["metric"], g["fiscal_year"]))
-        if v is None or round(v.value / 1e6) != g["millions"]:
+        if "per_share" in g:  # dollars per share, as printed (EPS, dividends per share)
+            if v is None or round(v.value, 2) != round(g["per_share"], 2):
+                got = "missing" if v is None else f"${v.value:,.2f}"
+                out.append(Finding("error", "golden value", c.cik, g["metric"], g["fiscal_year"], q,
+                                   f"filed statement says ${g['per_share']:,.2f} ({g['source']}); we have {got}"))
+        elif v is None or _millions(v.value) != g["millions"]:
             got = "missing" if v is None else f"{v.value / 1e6:,.0f} million"
             out.append(Finding("error", "golden value", c.cik, g["metric"], g["fiscal_year"], q,
                                f"filed statement says {g['millions']:,} million ({g['source']}); we have {got}"))

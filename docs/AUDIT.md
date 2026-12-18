@@ -235,7 +235,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I8 | design | Low | Unchanged quarterly values | Default cites the latest copy, not the first report |
 | I9 | design, **fixed Dec 16** | Low | 11,802 per-share values | Stored as binary floats; exact `numeric` in the database (D024) |
 | I10 | bug, **fixed Dec 16** | High | 14 yearly and 53 quarterly revenues too low, among them Walmart FY2017-FY2026 (about 1%), Exxon FY2017-FY2019 (3-4%), Pfizer FY2021 (10%) | The contract-revenue tag comes first in the catalog, although the same filing also gives the larger `Revenues` total |
-| I22 | open (found Dec 16) | Medium | Exxon revenue FY2017 Q1-Q4 and FY2018 Q1-Q2, about 2-3% below the yearly definition | Its 2018 10-Qs put the sales line, not the total, under `Revenues`; the quarters do not add up to the year (warning) |
+| I22 | fixed Dec 17 (D029) | Medium | Exxon revenue was the sales line in 13 filings (early 2012 to mid-2019): FY2009-2016 yearly and FY2017-2018 quarters, not only 6 quarters | Those filings put "Sales and other operating revenue" under `Revenues`; in all 34 of their periods Revenues - total costs is below income before tax (in all 27 later filings it is equal). Q1 2018 10-Q checked: sales 65,436, total 68,211. Now listed in `wrong_tags.toml`: kept as rejected, the years show "reported, not in our data" with the total worked out from the same filing (FY2016: 200,145 + 7,969 = 208,114M) |
 | I11 | bug, **fixed Dec 16** | High | Wrong sign: Walmart FY2009 and Amazon FY2013 Q4 income tax, Oracle FY2008-09 interest expense | A later filing flips the sign and becomes the default |
 | I12 | bug, **fixed Dec 12** | High | Per-share values and share counts at Apple, NVIDIA, Walmart, Amazon, Alphabet | Years before and after a stock split are mixed in one series |
 | I13 | bug, **fixed Dec 12** | High | NVIDIA FY2009 shares (1,000x too small), AT&T FY2009 quarterly diluted shares (1,000,000x too small: 5,923) | Thousands or millions tagged as units |
@@ -246,12 +246,14 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I18 | design (found Dec 15) | Medium | `MIN_AMOUNT` $10M, `ROUNDING` $2.5M; 36 of 86 rejected table values have only 2-3 significant digits | Absolute dollar thresholds assume large companies reporting in millions; coincidence depends on digits, not size |
 | I19 | design (suspected Dec 15, not measured) | Medium | `find_splits` | Uses only share counts and per-share values; a split never changes net income, which is not checked |
 | I20 | bug, **fixed Dec 16** | High | 79 derived quarters at 14 companies, e.g. IBM FY2020 Q4 cost of revenue −3,888M (should be 9,844M), revenue 1,926M (should be 20,367M) | The same-era rule (D017) dates the shorter total by its latest copy; a later 10-Q repeats it unchanged after the year was restated (Kyndryl spin-off), so it is paired with the restated year. The gate's same-era check uses the same rule, so it cannot see this |
-| I21 | bug (found Dec 16) | Medium | Apple FY2017 depreciation: its first 10-K tags 8,200M (depreciation of property only) as DepreciationDepletionAndAmortization and the 10,157M total as DepreciationAmortizationAndAccretionNet; Q4 2017 is now 527M (was 2,484M) | "First tag wins" picks a sub-item inside one filing, without a part rule to catch it (the I3 family) |
-| I23 | gap (found Dec 17) | Medium | Deere long-term debt FY2016, FY2022-FY2025 missing; the FY2024 10-K shows "Long-term borrowings" 43,229M | Deere tags it with its own name (`de:LongTermDebtAndFinanceLeasesNoncurrent`); the SEC company-facts file holds only standard (us-gaap) names |
+| I21 | fixed Dec 17 (D029) | Medium | Apple depreciation FY2008-2017 was property-only, not the total (FY2014 6,900M vs 7,946M; Q4 FY2017 527M vs 2,484M) | Its 10-Ks filed 2010-2017 put the property-only part under the first catalog tag found (DepreciationAndAmortization, or in FY2017 DepreciationDepletionAndAmortization) and the total under DepreciationAmortizationAndAccretionNet. FY2017 10-K checked (prints 10,157 / 10,505 / 11,257; notes give $8.2 / 8.3 / 9.2 billion property-only); older years by a chain of equal numbers under the same tag. Listed in `wrong_tags.toml`; the total is used |
+| I23 | gap (found Dec 17) | Medium | Deere long-term debt FY2022-FY2025 missing (FY2016 filled by the I28 fix); the FY2024 10-K shows "Long-term borrowings" 43,229M | Deere tags it with its own name (`de:LongTermDebtAndFinanceLeasesNoncurrent`); the SEC company-facts file holds only standard (us-gaap) names |
 | I24 | gap (found Dec 17) | Low | AT&T R&D (955M in 2024) | Given only in the business-description text, not in the statements or XBRL; reachable with report text (Milestone 4) |
 | I25 | bug, **fixed Dec 17** | Low | `primary_document` on inline-XBRL filings (about 2019 on) | The index links to the SEC viewer (`/ix?doc=...`), so a 6 KB viewer page was saved instead of the 10-K |
 | I26 | catalog gap, **fixed Dec 17** | Medium | Cost of revenue missing for 36 company-years: J&J FY2007-2016, Deere FY2007-2017, Costco FY2008-2015, Nike FY2012-2016, Pfizer FY2014-2015 (found by FinanceBench question 04302; first counted as 25) | Those 10-Ks use the older tag `CostOfGoodsSold`, not in the catalog. Now accepted last (D026) |
 | I27 | bug, **fixed Dec 17** | High | Gross profit as revenue - cost contradicted the company's own figures: Deere (would have been 11 years, by about 35-60%), Costco FY2016-2026 (about 20%, served since before I26) | The formula assumes the cost belongs to the whole revenue; Deere's revenue includes finance, Costco's membership fees. The gate only warned. Formula values now rejected where the company's own figures contradict them (D026) |
+| I28 | bug, **fixed Dec 17** | Medium | A 10-K's previous-year balance dated a day differently was dropped: Deere FY2016 (the FY2017 10-K's restated column, 2016-10-30 vs 2016-10-31): total assets 57,981 -> 57,918.5, total liabilities 51,437 -> 51,374, long-term debt filled (23,703); Oracle FY2019 comparison column kept (same values) | `balance_sheet_dates` took only the latest date with the previous year's label. Found by the task 2.6 golden values (Deere 10-year table) |
+| I29 | decided Dec 17 (D029) | Medium | Deere "operating income" FY2007-2026 is "Total operating profit", a sum of segments before corporate expenses, pension and currency items; the income statement has no operating income line | Deere tags the segment total `OperatingIncomeLoss`. Like Nike's EBIT, arguably "not reported". **Decided Dec 17 (D029): not reported.** Checked in the FY2012 10-K too (same layout); the segment table subtracts only 396 of 3,348M interest after it (the finance arm's interest is inside). All years kept as rejected |
 
 **I1. Derived Q4 mixes versions (bug, High).**
 - **Root cause:** `build_quarters` uses the *default* (latest) annual value
@@ -638,4 +640,45 @@ October 31 while the year ends November 1, 2015 and October 30, 2016 (as
 filed; not an error). The first wide view split those years in two; it now
 groups by company and fiscal year. The loader now refuses a company whose
 metrics in one period get different calendar labels.
+
+## Comparison With Filed Reports, 11 Companies (task 2.6, December 17)
+
+Method: the printed tables of each company's FY2024 10-K (IBM: Exhibit 13),
+read as text from the downloaded HTML (the visible numbers, not the XBRL
+tags). A script found, for each printed line, the metric with exactly that
+number in every year; every match was checked by its line label (e.g.
+"Merchandise costs" = Costco cost of revenue). Matches became 945 golden
+values (`golden.toml`), so the gate now guards them. Added the same day:
+Alphabet, NVIDIA, Oracle (240 more, no differences: Alphabet and Oracle
+SG&A are their two printed lines added up; NVIDIA's FY2024 10-K prints EPS
+before the 2024 10-for-1 split, ours is that divided by 10). All 15
+companies now have golden values: 1,251 in total. Not yet done: quarterly
+values.
+
+| Result | Count |
+| --- | --- |
+| Golden values added (FY2015-2024; most FY2022-2024) | 945, from 11 companies |
+| Match exactly | 941 |
+| Real differences, all Deere, from its 10-year table | 4, accepted with reasons |
+| Bugs found | 1 (I28, fixed) plus a rounding fix in the golden check |
+| Definition questions | 1 (I29, open) |
+
+The 4 Deere differences: FY2015 R&D (1,410 printed vs 1,425 as last tagged)
+and SG&A (2,868 vs 2,873), restated in later summaries but never tagged
+again; FY2015 total assets (57,883 in summaries vs 57,948 on the balance
+sheets); FY2016 total assets (57,918 vs 57,918.5, half a million).
+
+Not printed as a line, so not compared (our sums or note values): lease
+liabilities, current debt for companies that print its parts, total
+liabilities for Walmart, Nike, Amazon and AT&T (assets minus equity), AT&T
+equity attributable to AT&T (total minus noncontrolling interest, both
+printed), gross profit by formula (Pfizer, Walmart, Amazon), most dividends
+per share, Costco goodwill, Amazon intangibles, Exxon R&D (text), Apple
+FY2022-2023 interest expense (not in the FY2024 10-K).
+
+Definition notes (not errors): Exxon revenue is "Total revenues and other
+income" (includes equity-affiliate and other income; sales alone are
+339,247M in 2024), following D025; Walmart interest expense is the "Debt"
+line (finance-lease interest separate). The golden check now rounds half
+up, as statements do (Deere FY2016 inventory 3,340.5 prints as 3,341).
 

@@ -929,3 +929,48 @@ Trade-offs:
 - The full fix for missing reasons (checking every gap in the 10-K) is not
   done; most gaps say "not checked".
 
+## D029 — A Reviewed List of Wrong Tags (wrong_tags.toml)
+
+Date: December 17, 2026
+
+Decision:
+`src/finsight/catalog/wrong_tags.toml` lists, per company, a catalog tag
+that some filings use for a different number: metric, tag, filings (or
+"all"), reason and evidence. The loader refuses an entry without evidence,
+with an unknown metric, or with a tag that is not one of the metric's tags.
+The cleaner passes the tag over in those filings and tries the next tag or
+formula (Apple: the total is under the next tag). If nothing else gives the
+metric, the value is kept marked rejected (D023): stored with the reason,
+never used, never an input to a formula. Missing years get a checked reason
+in companies.toml where a person checked them.
+
+First entries (bugs I21, I22; issue I29):
+1. Apple depreciation: 10-Ks filed 2010-2017 tag property-only depreciation
+   first; FY2008-2017 now use the total (FY2014: 7,946M, not 6,900M).
+2. Exxon revenue: 13 filings (early 2012 to mid-2019) tag only the sales
+   line. FY2009-2016 and 2017-2018 quarters are now "reported, not in our
+   data" (34 versions rejected).
+3. Deere operating income: every filing tags "Total operating profit", a
+   segment total that already includes the finance arm's interest; no
+   operating income line. Now "not reported", like Nike's EBIT (126
+   versions rejected).
+
+Reason:
+A wrong number is worse than a gap: Deere's 17.5% margin was ranked next
+to Apple's, and Exxon's revenue grew 21.8% from FY2016 to FY2017 in our data
+but 17.4% in reality (208,114M to 244,363M): the tag changed meaning. Every entry rests on the company's own
+numbers (printed statements, or arithmetic inside one filing), not a guess.
+
+Alternatives:
+B. A general rule (e.g. "prefer the larger depreciation tag"): would change
+   other companies without evidence for them.
+C. exceptions.toml (accept the findings): would load wrong numbers.
+D. Fill Exxon's total as total costs + income before tax: possible (the
+   same filing's numbers), but a company-specific formula; not done. The
+   worked-out totals are in the missing-value evidence instead.
+
+Trade-offs:
+The list is per company and grows by hand. Apple FY2008-2014 rest on a chain
+of equal numbers, not on printed statements. Exxon loses 8 years of revenue
+(a gap, not a wrong figure); Q4 values derived from those years are gone too.
+

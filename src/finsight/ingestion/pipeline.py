@@ -6,7 +6,8 @@ exactly the same cleaned data.
 
 from dataclasses import dataclass
 
-from finsight.catalog import Metric
+from finsight.catalog import Metric, load_catalog
+from finsight.catalog.wrong_tags import WrongTag, load_wrong_tags
 from finsight.ingestion.annual import (
     Fact,
     MetricValue,
@@ -47,16 +48,21 @@ class CleanedCompany:
 
 
 def clean_company(raw: dict, catalog: dict[str, Metric],
-                  documents: dict[str, str] | None = None) -> CleanedCompany:
+                  documents: dict[str, str] | None = None,
+                  wrong: list[WrongTag] | None = None) -> CleanedCompany:
     """`documents`: downloaded filed statements (accession number -> HTML),
-    used only as evidence for share counts in the wrong scale."""
+    used only as evidence for share counts in the wrong scale.
+    `wrong`: tags this company used for the wrong number (D029); by default
+    its entries in wrong_tags.toml."""
+    if wrong is None:
+        wrong = load_wrong_tags(load_catalog()).get(int(raw.get("cik", 0)), [])
     wanted = wanted_tags(catalog)
     facts = annual_facts(raw, wanted)
     qfacts = quarterly_facts(raw, wanted)
-    named = name_quarterly(qfacts, catalog)
+    named = name_quarterly(qfacts, catalog, wrong)
     # Signs first (D023), on annual and quarterly values together: a filing's
     # wrong sign can be proven by any period it shares with another filing.
-    signs = review_signs(map_to_metrics(facts, catalog), named)
+    signs = review_signs(map_to_metrics(facts, catalog, wrong), named)
     # Then formulas the company's own figures contradict (D026, Deere gross profit).
     formulas = review_formulas(signs.annual, signs.named)
     annual = mark_defaults(formulas.annual)

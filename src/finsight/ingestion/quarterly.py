@@ -27,6 +27,7 @@ from dataclasses import dataclass, replace
 from datetime import date, timedelta
 
 from finsight.catalog import Metric
+from finsight.catalog.wrong_tags import WrongTag
 from finsight.ingestion.annual import (
     ANNUAL_FORMS,
     Fact,
@@ -167,14 +168,15 @@ class QuarterValue:
 Key = tuple[str, int, int, int]  # (metric, fiscal year, quarter, months)
 
 
-def name_quarterly(facts: list[QuarterFact], catalog: dict[str, Metric]) -> dict[Key, list[MetricValue]]:
+def name_quarterly(facts: list[QuarterFact], catalog: dict[str, Metric],
+                   wrong: list[WrongTag] = ()) -> dict[Key, list[MetricValue]]:
     """Give quarterly facts our metric names, exactly like the annual data:
     first catalog tag found, else a formula using the same filing.
     Returns every version, grouped by (metric, fiscal year, quarter, months)."""
     label = {(f.start, f.end): (f.fiscal_year, f.quarter, f.months) for f in facts}
     plain = [Fact(f.tag, f.unit, f.start, f.end, f.value, f.accn, f.form, f.filed) for f in facts]
     named: dict[Key, list[MetricValue]] = defaultdict(list)
-    for v in map_to_metrics(plain, catalog):
+    for v in map_to_metrics(plain, catalog, wrong):
         named[(v.metric, *label[v.start, v.end])].append(v)
     return named
 

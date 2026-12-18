@@ -21,3 +21,42 @@ reason = """Real, checked in the filed 10-K for FY2013 (0000034088-14-000012): t
 prints interest expense of $9 million for 2013 (9 months: $161 million), and the notes say \
 non-debt-related interest expense was a net credit of $123 million, "primarily reflecting the \
 effect of credits from the favorable resolution of prior year tax positions". Q4 = 9 - 161 = -152."""
+
+[[exception]]
+cik = 315189
+check = "golden value"
+metric = "r_and_d"
+fiscal_year = 2015
+reason = """Restated only in a summary, checked in the FY2024 10-K (0001558370-24-016169): its \
+10-year table prints FY2015 R&D as $1,410 million; the FY2015-FY2017 10-Ks filed $1,425 million, the \
+latest tagged version (FY2017 10-K), which we use. FY2016 was restated the same way in the FY2018 \
+10-K (1,389 -> 1,394, which we use), but FY2015 was never filed again with tags (task 2.6)."""
+
+[[exception]]
+cik = 315189
+check = "golden value"
+metric = "sga"
+fiscal_year = 2015
+reason = """Restated only in a summary, checked in the FY2024 10-K (0001558370-24-016169): its \
+10-year table prints FY2015 SG&A as $2,868 million; the FY2015-FY2017 10-Ks filed $2,873 million, the \
+latest tagged version (FY2017 10-K), which we use. FY2016 was restated in the FY2018 10-K \
+(2,764 -> 2,791, which we use), but FY2015 was never filed again with tags (task 2.6)."""
+
+[[exception]]
+cik = 315189
+check = "golden value"
+metric = "total_assets"
+fiscal_year = 2015
+reason = """Restated only in summary tables, checked (task 2.6): the FY2024 10-K's 10-year table and \
+the FY2017 10-K (0001047469-17-007719, dated 2015-11-01) give $57,883 million; the balance sheets that \
+show FY2015 (FY2015 and FY2016 10-Ks) give $57,947.6 million, which we use. We take balances only from \
+a report's own balance sheet (this year and last year), so the summary value is not used."""
+
+[[exception]]
+cik = 315189
+check = "golden value"
+metric = "total_assets"
+fiscal_year = 2016
+reason = """Half a million apart, checked (task 2.6): we use $57,918.5 million from the FY2017 10-K's \
+balance sheet (0001047469-17-007719, restated from 57,981.4); the FY2018 10-K's summary table and the \
+FY2024 10-K's 10-year table give $57,918 million (57,918.0 as tagged)."""

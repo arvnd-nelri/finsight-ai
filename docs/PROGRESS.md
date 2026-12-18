@@ -8,7 +8,7 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Compare values with the filed reports (2.6), confirm the company list (2.9). Known: I21 (Apple FY2017 depreciation tag), I22 (Exxon 2017-18 quarterly revenue), I23 (Deere long-term debt), I15-I19 |
+| **Next step** | Compare quarterly values with filed 10-Qs (rest of 2.6); then confirm the company list (2.9) |
 | **Blockers** | None |
 | **Last updated** | December 16, 2026 |
 
@@ -77,7 +77,7 @@ analytical SQL works.
 | 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
 | 2.5 | Load into PostgreSQL | Done | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views (D024, `finsight.db`, `scripts/load_database.py`). All 15 companies loaded Dec 16: 75,586 values (44,514 in use), 1,021 filings, 44 MB; 66 of 66 hand-checked values match in the database |
-| 2.6 | Validate values against the real 10-K | Not started | Manual check against the filing |
+| 2.6 | Validate values against the real 10-K | In progress | All 15 companies compared with a filed 10-K: 1,251 golden values (4 Deere old-year restatements accepted). Bugs I28, I21, I22 fixed; I29 decided (wrong-tag list, D029). Left: quarterly values |
 | 2.7 | Basic SQL queries | Done | Answer key (D027): `eval/questions.toml` (104 questions, 83 reference SQL queries, plain-English answers) and `eval/answer_key.json` (frozen results); `scripts/answer_key.py` checks them after data changes. 6 design drawbacks found (`docs/QUESTIONS.md`) |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
 | 2.9 | Decide the final company list | Not started | Based on real effort per company after 2.8; current lean: about 10 companies across industries |
@@ -771,3 +771,28 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   useful with limits; only for gaps marked "reported, not in our data" or
   "not checked", labelled "from the 10-K, not checked", cited, and tested in
   Milestone 6. To decide in Milestone 5.
+- Dec 17: committed 2855e16 (answer key, D027, D028) and reloaded all 15 on
+  it: stored data identical, 83 of 83 answers unchanged, key re-frozen.
+  Added the recommendations from Milestone 2 to Milestones 3-6 in
+  `docs/PROJECT.md` (labelled "not decided").
+- Dec 17: started task 2.6. Read the printed statements of 11 FY2024 10-Ks
+  (text, not XBRL), matched every line to our metrics and checked the
+  labels: 945 golden values, 941 match. Deere's 10-year table showed 4
+  restated old values (accepted with reasons) and bug I28 (a previous-year
+  balance dated a day differently was dropped; fixed: Deere FY2016 total
+  assets 57,918.5, long-term debt filled). Found I29: Deere's "operating
+  income" is a segment total. Golden check now rounds half up and compares
+  per-share values. 15 of 15 pass, 83 of 83 answers unchanged, 320 tests.
+- Dec 17: downloaded 5 filings (Alphabet, NVIDIA, Oracle FY2024 10-Ks; Apple
+  FY2017 10-K; Exxon Q1 2018 10-Q; cleaning output unchanged). Alphabet,
+  NVIDIA, Oracle: 240 golden values, no differences. I21 confirmed (correct
+  Apple Q4 FY2017 D&A: 2,484M). I22: Exxon's Q1 2018 total revenue (68,211M)
+  is under no standard tag, only the sales line (65,436M) is.
+- Dec 17: wrong-tag list (D029, `catalog/wrong_tags.toml`). Apple D&A
+  FY2008-2017 now the total (I21; Q4 FY2017 2,484M); Exxon revenue in 13
+  filings was the sales line (I22, wider than thought: FY2009-2016 too),
+  now rejected and "reported, not in our data"; Deere operating income
+  "not reported" (I29; FY2012 10-K downloaded to check). 15/15 pass the
+  gate; 80 of 83 answers unchanged, 3 changed as intended (Q14, Q55, Q56),
+  key re-frozen; 333 tests pass; database reloaded.
+
