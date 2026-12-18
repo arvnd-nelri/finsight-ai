@@ -8,7 +8,7 @@
 | --- | --- |
 | **Current milestone** | 2 of 8 — Financial Data Collection & Database |
 | **Status** | In progress |
-| **Next step** | Compare quarterly values with filed 10-Qs (rest of 2.6); then confirm the company list (2.9) |
+| **Next step** | Task 2.8 is covered (Apple loaded since task 2.5); decide the final company list (2.9) and close Milestone 2 |
 | **Blockers** | None |
 | **Last updated** | December 16, 2026 |
 
@@ -77,7 +77,7 @@ analytical SQL works.
 | 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
 | 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
 | 2.5 | Load into PostgreSQL | Done | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views (D024, `finsight.db`, `scripts/load_database.py`). All 15 companies loaded Dec 16: 75,586 values (44,514 in use), 1,021 filings, 44 MB; 66 of 66 hand-checked values match in the database |
-| 2.6 | Validate values against the real 10-K | In progress | All 15 companies compared with a filed 10-K: 1,251 golden values (4 Deere old-year restatements accepted). Bugs I28, I21, I22 fixed; I29 decided (wrong-tag list, D029). Left: quarterly values |
+| 2.6 | Validate values against the real 10-K | Done | All 15 companies compared with a filed 10-K and their latest Q1 10-Q: 2,146 golden values (4 Deere old-year restatements accepted). Bugs I21, I22, I28, I30, I31 fixed; I29 decided (wrong-tag list, D029). Not compared: derived Q4 and Q2-Q3 cash flow (not printed as quarters) |
 | 2.7 | Basic SQL queries | Done | Answer key (D027): `eval/questions.toml` (104 questions, 83 reference SQL queries, plain-English answers) and `eval/answer_key.json` (frozen results); `scripts/answer_key.py` checks them after data changes. 6 design drawbacks found (`docs/QUESTIONS.md`) |
 | 2.8 | Add Apple | Not started | Tests that the pipeline is not Microsoft-specific (different fiscal year-end) |
 | 2.9 | Decide the final company list | Not started | Based on real effort per company after 2.8; current lean: about 10 companies across industries |
@@ -795,4 +795,14 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   "not reported" (I29; FY2012 10-K downloaded to check). 15/15 pass the
   gate; 80 of 83 answers unchanged, 3 changed as intended (Q14, Q55, Q56),
   key re-frozen; 333 tests pass; database reloaded.
+- Dec 17: committed task 2.6 (ff318c8). Quarterly comparison started: the
+  pair-matching reader matched 23 of 25 Exxon metrics in its Q1 2018 10-Q;
+  comparing every annual balance with the 10-Q copies found I30 (22 tag
+  differences; 161 differences are later restatements).
+- Dec 17: quarterly comparison done. Downloaded the latest Q1 10-Q of all 15
+  companies (31.5 MB). 451 metrics matched by number pairs; 895 golden values
+  added (2,146 total). Fixed I30 (Exxon receivables and debt, Pfizer
+  short-term investments; two golden values had been read from note lines)
+  and I31 (J&J 2026 acquisitions, period-level wrong tags). 15/15 pass,
+  83/83 answers unchanged, 335 tests pass, database rebuilt. Task 2.6 done.
 

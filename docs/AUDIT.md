@@ -254,6 +254,8 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
 | I27 | bug, **fixed Dec 17** | High | Gross profit as revenue - cost contradicted the company's own figures: Deere (would have been 11 years, by about 35-60%), Costco FY2016-2026 (about 20%, served since before I26) | The formula assumes the cost belongs to the whole revenue; Deere's revenue includes finance, Costco's membership fees. The gate only warned. Formula values now rejected where the company's own figures contradict them (D026) |
 | I28 | bug, **fixed Dec 17** | Medium | A 10-K's previous-year balance dated a day differently was dropped: Deere FY2016 (the FY2017 10-K's restated column, 2016-10-30 vs 2016-10-31): total assets 57,981 -> 57,918.5, total liabilities 51,437 -> 51,374, long-term debt filled (23,703); Oracle FY2019 comparison column kept (same values) | `balance_sheet_dates` took only the latest date with the previous year's label. Found by the task 2.6 golden values (Deere 10-year table) |
 | I29 | decided Dec 17 (D029) | Medium | Deere "operating income" FY2007-2026 is "Total operating profit", a sum of segments before corporate expenses, pension and currency items; the income statement has no operating income line | Deere tags the segment total `OperatingIncomeLoss`. Like Nike's EBIT, arguably "not reported". **Decided Dec 17 (D029): not reported.** Checked in the FY2012 10-K too (same layout); the segment table subtracts only 396 of 3,348M interest after it (the finance arm's interest is inside). All years kept as rejected |
+| I30 | fixed Dec 17 (D029) | Medium | Year-end balances differ between our annual value and the 10-Q copies of the same date: Exxon accounts receivable FY2009-2025 (FY2024 35,282M vs printed 43,681M), Exxon long-term debt FY2016-17 (23,100M vs 24,406M), Pfizer short-term investments FY2019-20 (6,687M vs 8,525M) | 10-Ks tag a sub-item and the printed line; the catalog's first tag is the sub-item (Exxon: trade receivables only; debt without leases), or a newer 10-K tags only a sub-item (Pfizer). Found by comparing every annual balance with the 10-Q copies: 183 differ, 161 same tag (later restatements, expected), 22 a different tag. Alphabet FY2019/2023 long-term debt checked: annual right (2023 restated in the FY2024 10-K). Fixed with wrong_tags.toml entries: Exxon receivables (all years; FY2024 now 43,681M), Exxon debt in 21 filings 2013-2019, Pfizer short-term investments (all; `OtherShortTermInvestments` added to the catalog, Pfizer's line since FY2021, FY2024 now 19,434M). Two golden values had been read from note lines (Exxon receivables, Pfizer short-term investments) and were corrected |
+| I31 | fixed Dec 17 (D029) | Medium | J&J acquisitions Q1-Q3 2026 were 17,500M, -17,237M, -17,148M | Its Q2 and Q3 2026 10-Qs attach 17,500M (about the full-year 2025 total) to the first three and first six months; the printed Q1 cash flow has no acquisitions line. Listed per filing and period in wrong_tags.toml; Q3 is now 89M (352 - 263), Q1-Q2 have no value. Adding acquisitions to the gate's never-negative list was tried and undone: real small negatives exist (Amazon Q1 2025 -48M, net of cash acquired) |
 
 **I1. Derived Q4 mixes versions (bug, High).**
 - **Root cause:** `build_quarters` uses the *default* (latest) annual value
@@ -681,4 +683,37 @@ income" (includes equity-affiliate and other income; sales alone are
 339,247M in 2024), following D025; Walmart interest expense is the "Debt"
 line (finance-lease interest separate). The golden check now rounds half
 up, as statements do (Deere FY2016 inventory 3,340.5 prints as 3,341).
+
+## Comparison With Filed 10-Qs, 15 Companies (task 2.6, December 17)
+
+Each company's latest Q1 10-Q (Q1 is the only quarter whose cash flow covers
+exactly three months). Method: a printed line matches a metric when it shows
+two of our numbers side by side (this quarter and the same quarter a year
+earlier; for balances the quarter end and the last year end), in either
+order or with one column between (J&J prints "% of sales"). Labels checked
+by eye; two second matches were coincidences (Deere "Expected return on plan
+assets", Nike "Stock options exercised"), so the first match is used.
+
+Results: 451 metrics matched; 895 golden values added (718 quarterly, 177
+year-end balances), 2,146 in total; 15 of 15 pass the gate; 83 of 83 answers
+unchanged. Year-end check without downloads: every annual balance against
+the 10-Q copies of the same date, 183 differ: 161 later restatements (same
+tag), 22 a different tag (I30).
+
+Not matched, as expected: values we calculate (gross profit for Amazon,
+Pfizer, Walmart; SG&A sums for Alphabet, Microsoft, Oracle; derived total
+liabilities; AT&T equity without minority owners), lease liabilities, most
+dividends per share (printed inside labels, e.g. Nike "$0.41 per share").
+
+Noted, not changed:
+- Pfizer dividends per share follow declaration dates (Q1 0, Q2 0.86, Q3 0):
+  correct as filed, misleading for "quarterly dividend" questions.
+- J&J short-term debt FY2025: 8,500M vs printed "Loans and notes payable"
+  8,495M.
+- AT&T inventory: quarterly values only; its 10-Ks do not tag it.
+- Exxon accounts payable uses "Trade payables" (a note line): the balance
+  sheet line also includes accrued liabilities, so trade payables fits the
+  metric better.
+- Not compared: derived Q4 values (no filing prints Q4), and Q2-Q3 cash flow
+  (10-Qs print year-to-date only).
 

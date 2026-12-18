@@ -221,6 +221,7 @@ tags = [
     "ShortTermInvestments",
     "MarketableSecuritiesCurrent",
     "AvailableForSaleSecuritiesDebtSecuritiesCurrent",
+    "OtherShortTermInvestments",  # Pfizer's balance-sheet line since FY2021 (I30); no other company uses it
 ]
 coverage_pct = 24.9
 

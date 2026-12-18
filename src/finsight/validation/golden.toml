@@ -490,15 +490,15 @@ source = "FY2024 10-K 0000034088-25-000010, line \"Trade payables\""
 cik = 34088
 metric = "accounts_receivable"
 fiscal_year = 2024
-millions = 35282
-source = "FY2024 10-K 0000034088-25-000010, line \"Trade, less reserves of $162 million and $170 million\""
+millions = 43681
+source = "FY2024 10-K 0000034088-25-000010, balance sheet line \"Notes and accounts receivable - net\" (corrected Dec 17: was a note line, I30)"
 
 [[value]]
 cik = 34088
 metric = "accounts_receivable"
 fiscal_year = 2023
-millions = 30296
-source = "FY2024 10-K 0000034088-25-000010, line \"Trade, less reserves of $162 million and $170 million\""
+millions = 38015
+source = "FY2024 10-K 0000034088-25-000010, balance sheet line \"Notes and accounts receivable - net\" (corrected Dec 17: was a note line, I30)"
 
 [[value]]
 cik = 34088
@@ -2055,15 +2055,15 @@ source = "FY2024 10-K 0000078003-25-000054, line \"Short-term borrowings, includ
 cik = 78003
 metric = "short_term_investments"
 fiscal_year = 2024
-millions = 10881
-source = "FY2024 10-K 0000078003-25-000054, line \"Available-for-sale debt securities\""
+millions = 19434
+source = "FY2024 10-K 0000078003-25-000054, balance sheet line \"Short-term investments\" (corrected Dec 17: was a note line, I30)"
 
 [[value]]
 cik = 78003
 metric = "short_term_investments"
 fiscal_year = 2023
-millions = 4400
-source = "FY2024 10-K 0000078003-25-000054, line \"Available-for-sale debt securities\""
+millions = 9837
+source = "FY2024 10-K 0000078003-25-000054, balance sheet line \"Short-term investments\" (corrected Dec 17: was a note line, I30)"
 
 [[value]]
 cik = 78003
@@ -8792,3 +8792,7012 @@ metric = "total_equity"
 fiscal_year = 2023
 millions = 1073
 source = "FY2024 10-K 0000950170-24-075605, line \"Total Oracle Corporation stockholders’ equity\""
+
+# --- Apple (CIK 320193): Q1 FY2026 10-Q 0000320193-26-000006, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 320193
+metric = "accounts_payable"
+fiscal_year = 2026
+quarter = 1
+millions = 70587
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Accounts payable\""
+
+[[value]]
+cik = 320193
+metric = "accounts_payable"
+fiscal_year = 2025
+millions = 69860
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Accounts payable\""
+
+[[value]]
+cik = 320193
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 39921
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 320193
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 39777
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 320193
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 2373
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Payments for acquisition of property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 320193
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 2940
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Payments for acquisition of property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 320193
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 45317
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 320193
+metric = "cash"
+fiscal_year = 2025
+millions = 35934
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 320193
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 74525
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total cost of sales\""
+
+[[value]]
+cik = 320193
+metric = "cost_of_revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 66025
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total cost of sales\""
+
+[[value]]
+cik = 320193
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 158104
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total current assets\""
+
+[[value]]
+cik = 320193
+metric = "current_assets"
+fiscal_year = 2025
+millions = 147957
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total current assets\""
+
+[[value]]
+cik = 320193
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 162367
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total current liabilities\""
+
+[[value]]
+cik = 320193
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 165631
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total current liabilities\""
+
+[[value]]
+cik = 320193
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 3214
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 320193
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 3080
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 320193
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 3921
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Payments for dividends and dividend equivalents\" (printed as a payment)"
+
+[[value]]
+cik = 320193
+metric = "dividends_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 3856
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Payments for dividends and dividend equivalents\" (printed as a payment)"
+
+[[value]]
+cik = 320193
+metric = "dividends_per_share"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.26
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Dividends and dividend equivalents declared per share or RSU\""
+
+[[value]]
+cik = 320193
+metric = "dividends_per_share"
+fiscal_year = 2025
+quarter = 1
+per_share = 0.25
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Dividends and dividend equivalents declared per share or RSU\""
+
+[[value]]
+cik = 320193
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.85
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Basic\""
+
+[[value]]
+cik = 320193
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 2.41
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Basic\""
+
+[[value]]
+cik = 320193
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.84
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Diluted\""
+
+[[value]]
+cik = 320193
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 2.40
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Diluted\""
+
+[[value]]
+cik = 320193
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -39656
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash used in financing activities\""
+
+[[value]]
+cik = 320193
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -39371
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash used in financing activities\""
+
+[[value]]
+cik = 320193
+metric = "gross_profit"
+fiscal_year = 2026
+quarter = 1
+millions = 69231
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Gross margin\""
+
+[[value]]
+cik = 320193
+metric = "gross_profit"
+fiscal_year = 2025
+quarter = 1
+millions = 58275
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Gross margin\""
+
+[[value]]
+cik = 320193
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 8905
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Provision for income taxes\""
+
+[[value]]
+cik = 320193
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 6254
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Provision for income taxes\""
+
+[[value]]
+cik = 320193
+metric = "inventory"
+fiscal_year = 2026
+quarter = 1
+millions = 5875
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Inventories\""
+
+[[value]]
+cik = 320193
+metric = "inventory"
+fiscal_year = 2025
+millions = 5718
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Inventories\""
+
+[[value]]
+cik = 320193
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -4886
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash generated by/(used in) investing activities\""
+
+[[value]]
+cik = 320193
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 9792
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash generated by/(used in) investing activities\""
+
+[[value]]
+cik = 320193
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 76685
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Term debt\""
+
+[[value]]
+cik = 320193
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 78328
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Term debt\""
+
+[[value]]
+cik = 320193
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 42097
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Net income\""
+
+[[value]]
+cik = 320193
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 36330
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Net income\""
+
+[[value]]
+cik = 320193
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 53925
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash generated by operating activities\""
+
+[[value]]
+cik = 320193
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 29935
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Cash generated by operating activities\""
+
+[[value]]
+cik = 320193
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 50852
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Operating income\""
+
+[[value]]
+cik = 320193
+metric = "operating_income"
+fiscal_year = 2025
+quarter = 1
+millions = 42832
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Operating income\""
+
+[[value]]
+cik = 320193
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 50159
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 320193
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 49834
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 320193
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 51002
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Income before provision for income taxes\""
+
+[[value]]
+cik = 320193
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 42584
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Income before provision for income taxes\""
+
+[[value]]
+cik = 320193
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 10887
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Research and development\""
+
+[[value]]
+cik = 320193
+metric = "r_and_d"
+fiscal_year = 2025
+quarter = 1
+millions = 8268
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Research and development\""
+
+[[value]]
+cik = 320193
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 143756
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total net sales\""
+
+[[value]]
+cik = 320193
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 124300
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total net sales\""
+
+[[value]]
+cik = 320193
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 7492
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 320193
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 7175
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 320193
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 24701
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 320193
+metric = "share_buybacks"
+fiscal_year = 2025
+quarter = 1
+millions = 23606
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 320193
+metric = "short_term_investments"
+fiscal_year = 2026
+quarter = 1
+millions = 21590
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Marketable securities\""
+
+[[value]]
+cik = 320193
+metric = "short_term_investments"
+fiscal_year = 2025
+millions = 18763
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Marketable securities\""
+
+[[value]]
+cik = 320193
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 3594
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Share-based compensation expense\""
+
+[[value]]
+cik = 320193
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 3286
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Share-based compensation expense\""
+
+[[value]]
+cik = 320193
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 379297
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total assets\""
+
+[[value]]
+cik = 320193
+metric = "total_assets"
+fiscal_year = 2025
+millions = 359241
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total assets\""
+
+[[value]]
+cik = 320193
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 88190
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total shareholders’ equity\""
+
+[[value]]
+cik = 320193
+metric = "total_equity"
+fiscal_year = 2025
+millions = 73733
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total shareholders’ equity\""
+
+[[value]]
+cik = 320193
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 291107
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total liabilities\""
+
+[[value]]
+cik = 320193
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 285508
+source = "Q1 FY2026 10-Q 0000320193-26-000006, line \"Total liabilities\""
+
+# --- Amazon (CIK 1018724): Q1 FY2026 10-Q 0001018724-26-000014, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 1018724
+metric = "accounts_payable"
+fiscal_year = 2026
+quarter = 1
+millions = 124749
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Accounts payable\""
+
+[[value]]
+cik = 1018724
+metric = "accounts_payable"
+fiscal_year = 2025
+millions = 121909
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Accounts payable\""
+
+[[value]]
+cik = 1018724
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 75532
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Accounts receivable, net and other\""
+
+[[value]]
+cik = 1018724
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 67729
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Accounts receivable, net and other\""
+
+[[value]]
+cik = 1018724
+metric = "acquisitions_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 15408
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Acquisitions, net of cash acquired, non-marketable investments, and other, net\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "acquisitions_paid"
+fiscal_year = 2025
+quarter = 1
+millions = -48
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Acquisitions, net of cash acquired, non-marketable investments, and other, net\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 44203
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Purchases of property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 25019
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Purchases of property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 101816
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1018724
+metric = "cash"
+fiscal_year = 2025
+millions = 86810
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1018724
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 87463
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Cost of sales\""
+
+[[value]]
+cik = 1018724
+metric = "cost_of_revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 76976
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Cost of sales\""
+
+[[value]]
+cik = 1018724
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 255155
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total current assets\""
+
+[[value]]
+cik = 1018724
+metric = "current_assets"
+fiscal_year = 2025
+millions = 229083
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total current assets\""
+
+[[value]]
+cik = 1018724
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 216756
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total current liabilities\""
+
+[[value]]
+cik = 1018724
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 218005
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total current liabilities\""
+
+[[value]]
+cik = 1018724
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 18945
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Depreciation and amortization of property and equipment and capitalized content \""
+
+[[value]]
+cik = 1018724
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 14262
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Depreciation and amortization of property and equipment and capitalized content \""
+
+[[value]]
+cik = 1018724
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.82
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Basic earnings per share\""
+
+[[value]]
+cik = 1018724
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 1.62
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Basic earnings per share\""
+
+[[value]]
+cik = 1018724
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.78
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Diluted earnings per share\""
+
+[[value]]
+cik = 1018724
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 1.59
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Diluted earnings per share\""
+
+[[value]]
+cik = 1018724
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 52767
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net cash provided by (used in) financing activities\""
+
+[[value]]
+cik = 1018724
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -47
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net cash provided by (used in) financing activities\""
+
+[[value]]
+cik = 1018724
+metric = "goodwill"
+fiscal_year = 2026
+quarter = 1
+millions = 23449
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Goodwill\""
+
+[[value]]
+cik = 1018724
+metric = "goodwill"
+fiscal_year = 2025
+millions = 23273
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Goodwill\""
+
+[[value]]
+cik = 1018724
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 9560
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Provision for income taxes\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 4553
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Provision for income taxes\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 800
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 541
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 1018724
+metric = "inventory"
+fiscal_year = 2026
+quarter = 1
+millions = 36534
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Inventories\""
+
+[[value]]
+cik = 1018724
+metric = "inventory"
+fiscal_year = 2025
+millions = 38325
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Inventories\""
+
+[[value]]
+cik = 1018724
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -64212
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net cash provided by (used in) investing activities\""
+
+[[value]]
+cik = 1018724
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -29803
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net cash provided by (used in) investing activities\""
+
+[[value]]
+cik = 1018724
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 119074
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Long-term debt\""
+
+[[value]]
+cik = 1018724
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 65648
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Long-term debt\""
+
+[[value]]
+cik = 1018724
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 30255
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net income\""
+
+[[value]]
+cik = 1018724
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 17127
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net income\""
+
+[[value]]
+cik = 1018724
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 26032
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net cash provided by (used in) operating activities\""
+
+[[value]]
+cik = 1018724
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 17015
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Net cash provided by (used in) operating activities\""
+
+[[value]]
+cik = 1018724
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 23852
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Operating income\""
+
+[[value]]
+cik = 1018724
+metric = "operating_income"
+fiscal_year = 2025
+quarter = 1
+millions = 18405
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Operating income\""
+
+[[value]]
+cik = 1018724
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 397458
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Property and equipment, net\""
+
+[[value]]
+cik = 1018724
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 357025
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Property and equipment, net\""
+
+[[value]]
+cik = 1018724
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 39834
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Income before income taxes\""
+
+[[value]]
+cik = 1018724
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 21679
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Income before income taxes\""
+
+[[value]]
+cik = 1018724
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 181519
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total net sales\""
+
+[[value]]
+cik = 1018724
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 155667
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total net sales\""
+
+[[value]]
+cik = 1018724
+metric = "short_term_investments"
+fiscal_year = 2026
+quarter = 1
+millions = 41273
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Marketable securities\""
+
+[[value]]
+cik = 1018724
+metric = "short_term_investments"
+fiscal_year = 2025
+millions = 36219
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Marketable securities\""
+
+[[value]]
+cik = 1018724
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 4032
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Stock-based compensation\""
+
+[[value]]
+cik = 1018724
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 3689
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Stock-based compensation\""
+
+[[value]]
+cik = 1018724
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 916630
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total assets\""
+
+[[value]]
+cik = 1018724
+metric = "total_assets"
+fiscal_year = 2025
+millions = 818042
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total assets\""
+
+[[value]]
+cik = 1018724
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 441914
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total stockholders’ equity\""
+
+[[value]]
+cik = 1018724
+metric = "total_equity"
+fiscal_year = 2025
+millions = 411065
+source = "Q1 FY2026 10-Q 0001018724-26-000014, line \"Total stockholders’ equity\""
+
+# --- Costco (CIK 909832): Q1 FY2026 10-Q 0000909832-25-000169, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 909832
+metric = "accounts_payable"
+fiscal_year = 2026
+quarter = 1
+millions = 23513
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Accounts payable\""
+
+[[value]]
+cik = 909832
+metric = "accounts_payable"
+fiscal_year = 2025
+millions = 19783
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Accounts payable\""
+
+[[value]]
+cik = 909832
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 3231
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Receivables, net\""
+
+[[value]]
+cik = 909832
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 3203
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Receivables, net\""
+
+[[value]]
+cik = 909832
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 1526
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Additions to property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 1264
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Additions to property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 16217
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 909832
+metric = "cash"
+fiscal_year = 2025
+millions = 14161
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 909832
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 58510
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Merchandise costs\""
+
+[[value]]
+cik = 909832
+metric = "cost_of_revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 54109
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Merchandise costs\""
+
+[[value]]
+cik = 909832
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 43411
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Total current assets\""
+
+[[value]]
+cik = 909832
+metric = "current_assets"
+fiscal_year = 2025
+millions = 38380
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Total current assets\""
+
+[[value]]
+cik = 909832
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 41805
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Total current liabilities\""
+
+[[value]]
+cik = 909832
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 37108
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Total current liabilities\""
+
+[[value]]
+cik = 909832
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 597
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 909832
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 548
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 909832
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 577
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Cash dividend payments\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "dividends_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 515
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Cash dividend payments\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 4.51
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Basic\""
+
+[[value]]
+cik = 909832
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 4.05
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Basic\""
+
+[[value]]
+cik = 909832
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 4.50
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Diluted\""
+
+[[value]]
+cik = 909832
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 4.04
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Diluted\""
+
+[[value]]
+cik = 909832
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -1167
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Net cash used in financing activities\""
+
+[[value]]
+cik = 909832
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -1193
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Net cash used in financing activities\""
+
+[[value]]
+cik = 909832
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 582
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Provision for income taxes\""
+
+[[value]]
+cik = 909832
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 508
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Provision for income taxes\""
+
+[[value]]
+cik = 909832
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 35
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 37
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "inventory"
+fiscal_year = 2026
+quarter = 1
+millions = 21141
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Merchandise inventories\""
+
+[[value]]
+cik = 909832
+metric = "inventory"
+fiscal_year = 2025
+millions = 18116
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Merchandise inventories\""
+
+[[value]]
+cik = 909832
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -1398
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 909832
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -985
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 909832
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 5666
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Long-term debt, excluding current portion\""
+
+[[value]]
+cik = 909832
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 5713
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Long-term debt, excluding current portion\""
+
+[[value]]
+cik = 909832
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 2001
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"NET INCOME\""
+
+[[value]]
+cik = 909832
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 1798
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"NET INCOME\""
+
+[[value]]
+cik = 909832
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 4688
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 909832
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 3260
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 909832
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 2463
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Operating income\""
+
+[[value]]
+cik = 909832
+metric = "operating_income"
+fiscal_year = 2025
+quarter = 1
+millions = 2196
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Operating income\""
+
+[[value]]
+cik = 909832
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 32616
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Property and equipment, net\""
+
+[[value]]
+cik = 909832
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 31909
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Property and equipment, net\""
+
+[[value]]
+cik = 909832
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 67307
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Total revenue\""
+
+[[value]]
+cik = 909832
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 62151
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Total revenue\""
+
+[[value]]
+cik = 909832
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 6334
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 909832
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 5846
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 909832
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 210
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "share_buybacks"
+fiscal_year = 2025
+quarter = 1
+millions = 207
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 909832
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 70
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Less current portion(1)\""
+
+[[value]]
+cik = 909832
+metric = "short_term_debt"
+fiscal_year = 2025
+millions = 75
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Less current portion(1)\""
+
+[[value]]
+cik = 909832
+metric = "short_term_investments"
+fiscal_year = 2026
+quarter = 1
+millions = 966
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Short-term investments\""
+
+[[value]]
+cik = 909832
+metric = "short_term_investments"
+fiscal_year = 2025
+millions = 1123
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Short-term investments\""
+
+[[value]]
+cik = 909832
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 486
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Stock-based compensation\""
+
+[[value]]
+cik = 909832
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 463
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"Stock-based compensation\""
+
+[[value]]
+cik = 909832
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 82790
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"TOTAL ASSETS\""
+
+[[value]]
+cik = 909832
+metric = "total_assets"
+fiscal_year = 2025
+millions = 77099
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"TOTAL ASSETS\""
+
+[[value]]
+cik = 909832
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 30303
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"TOTAL EQUITY\""
+
+[[value]]
+cik = 909832
+metric = "total_equity"
+fiscal_year = 2025
+millions = 29164
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"TOTAL EQUITY\""
+
+[[value]]
+cik = 909832
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 52487
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"TOTAL LIABILITIES\""
+
+[[value]]
+cik = 909832
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 47935
+source = "Q1 FY2026 10-Q 0000909832-25-000169, line \"TOTAL LIABILITIES\""
+
+# --- Deere (CIK 315189): Q1 FY2026 10-Q 0001104659-26-020158, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 315189
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 5993
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Trade accounts and notes receivable – net\""
+
+[[value]]
+cik = 315189
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 5317
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Trade accounts and notes receivable – net\""
+
+[[value]]
+cik = 315189
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 256
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Purchases of property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 315189
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 352
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Purchases of property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 315189
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 6798
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 315189
+metric = "cash"
+fiscal_year = 2025
+millions = 8276
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 315189
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 590
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 315189
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 549
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 315189
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 441
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 315189
+metric = "dividends_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 403
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 315189
+metric = "dividends_per_share"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.62
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Dividends declared\""
+
+[[value]]
+cik = 315189
+metric = "dividends_per_share"
+fiscal_year = 2025
+quarter = 1
+per_share = 1.62
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Dividends declared\""
+
+[[value]]
+cik = 315189
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.43
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Basic\""
+
+[[value]]
+cik = 315189
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 3.20
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Basic\""
+
+[[value]]
+cik = 315189
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.42
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Diluted\""
+
+[[value]]
+cik = 315189
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 3.19
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Diluted\""
+
+[[value]]
+cik = 315189
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -2490
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net cash used for financing activities\""
+
+[[value]]
+cik = 315189
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -923
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net cash used for financing activities\""
+
+[[value]]
+cik = 315189
+metric = "goodwill"
+fiscal_year = 2026
+quarter = 1
+millions = 4280
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Goodwill\""
+
+[[value]]
+cik = 315189
+metric = "goodwill"
+fiscal_year = 2025
+millions = 4188
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Goodwill\""
+
+[[value]]
+cik = 315189
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 196
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Provision for income taxes\""
+
+[[value]]
+cik = 315189
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 27
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Provision for income taxes\""
+
+[[value]]
+cik = 315189
+metric = "intangible_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 880
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Other intangible assets – net\""
+
+[[value]]
+cik = 315189
+metric = "intangible_assets"
+fiscal_year = 2025
+millions = 892
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Other intangible assets – net\""
+
+[[value]]
+cik = 315189
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 719
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Interest expense\""
+
+[[value]]
+cik = 315189
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 829
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Interest expense\""
+
+[[value]]
+cik = 315189
+metric = "inventory"
+fiscal_year = 2026
+quarter = 1
+millions = 8286
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Inventories\""
+
+[[value]]
+cik = 315189
+metric = "inventory"
+fiscal_year = 2025
+millions = 7406
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Inventories\""
+
+[[value]]
+cik = 315189
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 1822
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net cash provided by investing activities\""
+
+[[value]]
+cik = 315189
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 1416
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net cash provided by investing activities\""
+
+[[value]]
+cik = 315189
+metric = "lease_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 320
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Operating lease liabilities\""
+
+[[value]]
+cik = 315189
+metric = "lease_liabilities"
+fiscal_year = 2025
+millions = 314
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Operating lease liabilities\""
+
+[[value]]
+cik = 315189
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 656
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net Income Attributable to Deere & Company\""
+
+[[value]]
+cik = 315189
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 869
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net Income Attributable to Deere & Company\""
+
+[[value]]
+cik = 315189
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -890
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net cash used for operating activities\""
+
+[[value]]
+cik = 315189
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -1132
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Net cash used for operating activities\""
+
+[[value]]
+cik = 315189
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 836
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Income of Consolidated Group before Income Taxes\""
+
+[[value]]
+cik = 315189
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 895
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Income of Consolidated Group before Income Taxes\""
+
+[[value]]
+cik = 315189
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 554
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Research and development expenses\""
+
+[[value]]
+cik = 315189
+metric = "r_and_d"
+fiscal_year = 2025
+quarter = 1
+millions = 526
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Research and development expenses\""
+
+[[value]]
+cik = 315189
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 9611
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total\""
+
+[[value]]
+cik = 315189
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 8508
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total\""
+
+[[value]]
+cik = 315189
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 972
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Selling, administrative and general expenses\""
+
+[[value]]
+cik = 315189
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 972
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Selling, administrative and general expenses\""
+
+[[value]]
+cik = 315189
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 302
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 315189
+metric = "share_buybacks"
+fiscal_year = 2025
+quarter = 1
+millions = 441
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 315189
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 14392
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Short-term borrowings\""
+
+[[value]]
+cik = 315189
+metric = "short_term_debt"
+fiscal_year = 2025
+millions = 13796
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Short-term borrowings\""
+
+[[value]]
+cik = 315189
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 41
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Share-based compensation expense\""
+
+[[value]]
+cik = 315189
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 28
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Share-based compensation expense\""
+
+[[value]]
+cik = 315189
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 103436
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total Assets\""
+
+[[value]]
+cik = 315189
+metric = "total_assets"
+fiscal_year = 2025
+millions = 105996
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total Assets\""
+
+[[value]]
+cik = 315189
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 26300
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total Deere & Company stockholders’ equity\""
+
+[[value]]
+cik = 315189
+metric = "total_equity"
+fiscal_year = 2025
+millions = 25950
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total Deere & Company stockholders’ equity\""
+
+[[value]]
+cik = 315189
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 77079
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total liabilities\""
+
+[[value]]
+cik = 315189
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 79989
+source = "Q1 FY2026 10-Q 0001104659-26-020158, line \"Total liabilities\""
+
+# --- Alphabet (CIK 1652044): Q1 FY2026 10-Q 0001652044-26-000048, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 1652044
+metric = "accounts_payable"
+fiscal_year = 2026
+quarter = 1
+millions = 16852
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Accounts payable\""
+
+[[value]]
+cik = 1652044
+metric = "accounts_payable"
+fiscal_year = 2025
+millions = 12200
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Accounts payable\""
+
+[[value]]
+cik = 1652044
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 62999
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 1652044
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 62886
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 1652044
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 35674
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Purchases of property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 17197
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Purchases of property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 38063
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1652044
+metric = "cash"
+fiscal_year = 2025
+millions = 30708
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1652044
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 41271
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Cost of revenues\""
+
+[[value]]
+cik = 1652044
+metric = "cost_of_revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 36361
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Cost of revenues\""
+
+[[value]]
+cik = 1652044
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 213753
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total current assets\""
+
+[[value]]
+cik = 1652044
+metric = "current_assets"
+fiscal_year = 2025
+millions = 206038
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total current assets\""
+
+[[value]]
+cik = 1652044
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 111188
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total current liabilities\""
+
+[[value]]
+cik = 1652044
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 102745
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total current liabilities\""
+
+[[value]]
+cik = 1652044
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 2542
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Dividend payments\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "dividends_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 2434
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Dividend payments\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 5.17
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Basic net income per share (Note 12)\""
+
+[[value]]
+cik = 1652044
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 2.84
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Basic net income per share (Note 12)\""
+
+[[value]]
+cik = 1652044
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 5.11
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Diluted net income per share (Note 12)\""
+
+[[value]]
+cik = 1652044
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 2.81
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Diluted net income per share (Note 12)\""
+
+[[value]]
+cik = 1652044
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 25077
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net cash provided by (used in) financing activities\""
+
+[[value]]
+cik = 1652044
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -20201
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net cash provided by (used in) financing activities\""
+
+[[value]]
+cik = 1652044
+metric = "goodwill"
+fiscal_year = 2026
+quarter = 1
+millions = 57774
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Goodwill\""
+
+[[value]]
+cik = 1652044
+metric = "goodwill"
+fiscal_year = 2025
+millions = 33380
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Goodwill\""
+
+[[value]]
+cik = 1652044
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 14834
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Provision for income taxes\""
+
+[[value]]
+cik = 1652044
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 7249
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Provision for income taxes\""
+
+[[value]]
+cik = 1652044
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 533
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Interest expense(1)\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 34
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Interest expense(1)\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -63389
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 1652044
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -16194
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 1652044
+metric = "lease_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 16161
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total operating lease liabilities\""
+
+[[value]]
+cik = 1652044
+metric = "lease_liabilities"
+fiscal_year = 2025
+millions = 15954
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total operating lease liabilities\""
+
+[[value]]
+cik = 1652044
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 77501
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Long-term debt\""
+
+[[value]]
+cik = 1652044
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 46547
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Long-term debt\""
+
+[[value]]
+cik = 1652044
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 62578
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net income\""
+
+[[value]]
+cik = 1652044
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 34540
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net income\""
+
+[[value]]
+cik = 1652044
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 45790
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 1652044
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 36150
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 1652044
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 39696
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Income from operations\""
+
+[[value]]
+cik = 1652044
+metric = "operating_income"
+fiscal_year = 2025
+quarter = 1
+millions = 30606
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Income from operations\""
+
+[[value]]
+cik = 1652044
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 281020
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Property and equipment, net\""
+
+[[value]]
+cik = 1652044
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 246597
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Property and equipment, net\""
+
+[[value]]
+cik = 1652044
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 77412
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Income before income taxes\""
+
+[[value]]
+cik = 1652044
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 41789
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Income before income taxes\""
+
+[[value]]
+cik = 1652044
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 17032
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Research and development\""
+
+[[value]]
+cik = 1652044
+metric = "r_and_d"
+fiscal_year = 2025
+quarter = 1
+millions = 13556
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Research and development\""
+
+[[value]]
+cik = 1652044
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 109896
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Revenues\""
+
+[[value]]
+cik = 1652044
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 90234
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Revenues\""
+
+[[value]]
+cik = 1652044
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 0
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Repurchases of stock\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "share_buybacks"
+fiscal_year = 2025
+quarter = 1
+millions = 15068
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Repurchases of stock\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 1998
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Less: current portion of long-term notes(3)\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "short_term_debt"
+fiscal_year = 2025
+millions = 1996
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Less: current portion of long-term notes(3)\" (printed as a payment)"
+
+[[value]]
+cik = 1652044
+metric = "short_term_investments"
+fiscal_year = 2026
+quarter = 1
+millions = 88777
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Marketable securities\""
+
+[[value]]
+cik = 1652044
+metric = "short_term_investments"
+fiscal_year = 2025
+millions = 96135
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Marketable securities\""
+
+[[value]]
+cik = 1652044
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 6751
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Stock-based compensation expense\""
+
+[[value]]
+cik = 1652044
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 5516
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Stock-based compensation expense\""
+
+[[value]]
+cik = 1652044
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 703919
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total assets\""
+
+[[value]]
+cik = 1652044
+metric = "total_assets"
+fiscal_year = 2025
+millions = 595281
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total assets\""
+
+[[value]]
+cik = 1652044
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 478746
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total stockholders’ equity\""
+
+[[value]]
+cik = 1652044
+metric = "total_equity"
+fiscal_year = 2025
+millions = 415265
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total stockholders’ equity\""
+
+[[value]]
+cik = 1652044
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 225173
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total liabilities\""
+
+[[value]]
+cik = 1652044
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 180016
+source = "Q1 FY2026 10-Q 0001652044-26-000048, line \"Total liabilities\""
+
+# --- IBM (CIK 51143): Q1 FY2026 10-Q 0000051143-26-000038, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 51143
+metric = "accounts_payable"
+fiscal_year = 2026
+quarter = 1
+millions = 4039
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Accounts payable\""
+
+[[value]]
+cik = 51143
+metric = "accounts_payable"
+fiscal_year = 2025
+millions = 4756
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Accounts payable\""
+
+[[value]]
+cik = 51143
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 6493
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Notes and accounts receivable — trade (net of allowances of $102 in 2026 and $99\""
+
+[[value]]
+cik = 51143
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 8112
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Notes and accounts receivable — trade (net of allowances of $102 in 2026 and $99\""
+
+[[value]]
+cik = 51143
+metric = "acquisitions_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 10465
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Acquisition of businesses, net of cash acquired\" (printed as a payment)"
+
+[[value]]
+cik = 51143
+metric = "acquisitions_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 7098
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Acquisition of businesses, net of cash acquired\" (printed as a payment)"
+
+[[value]]
+cik = 51143
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 232
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Payments for property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 51143
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 244
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Payments for property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 51143
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 10819
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 51143
+metric = "cash"
+fiscal_year = 2025
+millions = 13587
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 51143
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 6968
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total cost\""
+
+[[value]]
+cik = 51143
+metric = "cost_of_revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 6510
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total cost\""
+
+[[value]]
+cik = 51143
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 31914
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total current assets\""
+
+[[value]]
+cik = 51143
+metric = "current_assets"
+fiscal_year = 2025
+millions = 36944
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total current assets\""
+
+[[value]]
+cik = 51143
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 40101
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total current liabilities\""
+
+[[value]]
+cik = 51143
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 38658
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total current liabilities\""
+
+[[value]]
+cik = 51143
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 1576
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Cash dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 51143
+metric = "dividends_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 1549
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Cash dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 51143
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.30
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Continuing operations\""
+
+[[value]]
+cik = 51143
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 1.14
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Continuing operations\""
+
+[[value]]
+cik = 51143
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.28
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Earnings per share from continuing operations - assuming dilution\""
+
+[[value]]
+cik = 51143
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 1.12
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Earnings per share from continuing operations - assuming dilution\""
+
+[[value]]
+cik = 51143
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 2719
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net cash provided by/(used in) financing activities\""
+
+[[value]]
+cik = 51143
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 5443
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net cash provided by/(used in) financing activities\""
+
+[[value]]
+cik = 51143
+metric = "goodwill"
+fiscal_year = 2026
+quarter = 1
+millions = 74709
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Goodwill\""
+
+[[value]]
+cik = 51143
+metric = "goodwill"
+fiscal_year = 2025
+millions = 67717
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Goodwill\""
+
+[[value]]
+cik = 51143
+metric = "gross_profit"
+fiscal_year = 2026
+quarter = 1
+millions = 8950
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Gross profit\""
+
+[[value]]
+cik = 51143
+metric = "gross_profit"
+fiscal_year = 2025
+quarter = 1
+millions = 8031
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Gross profit\""
+
+[[value]]
+cik = 51143
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 172
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Provision for/(benefit from) income taxes\""
+
+[[value]]
+cik = 51143
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 103
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Provision for/(benefit from) income taxes\""
+
+[[value]]
+cik = 51143
+metric = "intangible_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 14624
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Intangible assets — net\""
+
+[[value]]
+cik = 51143
+metric = "intangible_assets"
+fiscal_year = 2025
+millions = 11391
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Intangible assets — net\""
+
+[[value]]
+cik = 51143
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 473
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Interest expense\""
+
+[[value]]
+cik = 51143
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 455
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Interest expense\""
+
+[[value]]
+cik = 51143
+metric = "inventory"
+fiscal_year = 2026
+quarter = 1
+millions = 1476
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total inventory\""
+
+[[value]]
+cik = 51143
+metric = "inventory"
+fiscal_year = 2025
+millions = 1220
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total inventory\""
+
+[[value]]
+cik = 51143
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -10489
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net cash provided by/(used in) investing activities\""
+
+[[value]]
+cik = 51143
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -12979
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net cash provided by/(used in) investing activities\""
+
+[[value]]
+cik = 51143
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 57706
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Long-term debt\""
+
+[[value]]
+cik = 51143
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 54836
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Long-term debt\""
+
+[[value]]
+cik = 51143
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 1216
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net income\""
+
+[[value]]
+cik = 51143
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 1055
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net income\""
+
+[[value]]
+cik = 51143
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 5169
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 51143
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 4370
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 51143
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 5781
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Property, plant and equipment — net\""
+
+[[value]]
+cik = 51143
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 5899
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Property, plant and equipment — net\""
+
+[[value]]
+cik = 51143
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 1387
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Income from continuing operations before income taxes\""
+
+[[value]]
+cik = 51143
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 1158
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Income from continuing operations before income taxes\""
+
+[[value]]
+cik = 51143
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 2173
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Research and development\""
+
+[[value]]
+cik = 51143
+metric = "r_and_d"
+fiscal_year = 2025
+quarter = 1
+millions = 1950
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Research and development\""
+
+[[value]]
+cik = 51143
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 15917
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total revenue\""
+
+[[value]]
+cik = 51143
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 14541
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total revenue\""
+
+[[value]]
+cik = 51143
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 5089
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 51143
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 4886
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 51143
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 8655
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Short-term debt\""
+
+[[value]]
+cik = 51143
+metric = "short_term_debt"
+fiscal_year = 2025
+millions = 6424
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Short-term debt\""
+
+[[value]]
+cik = 51143
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 506
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Stock-based compensation\""
+
+[[value]]
+cik = 51143
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 401
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Stock-based compensation\""
+
+[[value]]
+cik = 51143
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 156229
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total assets\""
+
+[[value]]
+cik = 51143
+metric = "total_assets"
+fiscal_year = 2025
+millions = 151880
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total assets\""
+
+[[value]]
+cik = 51143
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 32974
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total IBM stockholders’ equity\""
+
+[[value]]
+cik = 51143
+metric = "total_equity"
+fiscal_year = 2025
+millions = 32648
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total IBM stockholders’ equity\""
+
+[[value]]
+cik = 51143
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 123174
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total liabilities\""
+
+[[value]]
+cik = 51143
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 119139
+source = "Q1 FY2026 10-Q 0000051143-26-000038, line \"Total liabilities\""
+
+# --- Johnson & Johnson (CIK 200406): Q1 FY2026 10-Q 0000200406-26-000087, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 200406
+metric = "accounts_payable"
+fiscal_year = 2026
+quarter = 1
+millions = 10460
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Accounts payable\""
+
+[[value]]
+cik = 200406
+metric = "accounts_payable"
+fiscal_year = 2025
+millions = 11991
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Accounts payable\""
+
+[[value]]
+cik = 200406
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 17721
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Accounts receivable, trade, less allowances $174 (2025, $183)\""
+
+[[value]]
+cik = 200406
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 17178
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Accounts receivable, trade, less allowances $174 (2025, $183)\""
+
+[[value]]
+cik = 200406
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 1049
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Additions to property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 200406
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 795
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Additions to property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 200406
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 21688
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Cash and cash equivalents (Note 4)\""
+
+[[value]]
+cik = 200406
+metric = "cash"
+fiscal_year = 2025
+millions = 19709
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Cash and cash equivalents (Note 4)\""
+
+[[value]]
+cik = 200406
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 8106
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Cost of products sold\""
+
+[[value]]
+cik = 200406
+metric = "cost_of_revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 7357
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Cost of products sold\""
+
+[[value]]
+cik = 200406
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 59173
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total current assets\""
+
+[[value]]
+cik = 200406
+metric = "current_assets"
+fiscal_year = 2025
+millions = 55624
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total current assets\""
+
+[[value]]
+cik = 200406
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 57716
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total current liabilities\""
+
+[[value]]
+cik = 200406
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 54126
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total current liabilities\""
+
+[[value]]
+cik = 200406
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 2004
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Depreciation and amortization of property and intangibles\""
+
+[[value]]
+cik = 200406
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 1772
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Depreciation and amortization of property and intangibles\""
+
+[[value]]
+cik = 200406
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.17
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Basic\""
+
+[[value]]
+cik = 200406
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 4.57
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Basic\""
+
+[[value]]
+cik = 200406
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 2.14
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Diluted\""
+
+[[value]]
+cik = 200406
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 4.54
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Diluted\""
+
+[[value]]
+cik = 200406
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 530
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net cash from financing activities\""
+
+[[value]]
+cik = 200406
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 10422
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net cash from financing activities\""
+
+[[value]]
+cik = 200406
+metric = "goodwill"
+fiscal_year = 2026
+quarter = 1
+millions = 48558
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Goodwill (Note 3)\""
+
+[[value]]
+cik = 200406
+metric = "goodwill"
+fiscal_year = 2025
+millions = 48772
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Goodwill (Note 3)\""
+
+[[value]]
+cik = 200406
+metric = "gross_profit"
+fiscal_year = 2026
+quarter = 1
+millions = 15956
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Gross profit\""
+
+[[value]]
+cik = 200406
+metric = "gross_profit"
+fiscal_year = 2025
+quarter = 1
+millions = 14536
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Gross profit\""
+
+[[value]]
+cik = 200406
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 755
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Provision for taxes on income (Note 5)\""
+
+[[value]]
+cik = 200406
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 2632
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Provision for taxes on income (Note 5)\""
+
+[[value]]
+cik = 200406
+metric = "intangible_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 49061
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Intangible assets, net (Note 3)\""
+
+[[value]]
+cik = 200406
+metric = "intangible_assets"
+fiscal_year = 2025
+millions = 50403
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Intangible assets, net (Note 3)\""
+
+[[value]]
+cik = 200406
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 272
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Interest expense, net of portion capitalized\""
+
+[[value]]
+cik = 200406
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 204
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Interest expense, net of portion capitalized\""
+
+[[value]]
+cik = 200406
+metric = "inventory"
+fiscal_year = 2026
+quarter = 1
+millions = 14583
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Inventories (Note 2)\""
+
+[[value]]
+cik = 200406
+metric = "inventory"
+fiscal_year = 2025
+millions = 14191
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Inventories (Note 2)\""
+
+[[value]]
+cik = 200406
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -1040
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net cash used for investing activities\""
+
+[[value]]
+cik = 200406
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -297
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net cash used for investing activities\""
+
+[[value]]
+cik = 200406
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 37527
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Long-term debt (Note 4)\""
+
+[[value]]
+cik = 200406
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 39438
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Long-term debt (Note 4)\""
+
+[[value]]
+cik = 200406
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 5235
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net earnings\""
+
+[[value]]
+cik = 200406
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 10999
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net earnings\""
+
+[[value]]
+cik = 200406
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 2514
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net cash flows from operating activities\""
+
+[[value]]
+cik = 200406
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 4174
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Net cash flows from operating activities\""
+
+[[value]]
+cik = 200406
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 23270
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 200406
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 23169
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 200406
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 5990
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Earnings before provision for taxes on income\""
+
+[[value]]
+cik = 200406
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 13631
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Earnings before provision for taxes on income\""
+
+[[value]]
+cik = 200406
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 3527
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Research and development expense\""
+
+[[value]]
+cik = 200406
+metric = "r_and_d"
+fiscal_year = 2025
+quarter = 1
+millions = 3225
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Research and development expense\""
+
+[[value]]
+cik = 200406
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 24062
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Sales to customers (Note 9)\""
+
+[[value]]
+cik = 200406
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 21893
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Sales to customers (Note 9)\""
+
+[[value]]
+cik = 200406
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 6034
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Selling, marketing and administrative expenses\""
+
+[[value]]
+cik = 200406
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 5112
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Selling, marketing and administrative expenses\""
+
+[[value]]
+cik = 200406
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 4028
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Repurchase of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 200406
+metric = "share_buybacks"
+fiscal_year = 2025
+quarter = 1
+millions = 2127
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Repurchase of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 200406
+metric = "short_term_investments"
+fiscal_year = 2026
+quarter = 1
+millions = 363
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Marketable securities\""
+
+[[value]]
+cik = 200406
+metric = "short_term_investments"
+fiscal_year = 2025
+millions = 393
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Marketable securities\""
+
+[[value]]
+cik = 200406
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 300
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Stock based compensation\""
+
+[[value]]
+cik = 200406
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 288
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Stock based compensation\""
+
+[[value]]
+cik = 200406
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 200894
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total assets\""
+
+[[value]]
+cik = 200406
+metric = "total_assets"
+fiscal_year = 2025
+millions = 199210
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total assets\""
+
+[[value]]
+cik = 200406
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 81186
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total shareholders’ equity\""
+
+[[value]]
+cik = 200406
+metric = "total_equity"
+fiscal_year = 2025
+millions = 81544
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total shareholders’ equity\""
+
+[[value]]
+cik = 200406
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 119708
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total liabilities\""
+
+[[value]]
+cik = 200406
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 117666
+source = "Q1 FY2026 10-Q 0000200406-26-000087, line \"Total liabilities\""
+
+# --- Microsoft (CIK 789019): Q1 FY2027 10-Q 0001193125-26-436133, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 789019
+metric = "accounts_payable"
+fiscal_year = 2027
+quarter = 1
+millions = 42625
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Accounts payable\""
+
+[[value]]
+cik = 789019
+metric = "accounts_payable"
+fiscal_year = 2026
+millions = 42416
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Accounts payable\""
+
+[[value]]
+cik = 789019
+metric = "accounts_receivable"
+fiscal_year = 2027
+quarter = 1
+millions = 62084
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Accounts receivable, net of allowance for doubtful accounts of $728 and $1,040\""
+
+[[value]]
+cik = 789019
+metric = "accounts_receivable"
+fiscal_year = 2026
+millions = 80876
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Accounts receivable, net of allowance for doubtful accounts of $728 and $1,040\""
+
+[[value]]
+cik = 789019
+metric = "capex"
+fiscal_year = 2027
+quarter = 1
+millions = 39367
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Additions to property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 19394
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Additions to property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "cash"
+fiscal_year = 2027
+quarter = 1
+millions = 20281
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 789019
+metric = "cost_of_revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 29720
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total cost of revenue\""
+
+[[value]]
+cik = 789019
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 24043
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total cost of revenue\""
+
+[[value]]
+cik = 789019
+metric = "current_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 186137
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total current assets\""
+
+[[value]]
+cik = 789019
+metric = "current_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 151968
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total current liabilities\""
+
+[[value]]
+cik = 789019
+metric = "current_liabilities"
+fiscal_year = 2026
+millions = 168825
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total current liabilities\""
+
+[[value]]
+cik = 789019
+metric = "dividends_paid"
+fiscal_year = 2027
+quarter = 1
+millions = 6757
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Common stock cash dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 6169
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Common stock cash dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "dividends_per_share"
+fiscal_year = 2027
+quarter = 1
+per_share = 0.98
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Cash dividends declared per common share\""
+
+[[value]]
+cik = 789019
+metric = "dividends_per_share"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.91
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Cash dividends declared per common share\""
+
+[[value]]
+cik = 789019
+metric = "eps_basic"
+fiscal_year = 2027
+quarter = 1
+per_share = 4.93
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Basic\""
+
+[[value]]
+cik = 789019
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 3.73
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Basic\""
+
+[[value]]
+cik = 789019
+metric = "eps_diluted"
+fiscal_year = 2027
+quarter = 1
+per_share = 4.92
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Diluted\""
+
+[[value]]
+cik = 789019
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 3.72
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Diluted\""
+
+[[value]]
+cik = 789019
+metric = "financing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -16640
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net cash used in financing\""
+
+[[value]]
+cik = 789019
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -11799
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net cash used in financing\""
+
+[[value]]
+cik = 789019
+metric = "goodwill"
+fiscal_year = 2027
+quarter = 1
+millions = 119646
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Goodwill\""
+
+[[value]]
+cik = 789019
+metric = "gross_profit"
+fiscal_year = 2027
+quarter = 1
+millions = 62559
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Gross margin\""
+
+[[value]]
+cik = 789019
+metric = "gross_profit"
+fiscal_year = 2026
+quarter = 1
+millions = 53630
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Gross margin\""
+
+[[value]]
+cik = 789019
+metric = "income_tax"
+fiscal_year = 2027
+quarter = 1
+millions = 9324
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Provision for income taxes\""
+
+[[value]]
+cik = 789019
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 6554
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Provision for income taxes\""
+
+[[value]]
+cik = 789019
+metric = "intangible_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 17751
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Intangible assets, net\""
+
+[[value]]
+cik = 789019
+metric = "intangible_assets"
+fiscal_year = 2026
+millions = 18609
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Intangible assets, net\""
+
+[[value]]
+cik = 789019
+metric = "interest_expense"
+fiscal_year = 2027
+quarter = 1
+millions = 870
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 698
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "inventory"
+fiscal_year = 2027
+quarter = 1
+millions = 1835
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Inventories\""
+
+[[value]]
+cik = 789019
+metric = "inventory"
+fiscal_year = 2026
+millions = 1397
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Inventories\""
+
+[[value]]
+cik = 789019
+metric = "investing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -41965
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net cash used in investing\""
+
+[[value]]
+cik = 789019
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -34559
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net cash used in investing\""
+
+[[value]]
+cik = 789019
+metric = "lease_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 27477
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total operating lease liabilities\""
+
+[[value]]
+cik = 789019
+metric = "lease_liabilities"
+fiscal_year = 2026
+millions = 21925
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total operating lease liabilities\""
+
+[[value]]
+cik = 789019
+metric = "long_term_debt"
+fiscal_year = 2027
+quarter = 1
+millions = 31090
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Long-term debt\""
+
+[[value]]
+cik = 789019
+metric = "net_income"
+fiscal_year = 2027
+quarter = 1
+millions = 36629
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net income\""
+
+[[value]]
+cik = 789019
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 27747
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net income\""
+
+[[value]]
+cik = 789019
+metric = "operating_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = 58000
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net cash from operations\""
+
+[[value]]
+cik = 789019
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 45057
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Net cash from operations\""
+
+[[value]]
+cik = 789019
+metric = "operating_income"
+fiscal_year = 2027
+quarter = 1
+millions = 45915
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Operating income\""
+
+[[value]]
+cik = 789019
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 37961
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Operating income\""
+
+[[value]]
+cik = 789019
+metric = "ppe_net"
+fiscal_year = 2027
+quarter = 1
+millions = 346844
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Property and equipment, net of accumulated depreciation of $127,208 and $118,691\""
+
+[[value]]
+cik = 789019
+metric = "ppe_net"
+fiscal_year = 2026
+millions = 313076
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Property and equipment, net of accumulated depreciation of $127,208 and $118,691\""
+
+[[value]]
+cik = 789019
+metric = "pretax_income"
+fiscal_year = 2027
+quarter = 1
+millions = 45953
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Income before income taxes\""
+
+[[value]]
+cik = 789019
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 34301
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Income before income taxes\""
+
+[[value]]
+cik = 789019
+metric = "r_and_d"
+fiscal_year = 2027
+quarter = 1
+millions = 9047
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Research and development\""
+
+[[value]]
+cik = 789019
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 8146
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Research and development\""
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 92279
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total revenue\""
+
+[[value]]
+cik = 789019
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 77673
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total revenue\""
+
+[[value]]
+cik = 789019
+metric = "share_buybacks"
+fiscal_year = 2027
+quarter = 1
+millions = 4379
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Common stock repurchased\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 5650
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Common stock repurchased\" (printed as a payment)"
+
+[[value]]
+cik = 789019
+metric = "short_term_debt"
+fiscal_year = 2027
+quarter = 1
+millions = 4391
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Current portion of long-term debt\""
+
+[[value]]
+cik = 789019
+metric = "short_term_debt"
+fiscal_year = 2026
+millions = 9227
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Current portion of long-term debt\""
+
+[[value]]
+cik = 789019
+metric = "short_term_investments"
+fiscal_year = 2027
+quarter = 1
+millions = 44228
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Short-term investments\""
+
+[[value]]
+cik = 789019
+metric = "short_term_investments"
+fiscal_year = 2026
+millions = 55908
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Short-term investments\""
+
+[[value]]
+cik = 789019
+metric = "stock_based_comp"
+fiscal_year = 2027
+quarter = 1
+millions = 3134
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Stock-based compensation expense\""
+
+[[value]]
+cik = 789019
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 2983
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Stock-based compensation expense\""
+
+[[value]]
+cik = 789019
+metric = "total_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 779403
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total assets\""
+
+[[value]]
+cik = 789019
+metric = "total_equity"
+fiscal_year = 2027
+quarter = 1
+millions = 470509
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total stockholders’ equity\""
+
+[[value]]
+cik = 789019
+metric = "total_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 308894
+source = "Q1 FY2027 10-Q 0001193125-26-436133, line \"Total liabilities\""
+
+# --- Nike (CIK 320187): Q1 FY2027 10-Q 0000320187-26-000193, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 320187
+metric = "accounts_payable"
+fiscal_year = 2027
+quarter = 1
+millions = 3420
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Accounts payable\""
+
+[[value]]
+cik = 320187
+metric = "accounts_payable"
+fiscal_year = 2026
+millions = 3600
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Accounts payable\""
+
+[[value]]
+cik = 320187
+metric = "accounts_receivable"
+fiscal_year = 2027
+quarter = 1
+millions = 5242
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 320187
+metric = "accounts_receivable"
+fiscal_year = 2026
+millions = 5931
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 320187
+metric = "capex"
+fiscal_year = 2027
+quarter = 1
+millions = 199
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Additions to property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 320187
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 207
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Additions to property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 320187
+metric = "cash"
+fiscal_year = 2027
+quarter = 1
+millions = 6903
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash and equivalents\""
+
+[[value]]
+cik = 320187
+metric = "cash"
+fiscal_year = 2026
+millions = 7563
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash and equivalents\""
+
+[[value]]
+cik = 320187
+metric = "cost_of_revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 6415
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cost of sales\""
+
+[[value]]
+cik = 320187
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 6777
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cost of sales\""
+
+[[value]]
+cik = 320187
+metric = "current_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 23673
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total current assets\""
+
+[[value]]
+cik = 320187
+metric = "current_assets"
+fiscal_year = 2026
+millions = 24603
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total current assets\""
+
+[[value]]
+cik = 320187
+metric = "current_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 11409
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total current liabilities\""
+
+[[value]]
+cik = 320187
+metric = "current_liabilities"
+fiscal_year = 2026
+millions = 12547
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total current liabilities\""
+
+[[value]]
+cik = 320187
+metric = "depreciation_amortization"
+fiscal_year = 2027
+quarter = 1
+millions = 193
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 320187
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 190
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 320187
+metric = "dividends_paid"
+fiscal_year = 2027
+quarter = 1
+millions = 610
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Dividends — common and preferred\" (printed as a payment)"
+
+[[value]]
+cik = 320187
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 591
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Dividends — common and preferred\" (printed as a payment)"
+
+[[value]]
+cik = 320187
+metric = "eps_basic"
+fiscal_year = 2027
+quarter = 1
+per_share = 0.48
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Basic\""
+
+[[value]]
+cik = 320187
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.49
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Basic\""
+
+[[value]]
+cik = 320187
+metric = "eps_diluted"
+fiscal_year = 2027
+quarter = 1
+per_share = 0.48
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Diluted\""
+
+[[value]]
+cik = 320187
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.49
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Diluted\""
+
+[[value]]
+cik = 320187
+metric = "financing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -618
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash provided (used) by financing activities\""
+
+[[value]]
+cik = 320187
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -598
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash provided (used) by financing activities\""
+
+[[value]]
+cik = 320187
+metric = "goodwill"
+fiscal_year = 2027
+quarter = 1
+millions = 240
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Goodwill\""
+
+[[value]]
+cik = 320187
+metric = "goodwill"
+fiscal_year = 2026
+millions = 240
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Goodwill\""
+
+[[value]]
+cik = 320187
+metric = "gross_profit"
+fiscal_year = 2027
+quarter = 1
+millions = 4798
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Gross profit\""
+
+[[value]]
+cik = 320187
+metric = "gross_profit"
+fiscal_year = 2026
+quarter = 1
+millions = 4943
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Gross profit\""
+
+[[value]]
+cik = 320187
+metric = "income_tax"
+fiscal_year = 2027
+quarter = 1
+millions = 209
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Income tax expense\""
+
+[[value]]
+cik = 320187
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 195
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Income tax expense\""
+
+[[value]]
+cik = 320187
+metric = "intangible_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 259
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Identifiable intangible assets, net\""
+
+[[value]]
+cik = 320187
+metric = "intangible_assets"
+fiscal_year = 2026
+millions = 259
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Identifiable intangible assets, net\""
+
+[[value]]
+cik = 320187
+metric = "inventory"
+fiscal_year = 2027
+quarter = 1
+millions = 7846
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Inventories\""
+
+[[value]]
+cik = 320187
+metric = "inventory"
+fiscal_year = 2026
+millions = 7501
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Inventories\""
+
+[[value]]
+cik = 320187
+metric = "investing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -192
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash provided (used) by investing activities\""
+
+[[value]]
+cik = 320187
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -59
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash provided (used) by investing activities\""
+
+[[value]]
+cik = 320187
+metric = "long_term_debt"
+fiscal_year = 2027
+quarter = 1
+millions = 5893
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Long-term debt\""
+
+[[value]]
+cik = 320187
+metric = "long_term_debt"
+fiscal_year = 2026
+millions = 5942
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Long-term debt\""
+
+[[value]]
+cik = 320187
+metric = "net_income"
+fiscal_year = 2027
+quarter = 1
+millions = 712
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"NET INCOME\""
+
+[[value]]
+cik = 320187
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 727
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"NET INCOME\""
+
+[[value]]
+cik = 320187
+metric = "operating_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = 135
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash provided (used) by operations\""
+
+[[value]]
+cik = 320187
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 222
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Cash provided (used) by operations\""
+
+[[value]]
+cik = 320187
+metric = "ppe_net"
+fiscal_year = 2027
+quarter = 1
+millions = 4887
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 320187
+metric = "ppe_net"
+fiscal_year = 2026
+millions = 4796
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 320187
+metric = "pretax_income"
+fiscal_year = 2027
+quarter = 1
+millions = 921
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Income before income taxes\""
+
+[[value]]
+cik = 320187
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 922
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Income before income taxes\""
+
+[[value]]
+cik = 320187
+metric = "revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 11213
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Revenues\""
+
+[[value]]
+cik = 320187
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 11720
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Revenues\""
+
+[[value]]
+cik = 320187
+metric = "sga"
+fiscal_year = 2027
+quarter = 1
+millions = 3910
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total selling and administrative expense\""
+
+[[value]]
+cik = 320187
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 4016
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total selling and administrative expense\""
+
+[[value]]
+cik = 320187
+metric = "share_buybacks"
+fiscal_year = 2027
+quarter = 1
+millions = 0
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Repurchase of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 320187
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 126
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Repurchase of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 320187
+metric = "short_term_debt"
+fiscal_year = 2027
+quarter = 1
+millions = 2000
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Current portion of long-term debt\""
+
+[[value]]
+cik = 320187
+metric = "short_term_debt"
+fiscal_year = 2026
+millions = 2000
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Current portion of long-term debt\""
+
+[[value]]
+cik = 320187
+metric = "stock_based_comp"
+fiscal_year = 2027
+quarter = 1
+millions = 158
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Stock-based compensation\""
+
+[[value]]
+cik = 320187
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 185
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Stock-based compensation\""
+
+[[value]]
+cik = 320187
+metric = "total_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 37794
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"TOTAL ASSETS\""
+
+[[value]]
+cik = 320187
+metric = "total_assets"
+fiscal_year = 2026
+millions = 38410
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"TOTAL ASSETS\""
+
+[[value]]
+cik = 320187
+metric = "total_equity"
+fiscal_year = 2027
+quarter = 1
+millions = 15220
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total shareholders' equity\""
+
+[[value]]
+cik = 320187
+metric = "total_equity"
+fiscal_year = 2026
+millions = 14865
+source = "Q1 FY2027 10-Q 0000320187-26-000193, line \"Total shareholders' equity\""
+
+# --- NVIDIA (CIK 1045810): Q1 FY2027 10-Q 0001045810-26-000052, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 1045810
+metric = "accounts_payable"
+fiscal_year = 2027
+quarter = 1
+millions = 13097
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Accounts payable\""
+
+[[value]]
+cik = 1045810
+metric = "accounts_payable"
+fiscal_year = 2026
+millions = 9812
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Accounts payable\""
+
+[[value]]
+cik = 1045810
+metric = "accounts_receivable"
+fiscal_year = 2027
+quarter = 1
+millions = 40710
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 1045810
+metric = "accounts_receivable"
+fiscal_year = 2026
+millions = 38466
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Accounts receivable, net\""
+
+[[value]]
+cik = 1045810
+metric = "acquisitions_paid"
+fiscal_year = 2027
+quarter = 1
+millions = 87
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Acquisitions, net of cash acquired\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "acquisitions_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 383
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Acquisitions, net of cash acquired\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "capex"
+fiscal_year = 2027
+quarter = 1
+millions = 1757
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Purchases related to property and equipment and intangible assets\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 1227
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Purchases related to property and equipment and intangible assets\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "cash"
+fiscal_year = 2027
+quarter = 1
+millions = 13237
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1045810
+metric = "cash"
+fiscal_year = 2026
+millions = 10605
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1045810
+metric = "cost_of_revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 20458
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Cost of revenue\""
+
+[[value]]
+cik = 1045810
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 17394
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Cost of revenue\""
+
+[[value]]
+cik = 1045810
+metric = "current_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 150995
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total current assets\""
+
+[[value]]
+cik = 1045810
+metric = "current_assets"
+fiscal_year = 2026
+millions = 125605
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total current assets\""
+
+[[value]]
+cik = 1045810
+metric = "current_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 43884
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total current liabilities\""
+
+[[value]]
+cik = 1045810
+metric = "current_liabilities"
+fiscal_year = 2026
+millions = 32163
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total current liabilities\""
+
+[[value]]
+cik = 1045810
+metric = "depreciation_amortization"
+fiscal_year = 2027
+quarter = 1
+millions = 997
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 1045810
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 611
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 1045810
+metric = "dividends_paid"
+fiscal_year = 2027
+quarter = 1
+millions = 243
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 244
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "eps_basic"
+fiscal_year = 2027
+quarter = 1
+per_share = 2.40
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Basic\""
+
+[[value]]
+cik = 1045810
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.77
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Basic\""
+
+[[value]]
+cik = 1045810
+metric = "eps_diluted"
+fiscal_year = 2027
+quarter = 1
+per_share = 2.39
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Diluted\""
+
+[[value]]
+cik = 1045810
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.76
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Diluted\""
+
+[[value]]
+cik = 1045810
+metric = "financing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -21283
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net cash used in financing activities\""
+
+[[value]]
+cik = 1045810
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -15553
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net cash used in financing activities\""
+
+[[value]]
+cik = 1045810
+metric = "goodwill"
+fiscal_year = 2027
+quarter = 1
+millions = 20894
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Goodwill\""
+
+[[value]]
+cik = 1045810
+metric = "goodwill"
+fiscal_year = 2026
+millions = 20832
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Goodwill\""
+
+[[value]]
+cik = 1045810
+metric = "gross_profit"
+fiscal_year = 2027
+quarter = 1
+millions = 61157
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Gross profit\""
+
+[[value]]
+cik = 1045810
+metric = "gross_profit"
+fiscal_year = 2026
+quarter = 1
+millions = 26668
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Gross profit\""
+
+[[value]]
+cik = 1045810
+metric = "income_tax"
+fiscal_year = 2027
+quarter = 1
+millions = 11582
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Income tax expense\""
+
+[[value]]
+cik = 1045810
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 3135
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Income tax expense\""
+
+[[value]]
+cik = 1045810
+metric = "intangible_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 3120
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Intangible assets, net\""
+
+[[value]]
+cik = 1045810
+metric = "intangible_assets"
+fiscal_year = 2026
+millions = 3306
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Intangible assets, net\""
+
+[[value]]
+cik = 1045810
+metric = "interest_expense"
+fiscal_year = 2027
+quarter = 1
+millions = 102
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 63
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "inventory"
+fiscal_year = 2027
+quarter = 1
+millions = 25797
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Inventories\""
+
+[[value]]
+cik = 1045810
+metric = "inventory"
+fiscal_year = 2026
+millions = 21403
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Inventories\""
+
+[[value]]
+cik = 1045810
+metric = "investing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -26429
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 1045810
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -5216
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 1045810
+metric = "long_term_debt"
+fiscal_year = 2027
+quarter = 1
+millions = 7470
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Long-term debt\""
+
+[[value]]
+cik = 1045810
+metric = "long_term_debt"
+fiscal_year = 2026
+millions = 7469
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Long-term debt\""
+
+[[value]]
+cik = 1045810
+metric = "net_income"
+fiscal_year = 2027
+quarter = 1
+millions = 58321
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net income\""
+
+[[value]]
+cik = 1045810
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 18775
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net income\""
+
+[[value]]
+cik = 1045810
+metric = "operating_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = 50344
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 1045810
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 27414
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 1045810
+metric = "operating_income"
+fiscal_year = 2027
+quarter = 1
+millions = 53536
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Operating income\""
+
+[[value]]
+cik = 1045810
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 21638
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Operating income\""
+
+[[value]]
+cik = 1045810
+metric = "ppe_net"
+fiscal_year = 2027
+quarter = 1
+millions = 12403
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Property and equipment, net\""
+
+[[value]]
+cik = 1045810
+metric = "ppe_net"
+fiscal_year = 2026
+millions = 10383
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Property and equipment, net\""
+
+[[value]]
+cik = 1045810
+metric = "pretax_income"
+fiscal_year = 2027
+quarter = 1
+millions = 69903
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Income before income tax\""
+
+[[value]]
+cik = 1045810
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 21910
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Income before income tax\""
+
+[[value]]
+cik = 1045810
+metric = "r_and_d"
+fiscal_year = 2027
+quarter = 1
+millions = 6321
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Research and development\""
+
+[[value]]
+cik = 1045810
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 3989
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Research and development\""
+
+[[value]]
+cik = 1045810
+metric = "revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 81615
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Revenue\""
+
+[[value]]
+cik = 1045810
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 44062
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Revenue\""
+
+[[value]]
+cik = 1045810
+metric = "sga"
+fiscal_year = 2027
+quarter = 1
+millions = 1300
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Sales, general and administrative\""
+
+[[value]]
+cik = 1045810
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 1041
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Sales, general and administrative\""
+
+[[value]]
+cik = 1045810
+metric = "share_buybacks"
+fiscal_year = 2027
+quarter = 1
+millions = 19312
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Payments related to repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 14095
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Payments related to repurchases of common stock\" (printed as a payment)"
+
+[[value]]
+cik = 1045810
+metric = "short_term_debt"
+fiscal_year = 2027
+quarter = 1
+millions = 1000
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Short-term debt\""
+
+[[value]]
+cik = 1045810
+metric = "short_term_debt"
+fiscal_year = 2026
+millions = 999
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Short-term debt\""
+
+[[value]]
+cik = 1045810
+metric = "stock_based_comp"
+fiscal_year = 2027
+quarter = 1
+millions = 1928
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Stock-based compensation expense\""
+
+[[value]]
+cik = 1045810
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 1474
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Stock-based compensation expense\""
+
+[[value]]
+cik = 1045810
+metric = "total_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 259474
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total assets\""
+
+[[value]]
+cik = 1045810
+metric = "total_assets"
+fiscal_year = 2026
+millions = 206803
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total assets\""
+
+[[value]]
+cik = 1045810
+metric = "total_equity"
+fiscal_year = 2027
+quarter = 1
+millions = 195474
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total shareholders’ equity\""
+
+[[value]]
+cik = 1045810
+metric = "total_equity"
+fiscal_year = 2026
+millions = 157293
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total shareholders’ equity\""
+
+[[value]]
+cik = 1045810
+metric = "total_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 64000
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total liabilities\""
+
+[[value]]
+cik = 1045810
+metric = "total_liabilities"
+fiscal_year = 2026
+millions = 49510
+source = "Q1 FY2027 10-Q 0001045810-26-000052, line \"Total liabilities\""
+
+# --- Oracle (CIK 1341439): Q1 FY2027 10-Q 0001193125-26-389274, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 1341439
+metric = "accounts_payable"
+fiscal_year = 2027
+quarter = 1
+millions = 11063
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Accounts payable\""
+
+[[value]]
+cik = 1341439
+metric = "accounts_payable"
+fiscal_year = 2026
+millions = 10977
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Accounts payable\""
+
+[[value]]
+cik = 1341439
+metric = "accounts_receivable"
+fiscal_year = 2027
+quarter = 1
+millions = 11394
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Trade receivables, net of allowances for credit losses of $536 and $542 as of Au\""
+
+[[value]]
+cik = 1341439
+metric = "accounts_receivable"
+fiscal_year = 2026
+millions = 10385
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Trade receivables, net of allowances for credit losses of $536 and $542 as of Au\""
+
+[[value]]
+cik = 1341439
+metric = "capex"
+fiscal_year = 2027
+quarter = 1
+millions = 28499
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Capital expenditures\" (printed as a payment)"
+
+[[value]]
+cik = 1341439
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 8502
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Capital expenditures\" (printed as a payment)"
+
+[[value]]
+cik = 1341439
+metric = "cash"
+fiscal_year = 2027
+quarter = 1
+millions = 36369
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1341439
+metric = "cash"
+fiscal_year = 2026
+millions = 31289
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 1341439
+metric = "current_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 55630
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total current assets\""
+
+[[value]]
+cik = 1341439
+metric = "current_assets"
+fiscal_year = 2026
+millions = 46567
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total current assets\""
+
+[[value]]
+cik = 1341439
+metric = "current_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 47514
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total current liabilities\""
+
+[[value]]
+cik = 1341439
+metric = "current_liabilities"
+fiscal_year = 2026
+millions = 41764
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total current liabilities\""
+
+[[value]]
+cik = 1341439
+metric = "dividends_paid"
+fiscal_year = 2027
+quarter = 1
+millions = 1565
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Payments of dividends to stockholders\" (printed as a payment)"
+
+[[value]]
+cik = 1341439
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 1413
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Payments of dividends to stockholders\" (printed as a payment)"
+
+[[value]]
+cik = 1341439
+metric = "dividends_per_share"
+fiscal_year = 2027
+quarter = 1
+per_share = 0.50
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Common stock dividends declared per share\""
+
+[[value]]
+cik = 1341439
+metric = "dividends_per_share"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.50
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Common stock dividends declared per share\""
+
+[[value]]
+cik = 1341439
+metric = "eps_basic"
+fiscal_year = 2027
+quarter = 1
+per_share = 1.58
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Basic\""
+
+[[value]]
+cik = 1341439
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.04
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Basic\""
+
+[[value]]
+cik = 1341439
+metric = "eps_diluted"
+fiscal_year = 2027
+quarter = 1
+per_share = 1.56
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Diluted\""
+
+[[value]]
+cik = 1341439
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.01
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Diluted\""
+
+[[value]]
+cik = 1341439
+metric = "financing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = 13111
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net cash provided by financing activities\""
+
+[[value]]
+cik = 1341439
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 210
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net cash provided by financing activities\""
+
+[[value]]
+cik = 1341439
+metric = "goodwill"
+fiscal_year = 2027
+quarter = 1
+millions = 62267
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Goodwill\""
+
+[[value]]
+cik = 1341439
+metric = "goodwill"
+fiscal_year = 2026
+millions = 62261
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Goodwill\""
+
+[[value]]
+cik = 1341439
+metric = "income_tax"
+fiscal_year = 2027
+quarter = 1
+millions = 847
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Provision for income taxes\""
+
+[[value]]
+cik = 1341439
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 500
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Provision for income taxes\""
+
+[[value]]
+cik = 1341439
+metric = "interest_expense"
+fiscal_year = 2027
+quarter = 1
+millions = 1428
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 1341439
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 923
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 1341439
+metric = "investing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -28580
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net cash used for investing activities\""
+
+[[value]]
+cik = 1341439
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -8718
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net cash used for investing activities\""
+
+[[value]]
+cik = 1341439
+metric = "lease_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 34621
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total operating lease liabilities\""
+
+[[value]]
+cik = 1341439
+metric = "lease_liabilities"
+fiscal_year = 2026
+millions = 30190
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total operating lease liabilities\""
+
+[[value]]
+cik = 1341439
+metric = "net_income"
+fiscal_year = 2027
+quarter = 1
+millions = 4760
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net income\""
+
+[[value]]
+cik = 1341439
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 2927
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net income\""
+
+[[value]]
+cik = 1341439
+metric = "operating_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = 23103
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 1341439
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 8140
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 1341439
+metric = "operating_income"
+fiscal_year = 2027
+quarter = 1
+millions = 6728
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Operating income\""
+
+[[value]]
+cik = 1341439
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 4277
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Operating income\""
+
+[[value]]
+cik = 1341439
+metric = "ppe_net"
+fiscal_year = 2027
+quarter = 1
+millions = 127845
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 1341439
+metric = "ppe_net"
+fiscal_year = 2026
+millions = 99957
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Property, plant and equipment, net\""
+
+[[value]]
+cik = 1341439
+metric = "r_and_d"
+fiscal_year = 2027
+quarter = 1
+millions = 2401
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Research and development\""
+
+[[value]]
+cik = 1341439
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 2491
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Research and development\""
+
+[[value]]
+cik = 1341439
+metric = "revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 19345
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total revenues\""
+
+[[value]]
+cik = 1341439
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 14926
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total revenues\""
+
+[[value]]
+cik = 1341439
+metric = "short_term_investments"
+fiscal_year = 2027
+quarter = 1
+millions = 708
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Marketable securities\""
+
+[[value]]
+cik = 1341439
+metric = "short_term_investments"
+fiscal_year = 2026
+millions = 605
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Marketable securities\""
+
+[[value]]
+cik = 1341439
+metric = "stock_based_comp"
+fiscal_year = 2027
+quarter = 1
+millions = 1127
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Stock-based compensation\""
+
+[[value]]
+cik = 1341439
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 1124
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Stock-based compensation\""
+
+[[value]]
+cik = 1341439
+metric = "total_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 303259
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total assets\""
+
+[[value]]
+cik = 1341439
+metric = "total_assets"
+fiscal_year = 2026
+millions = 261759
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total assets\""
+
+[[value]]
+cik = 1341439
+metric = "total_equity"
+fiscal_year = 2027
+quarter = 1
+millions = 66772
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total Oracle Corporation stockholders’ equity\""
+
+[[value]]
+cik = 1341439
+metric = "total_equity"
+fiscal_year = 2026
+millions = 42508
+source = "Q1 FY2027 10-Q 0001193125-26-389274, line \"Total Oracle Corporation stockholders’ equity\""
+
+# --- Pfizer (CIK 78003): Q1 FY2026 10-Q 0000078003-26-000054, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 78003
+metric = "accounts_payable"
+fiscal_year = 2026
+quarter = 1
+millions = 4506
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Trade accounts payable\""
+
+[[value]]
+cik = 78003
+metric = "accounts_payable"
+fiscal_year = 2025
+millions = 5240
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Trade accounts payable\""
+
+[[value]]
+cik = 78003
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 12585
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Trade accounts receivable, net of allowance for doubtful accounts: 2026—$425; 20\""
+
+[[value]]
+cik = 78003
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 11874
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Trade accounts receivable, net of allowance for doubtful accounts: 2026—$425; 20\""
+
+[[value]]
+cik = 78003
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 436
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Purchases of property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 78003
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 564
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Purchases of property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 78003
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 1703
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 78003
+metric = "cash"
+fiscal_year = 2025
+millions = 1142
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 78003
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 3548
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Cost of sales(a)\""
+
+[[value]]
+cik = 78003
+metric = "cost_of_revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 2845
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Cost of sales(a)\""
+
+[[value]]
+cik = 78003
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 42822
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total current assets\""
+
+[[value]]
+cik = 78003
+metric = "current_assets"
+fiscal_year = 2025
+millions = 42898
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total current assets\""
+
+[[value]]
+cik = 78003
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 34348
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total current liabilities\""
+
+[[value]]
+cik = 78003
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 36984
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total current liabilities\""
+
+[[value]]
+cik = 78003
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 1613
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 78003
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 1618
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 78003
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.47
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net income attributable to Pfizer Inc. common shareholders\""
+
+[[value]]
+cik = 78003
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 0.52
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net income attributable to Pfizer Inc. common shareholders\""
+
+[[value]]
+cik = 78003
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.47
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net income attributable to Pfizer Inc. common shareholders\""
+
+[[value]]
+cik = 78003
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 0.52
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net income attributable to Pfizer Inc. common shareholders\""
+
+[[value]]
+cik = 78003
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -2856
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net cash provided by/(used in) financing activities\""
+
+[[value]]
+cik = 78003
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -5227
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net cash provided by/(used in) financing activities\""
+
+[[value]]
+cik = 78003
+metric = "goodwill"
+fiscal_year = 2026
+quarter = 1
+millions = 71409
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Goodwill\""
+
+[[value]]
+cik = 78003
+metric = "goodwill"
+fiscal_year = 2025
+millions = 71264
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Goodwill\""
+
+[[value]]
+cik = 78003
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 461
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Provision/(benefit) for taxes on income\""
+
+[[value]]
+cik = 78003
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = -189
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Provision/(benefit) for taxes on income\""
+
+[[value]]
+cik = 78003
+metric = "intangible_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 52559
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Identifiable intangible assets, net\""
+
+[[value]]
+cik = 78003
+metric = "intangible_assets"
+fiscal_year = 2025
+millions = 53731
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Identifiable intangible assets, net\""
+
+[[value]]
+cik = 78003
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 668
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Interest expense\""
+
+[[value]]
+cik = 78003
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 654
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Interest expense\""
+
+[[value]]
+cik = 78003
+metric = "inventory"
+fiscal_year = 2026
+quarter = 1
+millions = 10667
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Inventories\""
+
+[[value]]
+cik = 78003
+metric = "inventory"
+fiscal_year = 2025
+millions = 10654
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Inventories\""
+
+[[value]]
+cik = 78003
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 785
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net cash provided by/(used in) investing activities\""
+
+[[value]]
+cik = 78003
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 3274
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net cash provided by/(used in) investing activities\""
+
+[[value]]
+cik = 78003
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 60565
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Long-term debt\""
+
+[[value]]
+cik = 78003
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 61641
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Long-term debt\""
+
+[[value]]
+cik = 78003
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 2687
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net income attributable to Pfizer Inc. common shareholders\""
+
+[[value]]
+cik = 78003
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 2967
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net income attributable to Pfizer Inc. common shareholders\""
+
+[[value]]
+cik = 78003
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 2615
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net cash provided by/(used in) operating activities\""
+
+[[value]]
+cik = 78003
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 2335
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Net cash provided by/(used in) operating activities\""
+
+[[value]]
+cik = 78003
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 19402
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Property, plant and equipment, net of accumulated depreciation: 2026—$17,803; 20\""
+
+[[value]]
+cik = 78003
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 19317
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Property, plant and equipment, net of accumulated depreciation: 2026—$17,803; 20\""
+
+[[value]]
+cik = 78003
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 3170
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Income from continuing operations before provision/(benefit) for taxes on income\""
+
+[[value]]
+cik = 78003
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 2785
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Income from continuing operations before provision/(benefit) for taxes on income\""
+
+[[value]]
+cik = 78003
+metric = "r_and_d"
+fiscal_year = 2026
+quarter = 1
+millions = 2490
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Research and development expenses(a)\""
+
+[[value]]
+cik = 78003
+metric = "r_and_d"
+fiscal_year = 2025
+quarter = 1
+millions = 2203
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Research and development expenses(a)\""
+
+[[value]]
+cik = 78003
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 14451
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total revenues\""
+
+[[value]]
+cik = 78003
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 13715
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total revenues\""
+
+[[value]]
+cik = 78003
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 2961
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Selling, informational and administrative expenses(a)\""
+
+[[value]]
+cik = 78003
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 3031
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Selling, informational and administrative expenses(a)\""
+
+[[value]]
+cik = 78003
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 3890
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Short-term borrowings, including current portion of long-term debt: 2026—$3,861;\""
+
+[[value]]
+cik = 78003
+metric = "short_term_debt"
+fiscal_year = 2025
+millions = 3154
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Short-term borrowings, including current portion of long-term debt: 2026—$3,861;\""
+
+[[value]]
+cik = 78003
+metric = "short_term_investments"
+fiscal_year = 2026
+quarter = 1
+millions = 11372
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Short-term investments\""
+
+[[value]]
+cik = 78003
+metric = "short_term_investments"
+fiscal_year = 2025
+millions = 12454
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Short-term investments\""
+
+[[value]]
+cik = 78003
+metric = "stock_based_comp"
+fiscal_year = 2026
+quarter = 1
+millions = 272
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Share-based compensation expense\""
+
+[[value]]
+cik = 78003
+metric = "stock_based_comp"
+fiscal_year = 2025
+quarter = 1
+millions = 170
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Share-based compensation expense\""
+
+[[value]]
+cik = 78003
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 207618
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total assets\""
+
+[[value]]
+cik = 78003
+metric = "total_assets"
+fiscal_year = 2025
+millions = 208160
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total assets\""
+
+[[value]]
+cik = 78003
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 90101
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total Pfizer Inc. shareholders’ equity\""
+
+[[value]]
+cik = 78003
+metric = "total_equity"
+fiscal_year = 2025
+millions = 86476
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total Pfizer Inc. shareholders’ equity\""
+
+[[value]]
+cik = 78003
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 117214
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total liabilities\""
+
+[[value]]
+cik = 78003
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 121385
+source = "Q1 FY2026 10-Q 0000078003-26-000054, line \"Total liabilities\""
+
+# --- AT&T (CIK 732717): Q1 FY2026 10-Q 0000732717-26-000206, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 732717
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 8335
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Accounts receivable – net of related allowances for credit loss of $363 and $429\""
+
+[[value]]
+cik = 732717
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 8843
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Accounts receivable – net of related allowances for credit loss of $363 and $429\""
+
+[[value]]
+cik = 732717
+metric = "acquisitions_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 2674
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Acquisitions, net of cash acquired\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "acquisitions_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 20
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Acquisitions, net of cash acquired\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 4877
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Capital expenditures\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 4277
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Capital expenditures\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 11964
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 732717
+metric = "cash"
+fiscal_year = 2025
+millions = 18234
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 732717
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 46282
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total current assets\""
+
+[[value]]
+cik = 732717
+metric = "current_assets"
+fiscal_year = 2025
+millions = 48732
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total current assets\""
+
+[[value]]
+cik = 732717
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 50421
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total current liabilities\""
+
+[[value]]
+cik = 732717
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 53780
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total current liabilities\""
+
+[[value]]
+cik = 732717
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 4966
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 732717
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 5190
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 732717
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 1997
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "dividends_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 2091
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.54
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Basic Earnings Per Share from continuing operations\""
+
+[[value]]
+cik = 732717
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 0.61
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Basic Earnings Per Share from continuing operations\""
+
+[[value]]
+cik = 732717
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.54
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Diluted Earnings Per Share from continuing operations\""
+
+[[value]]
+cik = 732717
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 0.61
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Diluted Earnings Per Share from continuing operations\""
+
+[[value]]
+cik = 732717
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -2097
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Cash Used in Financing Activities from Continuing Operations\""
+
+[[value]]
+cik = 732717
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -553
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Cash Used in Financing Activities from Continuing Operations\""
+
+[[value]]
+cik = 732717
+metric = "goodwill"
+fiscal_year = 2026
+quarter = 1
+millions = 63838
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Goodwill – Net\""
+
+[[value]]
+cik = 732717
+metric = "goodwill"
+fiscal_year = 2025
+millions = 63425
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Goodwill – Net\""
+
+[[value]]
+cik = 732717
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 1179
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Income tax expense on continuing operations\""
+
+[[value]]
+cik = 732717
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 1299
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Income tax expense on continuing operations\""
+
+[[value]]
+cik = 732717
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 1813
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 1658
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Interest expense\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -7484
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Cash Used in Investing Activities from Continuing Operations\""
+
+[[value]]
+cik = 732717
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -4958
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Cash Used in Investing Activities from Continuing Operations\""
+
+[[value]]
+cik = 732717
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 131589
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Long-Term Debt\""
+
+[[value]]
+cik = 732717
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 127089
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Long-Term Debt\""
+
+[[value]]
+cik = 732717
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 3829
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Income Attributable to AT&T\""
+
+[[value]]
+cik = 732717
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 4351
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Income Attributable to AT&T\""
+
+[[value]]
+cik = 732717
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 7595
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Cash Provided by Operating Activities from Continuing Operations\""
+
+[[value]]
+cik = 732717
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 9049
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Net Cash Provided by Operating Activities from Continuing Operations\""
+
+[[value]]
+cik = 732717
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 6658
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Operating Income\""
+
+[[value]]
+cik = 732717
+metric = "operating_income"
+fiscal_year = 2025
+quarter = 1
+millions = 5754
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Operating Income\""
+
+[[value]]
+cik = 732717
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 133124
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Property, Plant and Equipment – Net\""
+
+[[value]]
+cik = 732717
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 131559
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Property, Plant and Equipment – Net\""
+
+[[value]]
+cik = 732717
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 5398
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Income from Continuing Operations Before Income Taxes\""
+
+[[value]]
+cik = 732717
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 5991
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Income from Continuing Operations Before Income Taxes\""
+
+[[value]]
+cik = 732717
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 31506
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total operating revenues\""
+
+[[value]]
+cik = 732717
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 30626
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total operating revenues\""
+
+[[value]]
+cik = 732717
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 7316
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 732717
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 7145
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Selling, general and administrative\""
+
+[[value]]
+cik = 732717
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 2475
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Purchase of treasury stock\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "share_buybacks"
+fiscal_year = 2025
+quarter = 1
+millions = 218
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Purchase of treasury stock\" (printed as a payment)"
+
+[[value]]
+cik = 732717
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 6818
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Debt maturing within one year\""
+
+[[value]]
+cik = 732717
+metric = "short_term_debt"
+fiscal_year = 2025
+millions = 9011
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Debt maturing within one year\""
+
+[[value]]
+cik = 732717
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 421188
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total Assets\""
+
+[[value]]
+cik = 732717
+metric = "total_assets"
+fiscal_year = 2025
+millions = 420198
+source = "Q1 FY2026 10-Q 0000732717-26-000206, line \"Total Assets\""
+
+# --- Walmart (CIK 104169): Q1 FY2027 10-Q 0000104169-26-000102, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 104169
+metric = "accounts_payable"
+fiscal_year = 2027
+quarter = 1
+millions = 62876
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Accounts payable\""
+
+[[value]]
+cik = 104169
+metric = "accounts_payable"
+fiscal_year = 2026
+millions = 63061
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Accounts payable\""
+
+[[value]]
+cik = 104169
+metric = "accounts_receivable"
+fiscal_year = 2027
+quarter = 1
+millions = 10662
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Receivables, net\""
+
+[[value]]
+cik = 104169
+metric = "accounts_receivable"
+fiscal_year = 2026
+millions = 11172
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Receivables, net\""
+
+[[value]]
+cik = 104169
+metric = "capex"
+fiscal_year = 2027
+quarter = 1
+millions = 6684
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Payments for property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 104169
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 4986
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Payments for property and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 104169
+metric = "cash"
+fiscal_year = 2027
+quarter = 1
+millions = 10729
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 104169
+metric = "cash"
+fiscal_year = 2026
+millions = 10727
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 104169
+metric = "cost_of_revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 133058
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Cost of sales\""
+
+[[value]]
+cik = 104169
+metric = "cost_of_revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 124303
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Cost of sales\""
+
+[[value]]
+cik = 104169
+metric = "current_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 88394
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total current assets\""
+
+[[value]]
+cik = 104169
+metric = "current_assets"
+fiscal_year = 2026
+millions = 84874
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total current assets\""
+
+[[value]]
+cik = 104169
+metric = "current_liabilities"
+fiscal_year = 2027
+quarter = 1
+millions = 114583
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total current liabilities\""
+
+[[value]]
+cik = 104169
+metric = "current_liabilities"
+fiscal_year = 2026
+millions = 107469
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total current liabilities\""
+
+[[value]]
+cik = 104169
+metric = "depreciation_amortization"
+fiscal_year = 2027
+quarter = 1
+millions = 3821
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 104169
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 3369
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Depreciation and amortization\""
+
+[[value]]
+cik = 104169
+metric = "dividends_paid"
+fiscal_year = 2027
+quarter = 1
+millions = 1972
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 104169
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 1880
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Dividends paid\" (printed as a payment)"
+
+[[value]]
+cik = 104169
+metric = "dividends_per_share"
+fiscal_year = 2027
+quarter = 1
+per_share = 0.99
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Dividends declared per common share\""
+
+[[value]]
+cik = 104169
+metric = "dividends_per_share"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.94
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Dividends declared per common share\""
+
+[[value]]
+cik = 104169
+metric = "eps_basic"
+fiscal_year = 2027
+quarter = 1
+per_share = 0.67
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Basic net income per common share attributable to Walmart\""
+
+[[value]]
+cik = 104169
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.56
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Basic net income per common share attributable to Walmart\""
+
+[[value]]
+cik = 104169
+metric = "eps_diluted"
+fiscal_year = 2027
+quarter = 1
+per_share = 0.67
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Diluted net income per common share attributable to Walmart\""
+
+[[value]]
+cik = 104169
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 0.56
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Diluted net income per common share attributable to Walmart\""
+
+[[value]]
+cik = 104169
+metric = "financing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = 2328
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Net cash provided by financing activities\""
+
+[[value]]
+cik = 104169
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 8
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Net cash provided by financing activities\""
+
+[[value]]
+cik = 104169
+metric = "goodwill"
+fiscal_year = 2027
+quarter = 1
+millions = 28152
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Goodwill\""
+
+[[value]]
+cik = 104169
+metric = "goodwill"
+fiscal_year = 2026
+millions = 28735
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Goodwill\""
+
+[[value]]
+cik = 104169
+metric = "income_tax"
+fiscal_year = 2027
+quarter = 1
+millions = 1658
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Provision for income taxes\""
+
+[[value]]
+cik = 104169
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 1355
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Provision for income taxes\""
+
+[[value]]
+cik = 104169
+metric = "interest_expense"
+fiscal_year = 2027
+quarter = 1
+millions = 574
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Debt\""
+
+[[value]]
+cik = 104169
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 519
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Debt\""
+
+[[value]]
+cik = 104169
+metric = "inventory"
+fiscal_year = 2027
+quarter = 1
+millions = 62570
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Inventories\""
+
+[[value]]
+cik = 104169
+metric = "inventory"
+fiscal_year = 2026
+millions = 58851
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Inventories\""
+
+[[value]]
+cik = 104169
+metric = "investing_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = -6737
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 104169
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -5093
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 104169
+metric = "long_term_debt"
+fiscal_year = 2027
+quarter = 1
+millions = 36887
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Long-term debt\""
+
+[[value]]
+cik = 104169
+metric = "long_term_debt"
+fiscal_year = 2026
+millions = 34624
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Long-term debt\""
+
+[[value]]
+cik = 104169
+metric = "net_income"
+fiscal_year = 2027
+quarter = 1
+millions = 5330
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Consolidated net income attributable to Walmart\""
+
+[[value]]
+cik = 104169
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 4487
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Consolidated net income attributable to Walmart\""
+
+[[value]]
+cik = 104169
+metric = "operating_cash_flow"
+fiscal_year = 2027
+quarter = 1
+millions = 4738
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 104169
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 5411
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 104169
+metric = "operating_income"
+fiscal_year = 2027
+quarter = 1
+millions = 7493
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Operating income\""
+
+[[value]]
+cik = 104169
+metric = "operating_income"
+fiscal_year = 2026
+quarter = 1
+millions = 7135
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Operating income\""
+
+[[value]]
+cik = 104169
+metric = "ppe_net"
+fiscal_year = 2027
+quarter = 1
+millions = 137789
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Property and equipment, net\""
+
+[[value]]
+cik = 104169
+metric = "ppe_net"
+fiscal_year = 2026
+millions = 136083
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Property and equipment, net\""
+
+[[value]]
+cik = 104169
+metric = "pretax_income"
+fiscal_year = 2027
+quarter = 1
+millions = 7148
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Income before income taxes\""
+
+[[value]]
+cik = 104169
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 5994
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Income before income taxes\""
+
+[[value]]
+cik = 104169
+metric = "revenue"
+fiscal_year = 2027
+quarter = 1
+millions = 177751
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total revenues\""
+
+[[value]]
+cik = 104169
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 165609
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total revenues\""
+
+[[value]]
+cik = 104169
+metric = "sga"
+fiscal_year = 2027
+quarter = 1
+millions = 37200
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Operating, selling, general and administrative expenses\""
+
+[[value]]
+cik = 104169
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 34171
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Operating, selling, general and administrative expenses\""
+
+[[value]]
+cik = 104169
+metric = "share_buybacks"
+fiscal_year = 2027
+quarter = 1
+millions = 2080
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Purchase of Company stock\" (printed as a payment)"
+
+[[value]]
+cik = 104169
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 4555
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Purchase of Company stock\" (printed as a payment)"
+
+[[value]]
+cik = 104169
+metric = "total_assets"
+fiscal_year = 2027
+quarter = 1
+millions = 289607
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total assets\""
+
+[[value]]
+cik = 104169
+metric = "total_assets"
+fiscal_year = 2026
+millions = 284668
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total assets\""
+
+[[value]]
+cik = 104169
+metric = "total_equity"
+fiscal_year = 2027
+quarter = 1
+millions = 94330
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total Walmart shareholders' equity\""
+
+[[value]]
+cik = 104169
+metric = "total_equity"
+fiscal_year = 2026
+millions = 99617
+source = "Q1 FY2027 10-Q 0000104169-26-000102, line \"Total Walmart shareholders' equity\""
+
+# --- Exxon Mobil (CIK 34088): Q1 FY2026 10-Q 0000034088-26-000067, read from the printed tables (task 2.6, quarterly) ---
+
+[[value]]
+cik = 34088
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 1
+millions = 61783
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Notes and accounts receivable – net\""
+
+[[value]]
+cik = 34088
+metric = "accounts_receivable"
+fiscal_year = 2025
+millions = 44562
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Notes and accounts receivable – net\""
+
+[[value]]
+cik = 34088
+metric = "capex"
+fiscal_year = 2026
+quarter = 1
+millions = 6470
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Additions to property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 34088
+metric = "capex"
+fiscal_year = 2025
+quarter = 1
+millions = 5898
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Additions to property, plant and equipment\" (printed as a payment)"
+
+[[value]]
+cik = 34088
+metric = "cash"
+fiscal_year = 2026
+quarter = 1
+millions = 8435
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 34088
+metric = "cash"
+fiscal_year = 2025
+millions = 10681
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 34088
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 97787
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total current assets\""
+
+[[value]]
+cik = 34088
+metric = "current_assets"
+fiscal_year = 2025
+millions = 83382
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total current assets\""
+
+[[value]]
+cik = 34088
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 94378
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total current liabilities\""
+
+[[value]]
+cik = 34088
+metric = "current_liabilities"
+fiscal_year = 2025
+millions = 72330
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total current liabilities\""
+
+[[value]]
+cik = 34088
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 1
+millions = 6771
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Depreciation and depletion (includes impairments)\""
+
+[[value]]
+cik = 34088
+metric = "depreciation_amortization"
+fiscal_year = 2025
+quarter = 1
+millions = 5702
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Depreciation and depletion (includes impairments)\""
+
+[[value]]
+cik = 34088
+metric = "dividends_paid"
+fiscal_year = 2026
+quarter = 1
+millions = 4334
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Cash dividends to ExxonMobil shareholders\" (printed as a payment)"
+
+[[value]]
+cik = 34088
+metric = "dividends_paid"
+fiscal_year = 2025
+quarter = 1
+millions = 4335
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Cash dividends to ExxonMobil shareholders\" (printed as a payment)"
+
+[[value]]
+cik = 34088
+metric = "dividends_per_share"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.03
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Dividends paid per common share (dollars)\""
+
+[[value]]
+cik = 34088
+metric = "dividends_per_share"
+fiscal_year = 2025
+quarter = 1
+per_share = 0.99
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Dividends paid per common share (dollars)\""
+
+[[value]]
+cik = 34088
+metric = "eps_basic"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.00
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Earnings (loss) per common share (dollars)\""
+
+[[value]]
+cik = 34088
+metric = "eps_basic"
+fiscal_year = 2025
+quarter = 1
+per_share = 1.76
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Earnings (loss) per common share (dollars)\""
+
+[[value]]
+cik = 34088
+metric = "eps_diluted"
+fiscal_year = 2026
+quarter = 1
+per_share = 1.00
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Earnings (loss) per common share - assuming dilution (dollars)\""
+
+[[value]]
+cik = 34088
+metric = "eps_diluted"
+fiscal_year = 2025
+quarter = 1
+per_share = 1.76
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Earnings (loss) per common share - assuming dilution (dollars)\""
+
+[[value]]
+cik = 34088
+metric = "financing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -4900
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net cash used in financing activities\""
+
+[[value]]
+cik = 34088
+metric = "financing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -13579
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net cash used in financing activities\""
+
+[[value]]
+cik = 34088
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 1
+millions = 2495
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Income tax expense (benefit)\""
+
+[[value]]
+cik = 34088
+metric = "income_tax"
+fiscal_year = 2025
+quarter = 1
+millions = 3567
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Income tax expense (benefit)\""
+
+[[value]]
+cik = 34088
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 1
+millions = 295
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Interest expense\""
+
+[[value]]
+cik = 34088
+metric = "interest_expense"
+fiscal_year = 2025
+quarter = 1
+millions = 205
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Interest expense\""
+
+[[value]]
+cik = 34088
+metric = "investing_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = -6006
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 34088
+metric = "investing_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = -4135
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net cash used in investing activities\""
+
+[[value]]
+cik = 34088
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 33130
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Long-term debt\""
+
+[[value]]
+cik = 34088
+metric = "long_term_debt"
+fiscal_year = 2025
+millions = 34241
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Long-term debt\""
+
+[[value]]
+cik = 34088
+metric = "net_income"
+fiscal_year = 2026
+quarter = 1
+millions = 4183
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net income (loss) attributable to ExxonMobil\""
+
+[[value]]
+cik = 34088
+metric = "net_income"
+fiscal_year = 2025
+quarter = 1
+millions = 7713
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net income (loss) attributable to ExxonMobil\""
+
+[[value]]
+cik = 34088
+metric = "operating_cash_flow"
+fiscal_year = 2026
+quarter = 1
+millions = 8705
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 34088
+metric = "operating_cash_flow"
+fiscal_year = 2025
+quarter = 1
+millions = 12953
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Net cash provided by operating activities\""
+
+[[value]]
+cik = 34088
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 1
+millions = 298781
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Property, plant and equipment – net\""
+
+[[value]]
+cik = 34088
+metric = "ppe_net"
+fiscal_year = 2025
+millions = 299373
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Property, plant and equipment – net\""
+
+[[value]]
+cik = 34088
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 1
+millions = 6967
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Income (loss) before income taxes\""
+
+[[value]]
+cik = 34088
+metric = "pretax_income"
+fiscal_year = 2025
+quarter = 1
+millions = 11600
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Income (loss) before income taxes\""
+
+[[value]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2026
+quarter = 1
+millions = 85138
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total revenues and other income\""
+
+[[value]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2025
+quarter = 1
+millions = 83130
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total revenues and other income\""
+
+[[value]]
+cik = 34088
+metric = "sga"
+fiscal_year = 2026
+quarter = 1
+millions = 2684
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Selling, general and administrative expenses\""
+
+[[value]]
+cik = 34088
+metric = "sga"
+fiscal_year = 2025
+quarter = 1
+millions = 2540
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Selling, general and administrative expenses\""
+
+[[value]]
+cik = 34088
+metric = "share_buybacks"
+fiscal_year = 2026
+quarter = 1
+millions = 4868
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Common stock acquired\" (printed as a payment)"
+
+[[value]]
+cik = 34088
+metric = "share_buybacks"
+fiscal_year = 2025
+quarter = 1
+millions = 4804
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Common stock acquired\" (printed as a payment)"
+
+[[value]]
+cik = 34088
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 1
+millions = 14531
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Notes and loans payable\""
+
+[[value]]
+cik = 34088
+metric = "short_term_debt"
+fiscal_year = 2025
+millions = 9296
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Notes and loans payable\""
+
+[[value]]
+cik = 34088
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 1
+millions = 464410
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total Assets\""
+
+[[value]]
+cik = 34088
+metric = "total_assets"
+fiscal_year = 2025
+millions = 448980
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total Assets\""
+
+[[value]]
+cik = 34088
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 1
+millions = 254381
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"ExxonMobil share of equity\""
+
+[[value]]
+cik = 34088
+metric = "total_equity"
+fiscal_year = 2025
+millions = 259386
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"ExxonMobil share of equity\""
+
+[[value]]
+cik = 34088
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 1
+millions = 203414
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total Liabilities\""
+
+[[value]]
+cik = 34088
+metric = "total_liabilities"
+fiscal_year = 2025
+millions = 182354
+source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total Liabilities\""

@@ -4,6 +4,8 @@
 # filings. The cleaner passes the tag over in the listed filings ("all" =
 # every filing) and tries the metric's next tag or formula. If none gives a
 # value, the value is kept marked rejected: stored with this reason, never used.
+# Optional: periods = ["start/end", ...] limits an entry to those periods (a
+# filing can tag one period wrongly and others correctly).
 # Only add an entry with evidence; the loader refuses one without it.
 
 [[wrong_tag]]
@@ -47,3 +49,53 @@ tag = "OperatingIncomeLoss"
 filings = "all"
 reason = "Deere tags 'Total operating profit', a sum of its business segments before corporate expenses, pension and currency items, which already includes the finance arm's interest; its income statement has no operating income line, so it is not comparable with other companies' operating income"
 evidence = "FY2024 10-K 0001558370-24-016169 and FY2012 10-K 0001104659-12-084558: 'Total operating profit' (9,039 / 5,109) appears only in the segment note; no 'operating income' line or wording. FY2024 segment table: after total operating profit 9,039 only 396 of the 3,348M interest expense is subtracted (the rest is the finance arm's, inside its segment profit), so 9,039M is below income before tax (9,206M). Issue I29"
+
+[[wrong_tag]]
+cik = 34088
+metric = "accounts_receivable"
+tag = "AccountsReceivableNetCurrent"
+filings = "all"
+reason = "Exxon tags trade receivables only (a note figure) under this tag; its balance-sheet line 'Notes and accounts receivable - net' is under ReceivablesNetCurrent, which its 10-Qs use"
+evidence = "Q1 2018 10-Q 0000034088-18-000024 prints 'Notes and accounts receivable - net' 24,686 / 25,597 (= ReceivablesNetCurrent); its 10-Ks tag both for every year end (FY2024: 35,282 trade vs 43,681). Found because our annual and quarterly values for the same date disagreed in all 17 years. Issue I30"
+
+[[wrong_tag]]
+cik = 34088
+metric = "long_term_debt"
+tag = "LongTermDebtNoncurrent"
+filings = [
+    "0000034088-13-000019", "0000034088-13-000035", "0000034088-13-000046",
+    "0000034088-14-000012", "0000034088-14-000019", "0000034088-14-000036",
+    "0000034088-14-000044", "0000034088-15-000013", "0000034088-15-000021",
+    "0000034088-15-000035", "0000034088-15-000044", "0000034088-16-000065",
+    "0000034088-16-000071", "0000034088-16-000082", "0000034088-16-000097",
+    "0000034088-17-000017", "0000034088-17-000027", "0000034088-17-000041",
+    "0000034088-17-000052", "0000034088-18-000015", "0000034088-19-000010",
+]
+reason = "In these Exxon filings (2013-2019) this tag holds long-term debt without capital lease obligations; the balance-sheet line 'Long-term debt' includes them and is under LongTermDebtAndCapitalLeaseObligations"
+evidence = "Q1 2018 10-Q 0000034088-18-000024 prints 'Long-term debt' 20,781 / 24,406 (= LongTermDebtAndCapitalLeaseObligations); the FY2017 10-K tags 23,100 and 24,406 for the same date. In every listed filing the two tags differ for the same date; from mid-2019 on only the larger one is tagged. Issue I30"
+
+[[wrong_tag]]
+cik = 78003
+metric = "short_term_investments"
+tag = "AvailableForSaleSecuritiesDebtSecuritiesCurrent"
+filings = "all"
+reason = "Pfizer tags its available-for-sale debt securities, one part of short-term investments, under this tag; the balance-sheet line 'Short-term investments' is ShortTermInvestments until FY2020 and OtherShortTermInvestments from FY2021"
+evidence = "FY2024 10-K 0000078003-25-000054 balance sheet prints 'Short-term investments' 19,434 / 9,837 (= OtherShortTermInvestments); this tag has 10,881 / 4,400, the 'Available-for-sale debt securities' line of a note. Where both are tagged for the same date, this one is always smaller (FY2019: 6,687 vs 8,525). Issue I30"
+
+[[wrong_tag]]
+cik = 200406
+metric = "acquisitions_paid"
+tag = "PaymentsToAcquireBusinessesNetOfCashAcquired"
+filings = ["0000200406-26-000153"]
+periods = ["2025-12-29/2026-03-29"]
+reason = "J&J's Q2 2026 10-Q attaches 17,500M (about its full-year 2025 acquisitions, 17,541M) to the first three months of 2026"
+evidence = "Q1 2026 10-Q 0000200406-26-000087 prints no acquisitions line in its cash flow statement. In this filing the three-month value (17,500) is larger than the six-month value from the same start (263), impossible for a payment. Served quarters were Q1 17,500, Q2 -17,237, Q3 -17,148. Found by the quarterly comparison (task 2.6)"
+
+[[wrong_tag]]
+cik = 200406
+metric = "acquisitions_paid"
+tag = "PaymentsToAcquireBusinessesNetOfCashAcquired"
+filings = ["0000200406-26-000197"]
+periods = ["2025-12-29/2026-06-28"]
+reason = "J&J's Q3 2026 10-Q attaches the same 17,500M to the first six months of 2026"
+evidence = "The Q2 2026 10-Q 0000200406-26-000153 gives the six months as 263; this filing's nine months (352) are smaller than its six months (17,500), impossible for a payment"

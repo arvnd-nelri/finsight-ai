@@ -278,7 +278,7 @@ def map_to_metrics(facts: list[Fact], catalog: dict[str, Metric],
         listed: Fact | None = None  # the first fact under a tag listed as wrong here
         for tag in m.tags:
             if fact := usable(tag):
-                if entry := next((w for w in wrong if w.applies(name, tag, accn)), None):
+                if entry := next((w for w in wrong if w.applies(name, tag, accn, start, end)), None):
                     passed_over.append(f"{tag} = {fact.value:,} is listed in wrong_tags.toml for this "
                                        f"filing: {entry.reason}")
                     listed = listed or fact

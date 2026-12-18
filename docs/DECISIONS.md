@@ -974,3 +974,11 @@ The list is per company and grows by hand. Apple FY2008-2014 rest on a chain
 of equal numbers, not on printed statements. Exxon loses 8 years of revenue
 (a gap, not a wrong figure); Q4 values derived from those years are gone too.
 
+Extended Dec 17 (I30, I31): an entry may list `periods` (start/end dates),
+because a filing can tag one period wrongly and others correctly (J&J Q2
+2026 10-Q: the three months wrong, the six months right); the same tag may be
+listed again for other filings. New entries: Exxon receivables and debt,
+Pfizer short-term investments (with `OtherShortTermInvestments` added to the
+catalog), J&J acquisitions 2026. Rejected: adding acquisitions to the gate's
+never-negative list (real small negatives exist, net of cash acquired).
+
