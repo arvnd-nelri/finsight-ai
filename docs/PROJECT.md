@@ -8,9 +8,9 @@
 | **Project type** | Master's-level AI Engineering capstone |
 | **Working description** | An evidence-grounded financial research and analytics agent for public companies |
 | **Primary domain** | Company financial performance and SEC filings |
-| **Status** | Milestone 1 (Project setup) in progress. See `docs/PROGRESS.md` for the latest verified state |
+| **Status** | Milestones 1-2 done; Milestone 3 (Text-to-SQL) next. See `docs/PROGRESS.md` for the latest verified state |
 | **Target** | A demonstrable, rigorously evaluated project by the end of winter break, with advanced extensions as time and resources allow |
-| **Last updated** | November 22, 2026 |
+| **Last updated** | December 19, 2026 |
 
 > **How to read this document:** This is the project's comprehensive context and current direction, not a fixed specification or a second set of coding rules. It records the problem, motivation, intended capabilities, likely architecture, development sequence, and important uncertainties. Some components, tools, milestones, and priorities may change based on experiments, feasibility, and new information. Treat proposals as proposals, not as completed implementations or irrevocable decisions. `CLAUDE.md` describes how the coding assistant should work; this document explains what the project is and why it exists.
 
@@ -465,7 +465,7 @@ Technical terms should be explained in plain English using examples from this pr
 
 ## 13. Known project state
 
-This is a snapshot as of November 23, 2026. `docs/PROGRESS.md` is the source of truth for current state.
+This is a snapshot as of December 19, 2026. `docs/PROGRESS.md` is the source of truth for current state.
 
 **Confirmed:**
 
@@ -477,17 +477,19 @@ This is a snapshot as of November 23, 2026. `docs/PROGRESS.md` is the source of 
 - Git is set up on `main` with a GitHub remote.
 - The Notion knowledge base uses the milestone-based layout described in `docs/NOTION.md`.
 
-**Not yet confirmed:**
+- Milestone 2 is done: SEC ingestion, cleaning, a validation gate and a PostgreSQL database for 15 non-financial companies (D030), with 2,146 values checked against filed 10-K and 10-Q tables and an answer key of 83 reference SQL queries.
 
-- Any SEC ingestion, database schema, SQL agent, RAG pipeline, evaluation or deployed service has been implemented.
+**Not yet built:**
 
-Milestone 1 (Project setup) is complete. The next milestone is **Milestone 2: Financial data collection and database**.
+- The SQL agent, RAG pipeline, evaluation harness and deployed service (Milestones 3-8).
+
+Milestones 1 and 2 are complete. The next milestone is **Milestone 3: Natural-language financial analytics (Text-to-SQL)**.
 
 ## 14. Open choices and likely future evolution
 
 The following are intentionally not finalized:
 
-- Exact initial companies, financial metrics, and historical coverage (direction so far: about 10 non-financial companies, a draft catalog of 40 metrics).
+- Exact financial metrics and historical coverage beyond Milestone 2 (decided so far: 15 non-financial companies, D030; a catalog of 40 metrics).
 - Which SEC filing sections to index and how to cite them precisely.
 - Data schema and treatment of restatements, fiscal periods, company-specific facts, and segment data.
 - Runtime LLM provider/model and any external API budget.

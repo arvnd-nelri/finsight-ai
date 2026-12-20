@@ -212,6 +212,7 @@ Date: November 25, 2026
 Decision:
 The initial company list (about 10, final at task 2.9) contains only
 non-financial companies. Banks and insurers are a planned extension.
+(Final list: 15 companies, D030.)
 
 Reason:
 Banks and insurers report differently (loans, deposits, interest income;
@@ -982,3 +983,30 @@ Pfizer short-term investments (with `OtherShortTermInvestments` added to the
 catalog), J&J acquisitions 2026. Rejected: adding acquisitions to the gate's
 never-negative list (real small negatives exist, net of cash acquired).
 
+## D030 — The Final Company List: the 15 Loaded Companies
+
+Date: December 19, 2026
+
+Decision:
+FinSight AI covers 15 non-financial companies in 8 industries: Apple,
+Microsoft, Alphabet, NVIDIA, Oracle, IBM (tech); Amazon, Walmart, Costco
+(retail); Johnson & Johnson, Pfizer (healthcare); Exxon (energy), Deere
+(industrial), AT&T (telecom), Nike (consumer goods). The list is frozen for
+the following milestones. Banks and insurers stay a later extension (D009).
+
+Reason:
+All 15 are loaded, pass the validation gate, and match 2,146 golden values
+read from their filed 10-Ks and 10-Qs. The 83 reference SQL queries and the
+FinanceBench questions use them. The "about 10" in D009 was set before the
+real cost per company was known; the extra 5 are already done, and 8
+industries give the comparisons users ask for (margins, debt, R&D).
+
+Alternatives:
+B. Trim to about 10: less filing text to index in Milestone 4, but throws
+   away verified data and breaks test questions.
+C. Add more now: more variety, but each company needed about 1-5 fixes;
+   delays Milestone 3.
+
+Trade-offs:
+Tech-heavy (6 of 15). Milestone 4 has 15 companies' filing text to index;
+it can start with a subset if needed.

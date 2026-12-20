@@ -7,9 +7,10 @@ and citations to the filings they came from.
 
 Master's-level AI Engineering capstone.
 
-> **Status:** Milestone 2 (data collection and database) is in progress:
-> SEC download and yearly/quarterly cleaning work; the database is being
-> built. No question-answering features yet.
+> **Status:** Milestone 2 (data collection and database) is done: a
+> PostgreSQL database of checked SEC figures for 15 companies, each linked to
+> its source filing. Milestone 3 (Text-to-SQL) is next. No
+> question-answering features yet.
 > See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Planned Capabilities

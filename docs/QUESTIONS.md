@@ -5,7 +5,7 @@
 **Status:** answer key built (task 2.7, D027). 76 own questions plus 28
 FinanceBench questions with expert answers. The questions, reference SQL and
 correct answers are in `eval/questions.toml`; the frozen query results are in
-`eval/answer_key.json` (83 queries, database code version 33eb84a). 21
+`eval/answer_key.json` (83 queries; first frozen on code version 33eb84a, re-frozen Dec 17 after D029 changed 3 answers: Q14, Q55, Q56). 21
 questions have no SQL: report text (Milestone 4) or "not in our data".
 
 ## What Running the Questions Showed (design drawbacks)

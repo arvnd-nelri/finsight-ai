@@ -4,8 +4,10 @@
 
 ## Current Status
 
-Milestone 2 in progress. The first ingestion component (raw SEC
-download) is implemented; nothing downstream of it exists yet.
+Milestone 2 done (Dec 19, 2026). Built: SEC download, metric catalog,
+yearly and quarterly cleaning, validation gate, and the PostgreSQL database
+for 15 companies (D030). Not built yet: everything from the SQL tool on
+(Milestones 3-8).
 
 ## Planned High-Level System
 
@@ -31,8 +33,16 @@ It may change during implementation.
 
 ## Technologies
 
-Technology selections will be documented
-as they are introduced and confirmed.
+Chosen so far (each with its decision):
+
+| Technology | Used for | Decision |
+| --- | --- | --- |
+| Python 3.14, setuptools, pytest | Language, packaging, tests | D006 |
+| httpx | SEC EDGAR downloads | D007 |
+| TOML files in the package | Metric catalog, wrong tags, golden values | D010, D029 |
+| PostgreSQL 18 + psycopg 3 | Financial database | D015 |
+
+Later milestones (LLM, retrieval, agent framework) are not chosen yet.
 
 ## Repository Layout
 

@@ -475,7 +475,8 @@ EdgarTools, Altova and others). Each check has a firing and a quiet test.
 
 **Still not covered:**
 - Golden values for the other 14 companies (High; only Microsoft is
-  checked against its filed statements).
+  checked against its filed statements). **Done Dec 17 (task 2.6):** all 15
+  companies, 2,146 values from filed 10-Ks and Q1 10-Qs.
 - Cash flow: operating + investing + financing + FX = change in cash
   (needs a change-in-cash tag in the catalog).
 - Quarterly accounting rules; SEC frame cross-check; data freshness.
