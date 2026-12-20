@@ -1,0 +1,287 @@
+# examples.toml — solved questions shown to the AI as teaching examples (task 3.4, D031).
+#
+# Written new: none is taken from the test questions (eval/questions.toml), and
+# tests/text_to_sql/test_examples.py fails if one is a near-copy of a test question
+# (same named companies and same metrics). Each query was run as the read-only
+# user and its result checked (by hand, and against golden values where they
+# exist: E04, E07 and E08 match values read from filed 10-Ks); `check`
+# freezes the first row's key values.
+#
+# Fields: id, question, teaches (the pattern), note (what the answer must say),
+# sql (empty = the database cannot answer; note says why), check (optional:
+# column -> value in the first row; numbers as strings, exact).
+
+[[example]]
+id = "E01"
+question = "What were Oracle's total assets at the end of fiscal 2021?"
+teaches = "one yearly value from annual_values; a balance at the year-end date"
+note = "Oracle's fiscal 2021 ended May 31, 2021. Value in USD."
+sql = """
+SELECT short_name, fiscal_year, period_end, value AS total_assets, unit
+FROM annual_values
+WHERE ticker = 'ORCL' AND metric = 'total_assets' AND fiscal_year = 2021
+"""
+check = { total_assets = "131107000000" }
+
+[[example]]
+id = "E02"
+question = "What was Google's research and development expense in 2019?"
+teaches = "a company named by an alias (Google = Alphabet); a bare year for a December year-end company"
+note = "Google is Alphabet. Alphabet's fiscal year is the calendar year."
+sql = """
+SELECT a.short_name, a.fiscal_year, a.value AS r_and_d, a.unit
+FROM annual_values a JOIN companies c USING (cik)
+WHERE 'Google' = ANY(c.aliases) AND a.metric = 'r_and_d' AND a.fiscal_year = 2019
+"""
+check = { r_and_d = "26018000000" }
+
+[[example]]
+id = "E03"
+question = "What was Costco's revenue in the third quarter of fiscal 2022?"
+teaches = "one quarterly value from quarterly_values"
+note = "Costco's fiscal quarters are 12, 12, 12 and 16 weeks long; Q3 fiscal 2022 ended May 8, 2022."
+sql = """
+SELECT short_name, fiscal_year, quarter, period_end, value AS revenue
+FROM quarterly_values
+WHERE ticker = 'COST' AND metric = 'revenue' AND fiscal_year = 2022 AND quarter = 3
+"""
+check = { revenue = "52596000000" }
+
+[[example]]
+id = "E04"
+question = "What was NVIDIA's net income in calendar 2022?"
+teaches = "calendar year for a fiscal year ending in January: the fiscal year with that calendar_year"
+note = "NVIDIA's fiscal 2023 (to January 29, 2023) covers almost all of calendar 2022; say so."
+sql = """
+SELECT short_name, fiscal_year, calendar_year, period_end, value AS net_income
+FROM annual_values
+WHERE ticker = 'NVDA' AND metric = 'net_income' AND calendar_year = 2022
+"""
+check = { fiscal_year = "2023", net_income = "4368000000" }
+
+[[example]]
+id = "E05"
+question = "How much revenue did Oracle make in the calendar year 2021, January to December?"
+teaches = "calendar year for a fiscal year ending in May: add up the 4 quarters of that calendar year, show each"
+note = "Oracle's fiscal year ends May 31, so calendar 2021 is the sum of 4 quarters from two fiscal years; list them."
+sql = """
+SELECT short_name, fiscal_year, quarter, period_end, value AS revenue,
+       sum(value) OVER () AS calendar_2021_revenue, count(*) OVER () AS quarters_found
+FROM quarterly_values
+WHERE ticker = 'ORCL' AND metric = 'revenue' AND calendar_year = 2021
+ORDER BY period_end
+"""
+check = { quarters_found = "4", calendar_2021_revenue = "41400000000" }
+
+[[example]]
+id = "E06"
+question = "What was Amazon's operating margin in 2019?"
+teaches = "a ratio from annual_wide, with its inputs and NULLIF"
+note = "Operating margin = operating income / revenue."
+sql = """
+SELECT short_name, fiscal_year, operating_income, revenue,
+       operating_income / NULLIF(revenue, 0) AS operating_margin
+FROM annual_wide
+WHERE ticker = 'AMZN' AND fiscal_year = 2019
+"""
+check = { operating_income = "14541000000", revenue = "280522000000" }
+
+[[example]]
+id = "E07"
+question = "What was Apple's return on assets in fiscal 2023, using average total assets?"
+teaches = "a ratio on the average of this and last year's balance (LAG over fiscal years)"
+note = "Return on assets = net income / average of the two year-end total assets."
+sql = """
+WITH y AS (
+  SELECT short_name, fiscal_year, net_income, total_assets,
+         lag(total_assets) OVER (ORDER BY fiscal_year) AS total_assets_prior_year
+  FROM annual_wide WHERE ticker = 'AAPL' AND fiscal_year BETWEEN 2022 AND 2023
+)
+SELECT short_name, fiscal_year, net_income, total_assets, total_assets_prior_year,
+       net_income / NULLIF((total_assets + total_assets_prior_year) / 2, 0) AS return_on_average_assets
+FROM y WHERE fiscal_year = 2023
+"""
+check = { net_income = "96995000000", total_assets = "352583000000", total_assets_prior_year = "352755000000" }
+
+[[example]]
+id = "E08"
+question = "How much did AT&T's net income grow from 2022 to 2023?"
+teaches = "growth from a loss: the percentage is not meaningful, give the change in dollars"
+note = "AT&T had a net loss in 2022, so a growth percentage is not meaningful; give the dollar change."
+sql = """
+WITH y AS (
+  SELECT max(value) FILTER (WHERE fiscal_year = 2022) AS net_income_2022,
+         max(value) FILTER (WHERE fiscal_year = 2023) AS net_income_2023
+  FROM annual_values WHERE ticker = 'T' AND metric = 'net_income'
+)
+SELECT net_income_2022, net_income_2023, net_income_2023 - net_income_2022 AS change_usd,
+       CASE WHEN net_income_2022 > 0
+            THEN (net_income_2023 - net_income_2022) / net_income_2022 END AS growth_pct
+FROM y
+"""
+check = { net_income_2022 = "-8524000000", net_income_2023 = "14400000000" }
+
+[[example]]
+id = "E09"
+question = "What was Costco's average yearly growth in operating cash flow from fiscal 2016 to fiscal 2021?"
+teaches = "compound annual growth rate (CAGR) over several years"
+note = "CAGR = (end / start)^(1 / years) - 1, here over 5 years."
+sql = """
+WITH y AS (
+  SELECT max(value) FILTER (WHERE fiscal_year = 2016) AS start_value,
+         max(value) FILTER (WHERE fiscal_year = 2021) AS end_value
+  FROM annual_values WHERE ticker = 'COST' AND metric = 'operating_cash_flow'
+)
+SELECT start_value, end_value,
+       CASE WHEN start_value > 0 AND end_value > 0
+            THEN power(end_value / start_value, 1.0 / 5) - 1 END AS cagr
+FROM y
+"""
+check = { start_value = "3292000000", end_value = "8958000000" }
+
+[[example]]
+id = "E10"
+question = "Rank our companies by capital expenditure as a share of revenue in fiscal 2021."
+teaches = "a ranking across all companies that keeps missing values as NULL with their reason"
+note = "Fiscal years differ by company; list any company with a missing input and why, never as zero."
+sql = """
+SELECT c.short_name, w.capex, w.revenue, w.capex / NULLIF(w.revenue, 0) AS capex_share_of_revenue,
+       (SELECT string_agg(m.metric || ': ' || m.reason, '; ') FROM missing_values m
+        WHERE m.cik = c.cik AND m.fiscal_year = 2021 AND m.metric IN ('capex', 'revenue')) AS missing
+FROM companies c LEFT JOIN annual_wide w ON w.cik = c.cik AND w.fiscal_year = 2021
+ORDER BY capex_share_of_revenue DESC NULLS LAST
+"""
+check = { short_name = "Amazon" }
+
+[[example]]
+id = "E11"
+question = "What was Walmart's research and development spending in fiscal 2020?"
+teaches = "a value that is missing: return the reason from missing_values, never zero"
+note = "No value: say it is missing and give the reason ('not checked' means we do not know why)."
+sql = """
+SELECT short_name, fiscal_year, value AS r_and_d, NULL AS missing_reason
+FROM annual_values WHERE ticker = 'WMT' AND metric = 'r_and_d' AND fiscal_year = 2020
+UNION ALL
+SELECT short_name, fiscal_year, NULL, reason
+FROM missing_values WHERE ticker = 'WMT' AND metric = 'r_and_d' AND fiscal_year = 2020
+"""
+check = { r_and_d = "", missing_reason = "not checked" }
+
+[[example]]
+id = "E12"
+question = "Has AT&T's operating cash flow for 2020 changed since it was first reported?"
+teaches = "every version of a number from value_history, in filing order"
+note = "Give the first and the current figure and when each was filed."
+sql = """
+SELECT short_name, fiscal_year, value AS operating_cash_flow, status, filed
+FROM value_history
+WHERE ticker = 'T' AND metric = 'operating_cash_flow' AND fiscal_year = 2020 AND period = 'FY'
+ORDER BY filed, status
+"""
+check = { operating_cash_flow = "43130000000" }
+
+[[example]]
+id = "E13"
+question = "What net income did Oracle report for fiscal 2018 in its 10-K at the time?"
+teaches = "a number as first reported (first_reported), next to the current figure"
+note = "Return both: the figure as printed at the time and the later restated one."
+sql = """
+SELECT f.short_name, f.fiscal_year, f.value AS first_reported, f.filed AS first_filed,
+       a.value AS current_value
+FROM first_reported f
+LEFT JOIN annual_values a ON a.cik = f.cik AND a.metric = f.metric AND a.fiscal_year = f.fiscal_year
+WHERE f.ticker = 'ORCL' AND f.metric = 'net_income' AND f.fiscal_year = 2018 AND f.period = 'FY'
+"""
+check = { first_reported = "3825000000", current_value = "3587000000" }
+
+[[example]]
+id = "E14"
+question = "What was Alphabet's diluted EPS in 2020, as filed and adjusted for its 2022 stock split?"
+teaches = "per-share values: annual_values is split-adjusted, first_reported is as printed"
+note = "annual_values has the latest figure (Alphabet re-filed 2020 after its 20-for-1 split in 2022); first_reported has it as first printed. Give both and say why they differ."
+sql = """
+SELECT a.short_name, a.fiscal_year, a.value AS eps_diluted_split_adjusted, a.how,
+       f.value AS eps_diluted_as_filed
+FROM annual_values a
+JOIN first_reported f ON f.cik = a.cik AND f.metric = a.metric AND f.fiscal_year = a.fiscal_year AND f.period = 'FY'
+WHERE a.ticker = 'GOOGL' AND a.metric = 'eps_diluted' AND a.fiscal_year = 2020
+"""
+check = { eps_diluted_split_adjusted = "2.93", eps_diluted_as_filed = "58.61" }
+
+[[example]]
+id = "E15"
+question = "What was IBM's operating cash flow over the last twelve months?"
+teaches = "trailing twelve months: the latest 4 quarters, each shown, plus the sum"
+note = "Name the four quarters used and the latest quarter end in the data."
+sql = """
+WITH q AS (
+  SELECT short_name, fiscal_year, quarter, period_end, value
+  FROM quarterly_values WHERE ticker = 'IBM' AND metric = 'operating_cash_flow'
+  ORDER BY period_end DESC LIMIT 4
+)
+SELECT short_name, fiscal_year, quarter, period_end, value AS operating_cash_flow,
+       sum(value) OVER () AS ttm_operating_cash_flow, count(*) OVER () AS quarters_found
+FROM q ORDER BY period_end
+"""
+check = { quarters_found = "4" }
+
+[[example]]
+id = "E16"
+question = "What was Deere's net income in the fourth quarter of fiscal 2023?"
+teaches = "a calculated fourth quarter: how says it is the year minus the first nine months"
+note = "If how says 'calculated', say the quarter was not filed on its own."
+sql = """
+SELECT short_name, fiscal_year, quarter, period_end, value AS net_income, how
+FROM quarterly_values
+WHERE ticker = 'DE' AND metric = 'net_income' AND fiscal_year = 2023 AND quarter = 4
+"""
+check = { how = "calculated: year - 9 months" }
+
+[[example]]
+id = "E17"
+question = "What was Johnson & Johnson's free cash flow in its latest fiscal year?"
+teaches = "'latest' = the newest fiscal year that has the inputs; a named definition"
+note = "Free cash flow = operating cash flow - capital expenditure. Say which fiscal year is the latest."
+sql = """
+SELECT short_name, fiscal_year, period_end, operating_cash_flow, capex,
+       operating_cash_flow - capex AS free_cash_flow
+FROM annual_wide
+WHERE ticker = 'JNJ' AND operating_cash_flow IS NOT NULL AND capex IS NOT NULL
+ORDER BY fiscal_year DESC LIMIT 1
+"""
+check = { fiscal_year = "2025" }
+
+[[example]]
+id = "E18"
+question = "By how much did Pfizer's borrowings exceed its cash and short-term investments at the end of 2021?"
+teaches = "a definition with several balance-sheet inputs, each returned"
+note = "This is net debt = short-term debt + long-term debt - cash - short-term investments; leases excluded. Negative = net cash."
+sql = """
+SELECT short_name, fiscal_year, period_end, short_term_debt, long_term_debt, cash, short_term_investments,
+       short_term_debt + long_term_debt - cash - short_term_investments AS net_debt
+FROM annual_wide
+WHERE ticker = 'PFE' AND fiscal_year = 2021
+"""
+check = { long_term_debt = "36195000000", short_term_investments = "29125000000" }
+
+[[example]]
+id = "E19"
+question = "Which filing is Exxon Mobil's total assets figure for 2022 taken from?"
+teaches = "the source of a number: value_sources and filings, joined on the value's id"
+note = "Give the form, filing date and link."
+sql = """
+SELECT a.short_name, a.fiscal_year, a.value AS total_assets, s.tag, f.form, f.filed, f.url
+FROM annual_values a
+JOIN value_sources s ON s.value_id = a.id
+JOIN filings f ON f.accn = s.accn
+WHERE a.ticker = 'XOM' AND a.metric = 'total_assets' AND a.fiscal_year = 2022
+ORDER BY s.line
+"""
+check = { form = "10-K" }
+
+[[example]]
+id = "E20"
+question = "How much revenue did Apple make from iPhone sales in fiscal 2023?"
+teaches = "a question the database cannot answer: no query"
+note = "Product and segment figures are not stored; total revenue is not an answer to this. Say so."
+sql = ""

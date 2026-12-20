@@ -86,6 +86,38 @@ Create the read-only user that runs AI-written SQL (safe to run again):
 python scripts/create_reader.py
 ```
 
+Optional: the free local model (D035), kept outside the repo in
+`~/finsight-models/`. Start Ollama, then load the model once from the saved
+file:
+
+```bash
+brew install ollama
+```
+
+```bash
+ollama serve
+```
+
+```bash
+cd ~/finsight-models && ollama create arctic-text2sql -f Modelfile.arctic
+```
+
+Optional: the Gemini API free tier (D036). Create a key at
+https://aistudio.google.com/apikey, then save it outside the repo (the key
+is typed, not shown):
+
+```bash
+read -s "k?Gemini key: " && printf 'GEMINI_API_KEY=%s\n' "$k" > ~/.config/finsight-ai/gemini.env && chmod 600 ~/.config/finsight-ai/gemini.env && unset k
+```
+
+Ask a question (the local model by default; `--model gemini` uses Gemini,
+`--model replay` uses saved answers only, `--record` saves the reply for
+replay):
+
+```bash
+python scripts/ask.py "What was Costco's net income in fiscal 2019?"
+```
+
 Check the test questions' answers against the database (after any data change):
 
 ```bash

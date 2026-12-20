@@ -26,7 +26,7 @@ where = ["src"]
 [tool.setuptools.package-data]
 # Data files that live inside the package (metric catalog, validation lists,
 # database schema).
-finsight = ["catalog/*.toml", "validation/*.toml", "db/*.sql"]
+finsight = ["catalog/*.toml", "validation/*.toml", "db/*.sql", "text_to_sql/*.md", "text_to_sql/*.toml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

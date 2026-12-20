@@ -1071,3 +1071,149 @@ query on the raw table can still count a number twice; the grader (3.6)
 and the schema guide must catch that. Revoking temporary tables from
 PUBLIC affects every user of this database (today only the owner, who
 keeps them).
+
+## D033 — Claude for Text-to-SQL, Lightest Accurate Model Chosen by a Bake-Off
+
+Date: December 20, 2026
+
+Decision:
+Milestone 3 uses Claude through the Anthropic API. Tasks 3.4–3.5 are built on
+Claude Sonnet 5.5. In task 3.6 four models answer the same 83 test
+questions: Claude Haiku 5.5 (small, hosted), Arctic-Text2SQL-R1-7B (trained
+only for Text-to-SQL, runs locally through Ollama, free), Claude Sonnet 5.5,
+and Claude Opus 5.5 (the strongest, as a reference). The lightest model that
+clears the accuracy bar (set in task 3.6) becomes the default. The model is
+one setting behind a small provider-neutral layer. OpenAI and Google models
+are compared in Milestone 7, not now.
+
+Reason:
+The user pointed out that the strongest model may be more than this task
+needs. The test set can show which model is enough instead of guessing.
+Building on a capable model first means a wrong answer points at the prompt,
+not at a weak model. Specialized SQL models learned on generic benchmark
+databases; our hard part is our own rules (fiscal vs calendar years, gaps
+are never zero, views not raw tables), which small models may follow less
+reliably, so they must be measured, not assumed.
+
+Alternatives:
+A. Opus 5.5 only: strongest, about $2–5 per full test run (estimate), more
+   than the task may need.
+B. A specialized local model only: free and light, but untested on our rules,
+   and slower to set up.
+C. Add OpenAI and Google now: more setup (accounts, keys, SDKs) for little
+   extra insight in Milestone 3; moved to Milestone 7 (`docs/PROJECT.md`).
+
+Trade-offs:
+The API needs a Claude Console account with credits, separate from the
+Claude Code subscription. The local model needs a download of about 5 GB
+(permission asked first). Prices are those listed on Dec 20, 2026: Haiku 5.5
+$0.10 / $0.50, Sonnet 5.5 $2 / $10, Opus 5.5 $4 / $20 per million input /
+output tokens.
+
+## D034 — Pay Only When Used; Easy to Switch Off and Restart for a Demo
+
+Date: December 20, 2026
+
+Decision:
+FinSight AI must cost nothing while it is not used, and must be easy to
+start again later (for example for an interview demo) with little setup:
+1. Nothing runs or bills in the background: the database and the app run on
+   this laptop; the model API is called only when a question is asked.
+2. The Anthropic API is paid per use from prepaid credits, with no monthly
+   fee; keep automatic top-up off, so spending stops when credits run out.
+3. Credentials stay outside the repo (`ant auth login`, or a key under
+   `~/.config/finsight-ai/`); switching off means removing or not renewing
+   them, and nothing in the code changes.
+4. The model layer (task 3.5) supports three modes: the Claude API; a local
+   model through Ollama (free, if the bake-off shows it is good enough);
+   and replay of saved answers (SQL recorded in earlier runs), so a demo of
+   prepared questions works with no key at all.
+5. One documented command rebuilds and starts everything from the
+   downloaded SEC files (task 3.9 for Milestone 3; Milestone 8 checks it on
+   a clean setup).
+
+Reason:
+The user is a student and will switch the API off after the project, but
+wants to run a demo later without a long setup.
+
+Alternatives:
+A. A hosted demo (cloud database and server): always ready, but it costs
+   money every month.
+B. API only: simplest code, but no demo without paying again.
+
+Trade-offs:
+Replay mode answers only questions recorded earlier; new questions need the
+API or the local model. The local model needs about 5 GB of disk.
+
+## D035 — The Local Model: Snowflake's Official Files, Converted on This Laptop
+
+Date: December 20, 2026
+
+Decision:
+The local Text-to-SQL model (D033, D034) is Arctic-Text2SQL-R1-7B, built
+from Snowflake's official files and shrunk on this laptop:
+1. Download Snowflake's official weights from Hugging Face
+   (`Snowflake/Arctic-Text2SQL-R1-7B`, 15.2 GB, bf16 safetensors) and check
+   each file's SHA-256 against the values Hugging Face lists.
+2. Convert them to one GGUF file with llama.cpp's `convert_hf_to_gguf.py`
+   (f16, 15.2 GB), then shrink it with `llama-quantize` to Q4_K_M (4.4 GB).
+3. Load the Q4_K_M file into Ollama as `arctic-text2sql` (temperature 0,
+   16,384-token context).
+4. Delete the original and in-between files. Everything lives outside the
+   repo in `~/finsight-models/`: the Q4_K_M file (a backup for re-loading),
+   `Modelfile.arctic`, and the converter (`llama-cpp-src/`, `convert-venv/`).
+
+Reason:
+The user chose the official source over a community copy, for safety.
+Ollama 0.40 could not shrink the official files itself: its import path
+(MLX) does not support this model's design ("Qwen2ForCausalLM").
+
+Alternatives:
+A. A ready-made 4.8 GB Q4_K_M copy made by a volunteer on Hugging Face
+   (mradermacher): one download, but not from the model's maker.
+B. The 15 GB unshrunk model: too large for 16 GB of memory.
+
+Trade-offs:
+More steps and about 1 GB of converter tools on disk. Q4_K_M loses a little
+accuracy compared with the full model; the bake-off (task 3.6) measures our
+accuracy with it. First test (Dec 20): the E01 example question gave correct
+SQL ($131,107M), but writing took about 40 s on the M4 because the model also
+wrote an explanation (391 tokens); task 3.5 asks for SQL only.
+
+## D036 — Free Models First: the Laptop Model and the Gemini Free Tier (changes D033)
+
+Date: December 20, 2026
+
+Decision:
+Milestone 3 runs on free models first: the local Arctic-Text2SQL-R1-7B
+(D035) and Google's Gemini API free tier. The task 3.6 bake-off compares
+these two on the 83 test questions. Claude (D033) is not set up now; if
+neither free model clears the accuracy bar, Claude or another paid model is
+reconsidered then. Gemini moves from Milestone 7 to now; OpenAI stays in
+Milestone 7. The model layer stays provider-neutral, so Claude mode can be
+added later without other changes.
+
+Reason:
+The user has a claude.ai Pro plan, which includes no API credits, and wants
+to spend nothing if a free model is good enough. Google offers a free API
+tier; Anthropic and OpenAI had no student API credits that could be
+confirmed (Dec 20, 2026). Our use is small (83 questions per test run).
+
+Alternatives:
+A. Keep D033 (laptop model + Claude): about $5–10 for the bake-off
+   (estimate, not measured).
+B. All three now: most information, but pays before knowing it is needed.
+
+Trade-offs:
+- D033 built on a strong model so that a wrong answer points at the prompt;
+  with free models a wrong answer may be the model's fault, so failures need
+  a closer look.
+- Google does not publish fixed free-tier limits (they show in AI Studio)
+  and may change them; which models are free could not be confirmed before
+  sign-up.
+- Free-tier prompts may be used by Google to improve its products. Our data
+  are public SEC filings and the prompt holds no secrets; questions must not
+  contain personal information.
+- Public text-to-SQL scores (Gemini Flash about 60–77% depending on the
+  benchmark; Arctic 68.9% on BIRD-dev) are not comparable with each other
+  or with our questions; only our own test decides.

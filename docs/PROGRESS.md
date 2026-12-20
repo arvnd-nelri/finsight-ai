@@ -7,8 +7,8 @@
 | | |
 | --- | --- |
 | **Current milestone** | 3 of 8 — Text-to-SQL |
-| **Status** | In progress: task 3.1 done (Dec 20) |
-| **Next step** | Task 3.2: check the 4 hand-entered tickers against their 10-Ks |
+| **Status** | In progress: tasks 3.1–3.4 done; 3.5 started (Dec 20) |
+| **Next step** | Finish task 3.5 (record replies for replay), then task 3.6: the grader and the first bake-off on the 83 test questions (laptop model vs Gemini) |
 | **Blockers** | None |
 | **Last updated** | December 20, 2026 |
 
@@ -314,14 +314,14 @@ questions in plain English and get verified answers from the database.
 | # | Task | Status | Notes |
 | --- | --- | --- | --- |
 | 3.1 | Read-only database user and safe query runner | Done | D032. User `finsight_reader` (`db/reader.sql`, `scripts/create_reader.py`); `finsight.text_to_sql.runner.run_query()`: one SELECT/WITH, read-only transaction, 5 s, 1,000 rows, exact decimals. All 83 reference queries run as the reader, results identical to the key. 365 tests pass (30 new) |
-| 3.2 | Check the 4 hand-entered tickers (Microsoft, Alphabet, NVIDIA, Oracle) against their 10-Ks | Not started | Carried forward from Milestone 2 |
-| 3.3 | Choose the LLM provider and model | Not started | Compare 2–3 options; new D-number |
-| 3.4 | Schema guide for the AI plus 15–20 new, checked example questions | Not started | Examples are new questions, never from the answer key (D031) |
-| 3.5 | First working version: question → SQL → safe runner → result | Not started | |
-| 3.6 | Grader: compare results with `eval/answer_key.json`; first score | Not started | Graded by results, not SQL text; all 83 reference queries are the test |
+| 3.2 | Check the 4 hand-entered tickers (Microsoft, Alphabet, NVIDIA, Oracle) against their 10-Ks | Done | All 4 match the cover's `dei:TradingSymbol`: GOOGL (GOOG = Class C, alias), NVDA, ORCL from FY2024 10-Ks; MSFT from its Sep 30, 2026 10-Q (no Microsoft 10-K downloaded). No ticker changed; new test: every ticker comes from a filing cover |
+| 3.3 | Choose the LLM provider and model | Done | D033: Claude via the Anthropic API; build on Sonnet 5.5; the 3.6 bake-off picks the lightest accurate model. OpenAI and Google moved to Milestone 7 (`PROJECT.md`) |
+| 3.4 | Schema guide for the AI plus 15–20 new, checked example questions | Done | `text_to_sql/guide.md` (rules) + `guide.py` (company and metric tables filled in from the database and catalog, ~3,100 tokens); 20 examples in `examples.toml` (19 queries + 1 'cannot answer'), each run as the reader with frozen checks. A near-copy check against the 104 test questions flagged 4 drafts, reworded. 392 tests pass (26 new); answer key unchanged |
+| 3.5 | First working version: question → SQL → safe runner → result | In progress | Model layer with 3 modes: Claude API, local (Ollama), replay of saved answers (D034). Local model set up (D035). Model layer written: `prompt.py`, `models.py` (local, Gemini and replay modes; Claude on hold, D036), `ask.py`, `scripts/ask.py`. Local model live: 4 of 4 new questions right; 55–60 s each (121 s on the first call). Gemini mode live (free key set up by the user): Gemini 3.8 Flash 4 of 4 right, SQL only as asked, 28–61 s (busy free-tier servers, retries) |
+| 3.6 | Grader: compare results with `eval/answer_key.json`; first score | Not started | Graded by results, not SQL text; all 83 reference queries are the test. Bake-off (D036): Arctic-Text2SQL-R1-7B (local) vs the Gemini free tier; set the accuracy bar; Claude (D033) only if neither clears it |
 | 3.7 | Answer format: figure, period, units, "as of" date, source filing | Not started | A gap is never answered as zero |
 | 3.8 | Error handling: retry on SQL errors, refuse unsupported questions, rewrite follow-ups | Not started | |
-| 3.9 | Simple Streamlit interface and final known-answer test run | Not started | Meets the definition of done |
+| 3.9 | Simple Streamlit interface and final known-answer test run | Not started | Meets the definition of done. One documented command to rebuild and start everything (D034) |
 
 ---
 
@@ -850,3 +850,85 @@ questions in plain English and get verified answers from the database.
   missing rights (even with read-only mode switched off). All 83 reference
   queries run as the reader (slowest 0.01 s), results identical to the
   key. 365 tests pass (30 new); 83 of 83 answers unchanged.
+- Task 3.2 done: read the cover-page `dei:TradingSymbol` of the downloaded
+  filings. Alphabet (GOOGL Class A, GOOG Class C), NVIDIA (NVDA) and Oracle
+  (ORCL) match their FY2024 10-Ks; Microsoft (MSFT) matches its 10-Q for the
+  quarter to Sep 30, 2026, the only Microsoft filing downloaded. No ticker
+  changed; `companies.toml` now names each source. 366 tests pass (1 new);
+  83 of 83 answers unchanged (tickers' sources are not stored in the database).
+- Task 3.3 done (D033). Compared Claude, OpenAI/Google and a free local
+  model. The user asked whether the strongest model is overkill and whether
+  fine-tuning is needed first: not first (prompting baseline before
+  fine-tuning, Milestone 7). Agreed: build on Claude Sonnet 5.5; a bake-off
+  in task 3.6 (Haiku 5.5, Arctic-Text2SQL-R1-7B local, Sonnet 5.5, Opus 5.5)
+  picks the lightest accurate model. OpenAI and Google models added to
+  Milestone 7 in `PROJECT.md`. Competitor prices could not be confirmed
+  (sources disagreed).
+- Agreed D034 (the user's requirement): pay only when used, easy to switch
+  off and restart for a demo. Model layer gets 3 modes (Claude API, local
+  Ollama model, replay of saved answers); one command restarts everything.
+  Clarified: the API is prepaid per use, not a subscription.
+- Task 3.4 done. Schema guide for the AI: hand-written rules in
+  `src/finsight/text_to_sql/guide.md` (which view to use, units in plain
+  USD, outflows positive, fiscal vs calendar year, a gap is never zero,
+  first reported vs restated, split-adjusted per-share values, common
+  definitions) plus company and metric tables built from the database and
+  catalog by `guide.py` (about 3,100 tokens). 20 new teaching examples in
+  `examples.toml`, one per pattern (alias, quarter, calendar year by
+  `calendar_year` or by adding 4 quarters, ratios, average-balance ratio,
+  growth from a loss, CAGR, ranking with gaps, missing value, history,
+  first reported, split, TTM, calculated Q4, latest year, net debt,
+  source filing, and one question the data cannot answer). Every query was
+  run as the reader; E04, E07, E08 match values read from filed 10-Ks.
+  A near-copy check (same companies and metrics, or 60%+ same words)
+  flagged 4 drafts (Google R&D, Oracle calendar 2023, Pfizer net debt,
+  Nike revenue); they were reworded or moved to other companies.
+  392 tests pass; 83 of 83 answers unchanged.
+- Task 3.5 started. The user asked whether the models can run on this
+  laptop: Claude cannot (its weights are not released), open models can.
+  M4 with 16 GB fits a 7B model. Set up Arctic-Text2SQL-R1-7B (D035) from
+  Snowflake's official files (15.2 GB, SHA-256 checked), converted with
+  llama.cpp and shrunk to Q4_K_M (4.4 GB), loaded into Ollama 0.40
+  (Ollama's own import failed: no Qwen2 support in its MLX path). The 29 GB
+  of original and in-between files were deleted. First test, example E01:
+  correct SQL and result ($131,107M); about 40 s per answer once loaded
+  (86 s on the first call), mostly because it also writes an explanation.
+- Task 3.5: model layer written. One interface, the model is one setting
+  (`FINSIGHT_MODEL`, default `ollama:arctic-text2sql`). `prompt.py`: the
+  same prompt for every model (guide + 20 examples + reply rules: one
+  ```sql block, or `NO_QUERY: reason`), and reading the SQL back out of the
+  reply. `models.py`: local mode (Ollama, temperature 0, stops after the
+  closing fence), replay mode (answers saved by `--record` in
+  `demo/replay.json`), Claude mode not yet built. `ask.py`: question →
+  model → SQL → safe runner → rows, or a clear error. 410 tests pass (18
+  new; no real model called). Live on 4 new questions (not test questions
+  or examples): Costco FY2019 net income, Walmart FY2023 cash, IBM 2022 net
+  margin all match the database; "Meta's revenue" correctly answered
+  NO_QUERY (not one of our companies). Speed: prompt about 6,500 tokens;
+  55–60 s per answer after the first call (121 s), because the model writes
+  its step-by-step reasoning before the SQL despite the rule. One reasoning
+  slip (it said Walmart's fiscal year ends May 31) did not change the
+  query. Not tuned further: the bake-off (3.6) decides if speed matters.
+- Agreed D036 (changes D033): free models first. The user has a claude.ai
+  Pro plan (no API credits); no student API credits from Anthropic or
+  OpenAI could be confirmed; Google has a free API tier. Bake-off: the
+  laptop model vs the Gemini free tier; Claude only if neither is accurate
+  enough. Gemini moves from Milestone 7 to now (`PROJECT.md` updated).
+- Gemini mode built (`GeminiModel`, plain HTTPS with httpx, no new
+  package): REST `generateContent` from Google's official docs; default
+  model `gemini-3.8-flash` (listed "Free of charge" on the pricing page,
+  Dec 20, 2026); thinking level LOW; clear errors for the free-tier limit
+  (429), a refused key and a missing key. Key read from `GEMINI_API_KEY` or
+  `~/.config/finsight-ai/gemini.env`, never from the repo. Google's docs
+  say temperature is ignored on Gemini 3.6 Flash and newer, so answers may
+  vary between runs. 416 tests pass (6 new, fake HTTP; no real call yet).
+- The user created a free Gemini key (AI Studio, name "finsight-ai") and
+  saved it in `~/.config/finsight-ai/gemini.env` (checked without printing
+  it: permissions 600, one line, not in the repo). First call: HTTP 503
+  "high demand" (the key was accepted). Added automatic retries for a busy
+  server (500/503: wait 5 s, then 20 s); 417 tests pass. Same 4 new
+  questions: Gemini 3.8 Flash 4 of 4 right (Costco $3,659M, Walmart
+  $8,625M, IBM 2.7%, Meta refused), replying with SQL only as asked, in the
+  examples' style (with period_end and unit); 28–61 s each, mostly waiting
+  on busy servers. Gemini 3.6 Flash: 3 right, the 4th timed out after
+  120 s. Only 4 easy questions: the 83-question bake-off (3.6) decides.

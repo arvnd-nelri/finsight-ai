@@ -4,7 +4,8 @@
 # people use ("Google", "J&J"), so questions can be matched to a company.
 # The loader refuses a company that is not listed here.
 #   ticker_source: where the ticker comes from. "10-K cover" = the dei:TradingSymbol
-#   tag on the cover page of the FY2024 10-K. "by hand" = not checked yet.
+#   tag on the cover page of the FY2024 10-K; "10-Q cover" = the same tag on a
+#   10-Q's cover (named). Every ticker is checked (task 3.2, Dec 20, 2026).
 #
 # [[missing]]: a missing annual value whose reason was checked by a person
 # (docs/AUDIT.md, Missing-Value Check). Everything not listed shows as
@@ -26,14 +27,14 @@ cik = 789019
 ticker = "MSFT"
 short_name = "Microsoft"
 aliases = []
-ticker_source = "by hand"
+ticker_source = "10-Q cover (quarter to Sep 30, 2026; accession 0001193125-26-436133)"
 
 [[company]]
 cik = 1652044
 ticker = "GOOGL"
 short_name = "Alphabet"
 aliases = ["Google", "GOOG"]
-ticker_source = "by hand"
+ticker_source = "10-K cover (GOOGL = Class A; GOOG = Class C, kept as an alias)"
 
 [[company]]
 cik = 1018724
@@ -47,14 +48,14 @@ cik = 1045810
 ticker = "NVDA"
 short_name = "NVIDIA"
 aliases = []
-ticker_source = "by hand"
+ticker_source = "10-K cover"
 
 [[company]]
 cik = 1341439
 ticker = "ORCL"
 short_name = "Oracle"
 aliases = []
-ticker_source = "by hand"
+ticker_source = "10-K cover"
 
 [[company]]
 cik = 51143

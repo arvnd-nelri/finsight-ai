@@ -11,6 +11,7 @@ from pathlib import Path
 CONFIG_DIR = Path.home() / ".config" / "finsight-ai"
 SEC_ENV_FILE = CONFIG_DIR / "sec.env"
 DB_ENV_FILE = CONFIG_DIR / "db.env"
+GEMINI_ENV_FILE = CONFIG_DIR / "gemini.env"
 
 # The placeholder written into sec.env; a real value must replace it.
 SEC_USER_AGENT_PLACEHOLDER = "Your Name your.email@example.com"
@@ -67,4 +68,20 @@ def get_database_url(env_file: Path = DB_ENV_FILE) -> str:
         )
     if not value.startswith(("postgresql://", "postgres://")):
         raise ConfigError("DATABASE_URL must start with postgresql://")
+    return value
+
+
+def get_gemini_api_key(env_file: Path = GEMINI_ENV_FILE) -> str:
+    """Return the Gemini API key (D036). Never print or log it.
+
+    Looks in the GEMINI_API_KEY environment variable, then in `env_file`
+    (a line GEMINI_API_KEY=...). The key is created in Google AI Studio.
+    """
+    value = os.environ.get("GEMINI_API_KEY") or read_env_file(env_file).get("GEMINI_API_KEY", "")
+    if not value:
+        raise ConfigError(
+            f"GEMINI_API_KEY is not set. Create a free key in Google AI Studio "
+            f"(https://aistudio.google.com/apikey) and add a line GEMINI_API_KEY=<your key> "
+            f"to {env_file}."
+        )
     return value

@@ -209,7 +209,7 @@ All choices below are **candidates unless explicitly recorded as selected in `do
 | Main language | Python | Data processing, ML tools, APIs, and orchestration | Initial development choice |
 | Financial data | SEC EDGAR APIs and filings | Official public-company source | Start with a limited set and cache locally |
 | Structured analytics | PostgreSQL + SQL (selected, D015) | Industry standard, managed on every major cloud, read-only users for AI-written SQL | DuckDB was the earlier candidate (simpler local file) |
-| LLM | A suitable hosted API initially | Fast path to building and testing the workflow | Provider/model/cost not selected yet; local model possible |
+| LLM | Free models first (D036): the local Arctic-Text2SQL-R1-7B (D035) and the Gemini API free tier; a bake-off on the 83 test questions picks one | Costs nothing if accurate enough; one model setting behind a provider-neutral layer | Claude (D033) if neither free model is accurate enough; OpenAI models in Milestone 7 |
 | User interface | Streamlit | Quick interactive prototype | Can change if requirements expand |
 | Agent orchestration | LangGraph, when needed | Explicit multi-step tool workflows | Simple function-based flow is also valid early |
 | Document search | RAG with embeddings and/or keyword search | Ground explanations in filings | Start simple; evaluate hybrid search and reranking if needed |
@@ -360,6 +360,11 @@ Possible work:
 - Compare untuned, tuned, and API-model configurations on held-out questions.
 - Measure accuracy, latency, compute requirements, and estimated cost.
 
+Carried forward from Milestone 3 (planned, agreed Dec 20, 2026):
+- Add other providers to the model comparison: at least one OpenAI model (a small, cheap tier), run on the same 83-question test set as the Milestone 3 bake-off. Check official prices first: in December 2026 the sources found disagreed on OpenAI model names and prices. (Gemini moved into Milestone 3, D036; Claude joins if the free models are not accurate enough.)
+- Each new provider needs its own account, API key (stored outside the repo) and SDK; the model layer from Milestone 3 is provider-neutral, so adding one should be a small change.
+- The local Text-to-SQL model from the bake-off (e.g. Arctic-Text2SQL-R1-7B) is the natural starting point for fine-tuning.
+
 **Definition of done if undertaken:** A reproducible experiment with defensible conclusions, including negative results if applicable. If compute, cost, or time is insufficient, document the constraint and continue to final delivery.
 
 **Interview learning:** Supervised fine-tuning, data curation, PEFT, overfitting, generalization, model serving and cost/quality trade-offs.
@@ -374,6 +379,9 @@ Likely work:
 - Provide configuration instructions that do not leak credentials.
 - Prepare a README, architecture diagram, evaluation report, known limitations and a concise demo.
 - Document technical decisions and interview-ready explanations using real implementation evidence.
+
+Carried forward from Milestone 3 (agreed Dec 20, 2026, D034):
+- Check on a clean setup that one documented command rebuilds and starts everything, and that a demo of prepared questions runs with no API key (replay mode) or with the free local model.
 
 **Definition of done:** Another technically capable person can understand, run, inspect and evaluate the delivered system, and the project can be demonstrated end-to-end.
 
@@ -492,7 +500,7 @@ The following are intentionally not finalized:
 - Exact financial metrics and historical coverage beyond Milestone 2 (decided so far: 15 non-financial companies, D030; a catalog of 40 metrics).
 - Which SEC filing sections to index and how to cite them precisely.
 - Data schema and treatment of restatements, fiscal periods, company-specific facts, and segment data.
-- Runtime LLM provider/model and any external API budget.
+- Final runtime model and external API budget (provider chosen for Milestone 3, D033; the model is picked by the task 3.6 bake-off; OpenAI and Google compared in Milestone 7).
 - Which retrieval method, embedding model, vector store, and reranking approach actually work best.
 - Whether orchestration requires LangGraph or can remain simpler for the initial scope.
 - How extensive financial evidence checking should be, and which claims require explicit abstention.

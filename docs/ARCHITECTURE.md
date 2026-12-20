@@ -42,8 +42,11 @@ Chosen so far (each with its decision):
 | httpx | SEC EDGAR downloads | D007 |
 | TOML files in the package | Metric catalog, wrong tags, golden values | D010, D029 |
 | PostgreSQL 18 + psycopg 3 | Financial database | D015 |
+| Gemini API free tier (in code; key not yet set up) | Free hosted Text-to-SQL model, next to the local one; picked or not by the task 3.6 bake-off | D036 |
+| Claude via the Anthropic API (on hold) | Only if neither free model is accurate enough | D033, D036 |
+| Ollama 0.40 with Arctic-Text2SQL-R1-7B (Q4_K_M, 4.7 GB, set up; not yet in code) | Free local Text-to-SQL model on this laptop; converted from Snowflake's official files with llama.cpp | D034, D035 |
 
-Later milestones (LLM, retrieval, agent framework) are not chosen yet.
+Retrieval and the agent framework are not chosen yet.
 
 ## Repository Layout
 
@@ -68,7 +71,9 @@ finsight-ai/
 │   ├── validation/      data quality gate before the database (D016)
 │   ├── db/              schema.sql (7 tables, 8 views) and the loader (D024, D028);
 │   │                    reader.sql: the read-only user finsight_reader (D032)
-│   └── text_to_sql/     runner.py: run one AI-written query safely (task 3.1, D032)
+│   └── text_to_sql/     runner.py: run one AI-written query safely (task 3.1, D032);
+│                        guide.md + guide.py: schema guide for the AI; examples.toml:
+│                        20 teaching examples (task 3.4, D031)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── eval/                test questions: questions.toml (question, reference SQL, answer),
 │                        answer_key.json (frozen results; scripts/answer_key.py, D027)
@@ -86,7 +91,7 @@ finsight-ai/
 | Path | Milestone | Purpose |
 | --- | --- | --- |
 | `src/finsight/ingestion/` (more modules) | 2 | Parse and normalize SEC data |
-| `src/finsight/text_to_sql/` (more modules) | 3 | Schema guide, SQL generation, grading (runner exists) |
+| `src/finsight/text_to_sql/` (more modules) | 3 | Claude mode, grading, answer format, retries (runner, guide, examples, local and replay modes exist) |
 | `src/finsight/rag/` | 4 | Filing text chunking, indexing, retrieval |
 | `src/finsight/agent/` | 5 | Tool orchestration and evidence checks |
 | `src/finsight/app/` | 3+ | User interface (e.g. Streamlit) |
@@ -297,6 +302,46 @@ src/finsight/db/reader.sql (via finsight.db.create_reader, scripts/create_reader
   finsight_reader: LOGIN, SELECT on every table and view in public (also
   future ones: default privileges), no CREATE, no TEMPORARY, read-only by
   default, 5 s statement timeout, 10 connections
+```
+
+### Schema guide and teaching examples (Milestone 3, task 3.4, D031)
+
+```text
+guide.md (hand-written rules, {companies} and {metrics} placeholders)
+  + companies table   from companies + company_coverage (reader connection)
+  + metrics table     from the catalog (load_catalog)
+        |
+        v
+finsight.text_to_sql.guide.build_guide(conn) -> one text (~3,100 tokens),
+  unchanged until the data change, so the model API can cache it
+
+examples.toml -> load_examples() -> Example(id, question, teaches, note, sql, check)
+  sql empty = the data cannot answer it
+  near_copies(examples, test questions) must be empty (tests/text_to_sql/test_examples.py)
+```
+
+### Question to rows: the model layer (Milestone 3, task 3.5, D034, D035)
+
+```text
+question
+   |
+   v
+ask(question, model, conn)                       text_to_sql/ask.py
+   system prompt = guide + 20 examples + reply rules   (prompt.system_prompt)
+   model.reply(system, question) -> Reply(text, model, seconds, tokens)
+   read_reply(text) -> SQL, or NO_QUERY reason          (prompt.read_reply)
+   run_query(SQL) as finsight_reader                    (runner.py)
+   |
+   v
+Attempt(question, reply, sql, result | no_query_reason | error)
+
+models.get_model(FINSIGHT_MODEL):
+  ollama:<name>   OllamaModel   local, free (default ollama:arctic-text2sql)
+  gemini:<model>  GeminiModel   Gemini API free tier over HTTPS (default gemini-3.8-flash,
+                                key: GEMINI_API_KEY or ~/.config/finsight-ai/gemini.env; D036)
+  replay          ReplayModel   saved replies from demo/replay.json, no model
+  claude:<model>  (on hold)     the Claude API, only if the free models fall short (D033, D036)
+  Recorder(model) saves each real reply for replay mode (scripts/ask.py --record)
 ```
 
 ## Architecture Changes
