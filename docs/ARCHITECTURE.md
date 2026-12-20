@@ -4,10 +4,11 @@
 
 ## Current Status
 
-Milestone 2 done (Dec 19, 2026). Built: SEC download, metric catalog,
-yearly and quarterly cleaning, validation gate, and the PostgreSQL database
-for 15 companies (D030). Not built yet: everything from the SQL tool on
-(Milestones 3-8).
+Milestone 3 in progress (Dec 20, 2026). Built: SEC download, metric
+catalog, yearly and quarterly cleaning, validation gate, the PostgreSQL
+database for 15 companies (D030), and the safe query runner with its
+read-only user (task 3.1, D032). Not built yet: the AI part of the SQL tool
+and everything after it.
 
 ## Planned High-Level System
 
@@ -65,7 +66,9 @@ finsight-ai/
 │                        formulas.py: formulas the company's own figures contradict: reject (D026)
 │                        pipeline.py: clean_company(), every cleaning step for one company
 │   ├── validation/      data quality gate before the database (D016)
-│   └── db/              schema.sql (7 tables, 8 views) and the loader (D024, D028)
+│   ├── db/              schema.sql (7 tables, 8 views) and the loader (D024, D028);
+│   │                    reader.sql: the read-only user finsight_reader (D032)
+│   └── text_to_sql/     runner.py: run one AI-written query safely (task 3.1, D032)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── eval/                test questions: questions.toml (question, reference SQL, answer),
 │                        answer_key.json (frozen results; scripts/answer_key.py, D027)
@@ -83,8 +86,7 @@ finsight-ai/
 | Path | Milestone | Purpose |
 | --- | --- | --- |
 | `src/finsight/ingestion/` (more modules) | 2 | Parse and normalize SEC data |
-| `src/finsight/db/` (more modules) | 3 | Read-only queries for Text-to-SQL |
-| `src/finsight/sql/` | 3 | Text-to-SQL: schema context, generation, validation |
+| `src/finsight/text_to_sql/` (more modules) | 3 | Schema guide, SQL generation, grading (runner exists) |
 | `src/finsight/rag/` | 4 | Filing text chunking, indexing, retrieval |
 | `src/finsight/agent/` | 5 | Tool orchestration and evidence checks |
 | `src/finsight/app/` | 3+ | User interface (e.g. Streamlit) |
@@ -270,6 +272,31 @@ views           annual_values, quarterly_values (used values only, with
                 missing_values (every gap, with its reason or "not checked")
 
 scripts/load_database.py CIK ... | --downloaded [--rebuild]
+```
+
+### Safe query runner (Milestone 3, task 3.1, D032)
+
+```text
+SQL text (later: written by the AI)
+        |
+        v
+finsight.text_to_sql.runner.run_query(sql, conn=None, max_rows=1000, timeout_seconds=5)
+  check_query()   layer 4: one statement, SELECT or WITH (strings and
+                  comments ignored), final ";" dropped -> QueryRejected
+  connect         as finsight_reader (READER_DATABASE_URL, else DATABASE_URL
+                  with the user changed)                       layer 1
+  transaction     SET TRANSACTION READ ONLY                    layer 2
+                  statement_timeout for this query only         layer 3
+  server cursor   fetch max_rows + 1, so `truncated` is known   layer 3
+        |
+        v
+QueryResult(columns, rows (exact Decimals), truncated, seconds)
+or QueryFailed("<database message>" / "stopped after 5 s (time limit)")
+
+src/finsight/db/reader.sql (via finsight.db.create_reader, scripts/create_reader.py)
+  finsight_reader: LOGIN, SELECT on every table and view in public (also
+  future ones: default privileges), no CREATE, no TEMPORARY, read-only by
+  default, 5 s statement timeout, 10 connections
 ```
 
 ## Architecture Changes

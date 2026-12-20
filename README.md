@@ -80,6 +80,12 @@ Create the tables and load a downloaded company (it must pass the checks):
 python scripts/load_database.py 789019        # Microsoft
 ```
 
+Create the read-only user that runs AI-written SQL (safe to run again):
+
+```bash
+python scripts/create_reader.py
+```
+
 Check the test questions' answers against the database (after any data change):
 
 ```bash

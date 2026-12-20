@@ -1010,3 +1010,64 @@ C. Add more now: more variety, but each company needed about 1-5 fixes;
 Trade-offs:
 Tech-heavy (6 of 15). Milestone 4 has 15 companies' filing text to index;
 it can start with a subset if needed.
+
+## D031 — Teaching Examples Are New Questions; the Answer Key Stays the Test
+
+Date: December 20, 2026
+
+Decision:
+The example questions shown to the AI in its instructions (with their
+correct SQL) are written new, about 15–20 of them, in task 3.4. None of the
+83 reference queries in `eval/questions.toml` is ever shown to the AI; all
+of them stay the test set. Each new example is run against the database
+and its result checked before use, and it must not be a near-copy of a
+test question (same shape, metric and company with only the year changed).
+
+Reason:
+A test question the AI has already seen as an example measures copying,
+not understanding. Keeping all 83 as the test gives a steadier score (one
+question is about 1.2 points, against about 1.6 with 63).
+
+Alternatives:
+A. Split the 83 into about 20 examples and about 63 tests: no extra work,
+   but a smaller test and a mixed role for the answer key.
+
+Trade-offs:
+About 15–20 extra queries to write and check. Examples must teach the use
+of the views (periods, units, gaps, ratios) without leaking the test
+questions' patterns.
+
+## D032 — AI-Written SQL Runs as a Read-Only User Through a Safe Runner
+
+Date: December 20, 2026
+
+Decision:
+Every query the AI writes goes through `finsight.text_to_sql.runner.run_query()`
+and connects as the database user `finsight_reader` (`db/reader.sql`).
+Four layers, strongest first: (1) the user may only read tables and views
+in the public schema: no writes, no new objects, no temporary tables, cannot
+switch to another user; (2) each query runs in a read-only transaction;
+(3) 5 seconds and 1,000 rows at most, the result says if rows were cut;
+(4) a text check sends only one statement starting with SELECT or WITH.
+The reader may read every table, not only the views: source receipts
+(`value_sources`, `filings`) are needed to cite answers. Numbers come back
+as exact decimals. Locally the user logs in without a password, like the
+owner; a hosted database will need one, kept outside the repo.
+
+Reason:
+The text check alone can be fooled (a WITH query can hide a DELETE); the
+database's own permissions cannot. Limits keep a bad query from hanging
+the app or flooding the AI with rows.
+
+Alternatives:
+A. Text check only (allow-list of keywords): easy to get wrong.
+B. Read-only transaction only, as the owner: one setting away from writes.
+C. Views only for the reader: cleaner, but blocks citing sources; the
+   schema guide (task 3.4) steers the AI to the views instead.
+
+Trade-offs:
+The reader can see old and rejected versions in `metric_values`, so a
+query on the raw table can still count a number twice; the grader (3.6)
+and the schema guide must catch that. Revoking temporary tables from
+PUBLIC affects every user of this database (today only the owner, who
+keeps them).

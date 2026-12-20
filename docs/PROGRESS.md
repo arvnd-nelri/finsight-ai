@@ -7,10 +7,10 @@
 | | |
 | --- | --- |
 | **Current milestone** | 3 of 8 — Text-to-SQL |
-| **Status** | Not started (Milestone 2 done Dec 19) |
-| **Next step** | Start Milestone 3: plan its tasks (read PROJECT.md, Milestone 3, and the carried-forward recommendations) |
+| **Status** | In progress: task 3.1 done (Dec 20) |
+| **Next step** | Task 3.2: check the 4 hand-entered tickers against their 10-Ks |
 | **Blockers** | None |
-| **Last updated** | December 19, 2026 |
+| **Last updated** | December 20, 2026 |
 
 ## Milestone Overview
 
@@ -18,7 +18,7 @@
 | --- | --- | --- |
 | 1 | Project Setup | Done |
 | 2 | Financial Data Collection & Database | Done |
-| 3 | Text-to-SQL | Not started |
+| 3 | Text-to-SQL | In progress |
 | 4 | RAG over SEC Filings | Not started |
 | 5 | AI Agent & Evidence Verification | Not started |
 | 6 | Evaluation & Improvement | Not started |
@@ -298,6 +298,30 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   is calendar-based (`CY2016`), not the fiscal year.
 - **Coverage:** annual net and operating income FY2008–FY2026; latest 10-K
   filed 2026-07-29.
+
+---
+
+## Milestone 3 — Text-to-SQL
+
+**Goal:** let a user ask numerical financial questions in plain English and
+get answers from the database, with figures, periods, units and sources.
+
+**Definition of done:** a user can ask a small set of real financial
+questions in plain English and get verified answers from the database.
+
+### Tasks (approved Dec 20; adjust as work shows what fits)
+
+| # | Task | Status | Notes |
+| --- | --- | --- | --- |
+| 3.1 | Read-only database user and safe query runner | Done | D032. User `finsight_reader` (`db/reader.sql`, `scripts/create_reader.py`); `finsight.text_to_sql.runner.run_query()`: one SELECT/WITH, read-only transaction, 5 s, 1,000 rows, exact decimals. All 83 reference queries run as the reader, results identical to the key. 365 tests pass (30 new) |
+| 3.2 | Check the 4 hand-entered tickers (Microsoft, Alphabet, NVIDIA, Oracle) against their 10-Ks | Not started | Carried forward from Milestone 2 |
+| 3.3 | Choose the LLM provider and model | Not started | Compare 2–3 options; new D-number |
+| 3.4 | Schema guide for the AI plus 15–20 new, checked example questions | Not started | Examples are new questions, never from the answer key (D031) |
+| 3.5 | First working version: question → SQL → safe runner → result | Not started | |
+| 3.6 | Grader: compare results with `eval/answer_key.json`; first score | Not started | Graded by results, not SQL text; all 83 reference queries are the test |
+| 3.7 | Answer format: figure, period, units, "as of" date, source filing | Not started | A gap is never answered as zero |
+| 3.8 | Error handling: retry on SQL errors, refuse unsupported questions, rewrite follow-ups | Not started | |
+| 3.9 | Simple Streamlit interface and final known-answer test run | Not started | Meets the definition of done |
 
 ---
 
@@ -814,3 +838,15 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   2.9: compared keeping the 15, trimming to about 10, or adding more.
 - Dec 19: the user chose to keep the 15 companies (D030). Tasks 2.8 (Apple,
   covered since task 2.5) and 2.9 done. **Milestone 2 complete.**
+
+### December 20, 2026
+- Milestone 3 started. Task list approved (9 tasks). The user chose new
+  teaching examples over splitting the answer key, so all 83 reference
+  queries stay the test (D031).
+- Task 3.1 done (D032): read-only database user `finsight_reader` (read
+  15 tables and views; no writes, no temporary tables, 5 s per query) and
+  the safe runner `finsight.text_to_sql.runner`. Writes are refused twice:
+  by the read-only transaction (even for the owner) and by the user's
+  missing rights (even with read-only mode switched off). All 83 reference
+  queries run as the reader (slowest 0.01 s), results identical to the
+  key. 365 tests pass (30 new); 83 of 83 answers unchanged.

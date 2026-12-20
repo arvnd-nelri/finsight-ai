@@ -60,6 +60,15 @@ def create_tables(conn: psycopg.Connection, rebuild: bool = False,
         conn.execute(wide_views(load_catalog() if catalog is None else catalog))
 
 
+READER = "finsight_reader"
+
+
+def create_reader(conn: psycopg.Connection) -> None:
+    """Create or update the read-only user that runs AI-written SQL (reader.sql)."""
+    with conn.transaction():
+        conn.execute(resources.files("finsight.db").joinpath("reader.sql").read_text())
+
+
 def sync_metrics(conn: psycopg.Connection, catalog: dict[str, Metric]) -> None:
     """Copy the metric catalog (metrics.toml) into the metrics table."""
     with conn.cursor() as cur:
