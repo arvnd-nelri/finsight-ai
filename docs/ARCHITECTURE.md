@@ -73,7 +73,9 @@ finsight-ai/
 │   │                    reader.sql: the read-only user finsight_reader (D032)
 │   └── text_to_sql/     runner.py: run one AI-written query safely (task 3.1, D032);
 │                        guide.md + guide.py: schema guide for the AI; examples.toml:
-│                        20 teaching examples (task 3.4, D031)
+│                        20 teaching examples (task 3.4, D031); ask.py, models.py,
+│                        prompt.py: question to rows (task 3.5); grade.py (task 3.6);
+│                        answer.py: rows to a readable answer with sources (task 3.7, D037)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── eval/                test questions: questions.toml (question, reference SQL, answer),
 │                        answer_key.json (frozen results; scripts/answer_key.py, D027)
@@ -91,7 +93,7 @@ finsight-ai/
 | Path | Milestone | Purpose |
 | --- | --- | --- |
 | `src/finsight/ingestion/` (more modules) | 2 | Parse and normalize SEC data |
-| `src/finsight/text_to_sql/` (more modules) | 3 | Claude mode, grading, answer format, retries (runner, guide, examples, local and replay modes exist) |
+| `src/finsight/text_to_sql/` (more modules) | 3 | Claude mode, retries (runner, guide, examples, model modes, grader and answer format exist) |
 | `src/finsight/rag/` | 4 | Filing text chunking, indexing, retrieval |
 | `src/finsight/agent/` | 5 | Tool orchestration and evidence checks |
 | `src/finsight/app/` | 3+ | User interface (e.g. Streamlit) |
@@ -342,6 +344,34 @@ models.get_model(FINSIGHT_MODEL):
   replay          ReplayModel   saved replies from demo/replay.json, no model
   claude:<model>  (on hold)     the Claude API, only if the free models fall short (D033, D036)
   Recorder(model) saves each real reply for replay mode (scripts/ask.py --record)
+```
+
+### Rows to an answer (Milestone 3, task 3.7, D037)
+
+```text
+Attempt
+   |
+   v
+build_answer(attempt, Lookup(conn))              text_to_sql/answer.py
+   no query  -> "cannot answer" + the model's reason
+   error     -> "something went wrong" (retries come in task 3.8)
+   no rows   -> "no figures found" (never zero)
+   rows      -> for each decimal in the first 25 rows:
+                  company = row's ticker/short_name/company, else the one company
+                            the question names, else none (then nothing is traced)
+                  trace: metric_values with the same value (also x1e6, x1e9),
+                         company, fiscal year, period, period end; the 'used'
+                         version beats older copies, FY beats the same Q4 balance;
+                         ambiguous -> no source; then value_sources -> filings
+                  traced   -> formatted by the metric's unit + [n] source marks
+                  untraced -> "calculated by the query" (percent / dollars by name)
+                  NULL     -> "not available (reason from missing_values)"
+                one row -> title (company | period) + bullet lines; more -> a table
+                notes (calculated, split-adjusted, older version, derived Q4),
+                sources [n] (form, filed, URL), "Data as of" from company_coverage
+   |
+   v
+Answer.to_text()    (scripts/ask.py prints it; --rows also shows the raw rows)
 ```
 
 ## Architecture Changes

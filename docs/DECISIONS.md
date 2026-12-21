@@ -1217,3 +1217,47 @@ Trade-offs:
 - Public text-to-SQL scores (Gemini Flash about 60–77% depending on the
   benchmark; Arctic 68.9% on BIRD-dev) are not comparable with each other
   or with our questions; only our own test decides.
+
+## D037 — Answers Are Built by Code From a Template; Sources Found by Looking Numbers Up
+
+Date: December 21, 2026
+
+Decision:
+Task 3.7 turns the query result into the answer with code, not with a
+second model call (option A, chosen by the user). Every figure is copied
+from the result and formatted by its unit (USD in millions where nothing is
+lost, per share, shares); stored figures are never rounded. The source
+filing of each figure is found by looking the number up among the stored
+values of the same company and period (`metric_values`, then
+`value_sources` and `filings`); a number that matches no stored value is
+labelled as calculated by the query; an ambiguous match gets no source. A
+missing value is "not available", with the reason from `missing_values`
+when known, never zero. Every answer ends with the "as of" date of the data.
+
+Reason:
+A template cannot misstate a number, is instant and free, and works with
+any model, including the slow laptop model and the rate-limited free tier.
+The AI's SQL usually does not select source columns, so tracing by number
+gives sources without changing the prompt. Measured on the answers saved
+so far (Dec 21): 189 result numbers matched one stored value, 26 several,
+121 none (calculated). On the 83 reference queries, 63 answers get sources;
+the other 20 return only a calculated or rounded number.
+
+Alternatives:
+B. A model writes the sentence from the rows: reads naturally, but a second
+   call (+30–60 s on the laptop, double the Gemini quota) and it can misstate
+   a number, so it needs a number checker. Left for Milestone 5, where the
+   agent combines SQL and filing text and checks every claim.
+C. Ask the AI to select value ids and filings in every query: exact, but
+   longer queries and one more rule a small model may break.
+
+Trade-offs:
+- The text reads a bit stiff.
+- Tracing needs the company: from the row, else the one company the question
+  names; without it nothing is traced, because a calculated number could
+  equal an unrelated stored value by chance.
+- Calculated numbers are formatted from their column names (our guide asks
+  for fractions, so "margin" columns become percentages; "_pct" columns are
+  already percentages). A model that ignores the guide can make a label wrong,
+  never a number.
+

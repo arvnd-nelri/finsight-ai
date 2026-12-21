@@ -139,7 +139,8 @@ def gemini_with(status: int, payload: dict, seen: list | None = None) -> GeminiM
         if seen is not None:
             seen.append(request)
         return httpx.Response(status, json=payload)
-    return GeminiModel("gemini-test", api_key="test-key", transport=httpx.MockTransport(handler), retry_waits=())
+    return GeminiModel("gemini-test", api_key="test-key", transport=httpx.MockTransport(handler), retry_waits=(),
+                       limit_retries=0)
 
 
 def test_gemini_sends_the_prompt_and_reads_the_sql():
@@ -183,3 +184,38 @@ def test_a_busy_gemini_server_is_tried_again():
     model = GeminiModel("gemini-test", api_key="k", transport=httpx.MockTransport(lambda r: next(answers)),
                         retry_waits=(0,))
     assert read_reply(model.reply("s", "q").text).sql == "SELECT 1"
+
+
+def _limit_reply(quota: str, delay: str = "7s") -> httpx.Response:
+    return httpx.Response(429, json={"error": {"code": 429, "details": [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": [{"quotaId": quota}]},
+        {"@type": "type.googleapis.com/google.rpc.RetryInfo", "retryDelay": delay}]}})
+
+
+def test_gemini_waits_out_a_per_minute_limit():
+    calls, slept = [], []
+
+    def handler(request):
+        calls.append(1)
+        if len(calls) == 1:
+            return _limit_reply("GenerateRequestsPerMinutePerProjectPerModel-FreeTier")
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "```sql\nSELECT 1\n```"}]}}]})
+
+    model = GeminiModel("gemini-test", api_key="test-key", transport=httpx.MockTransport(handler),
+                        retry_waits=(), sleep=slept.append)
+    assert model.reply("system", "q").text.startswith("```sql")
+    assert len(calls) == 2 and slept == [8.0]  # Google's 7 s plus 1
+
+
+def test_gemini_stops_at_the_daily_limit():
+    calls, slept = [], []
+
+    def handler(request):
+        calls.append(1)
+        return _limit_reply("GenerateRequestsPerDayPerProjectPerModel-FreeTier")
+
+    model = GeminiModel("gemini-test", api_key="test-key", transport=httpx.MockTransport(handler),
+                        retry_waits=(), sleep=slept.append)
+    with pytest.raises(ModelError, match="daily limit"):
+        model.reply("system", "q")
+    assert len(calls) == 1 and slept == []

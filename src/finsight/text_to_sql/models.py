@@ -76,6 +76,29 @@ class OllamaModel:
                      data.get("prompt_eval_count"), data.get("eval_count"))
 
 
+def _limit_info(r: httpx.Response) -> tuple[bool, float]:
+    """From a 429 reply: (is it the daily limit?, seconds Google says to wait).
+
+    Google lists the broken quota (e.g. "...PerDay...") and a RetryInfo
+    retryDelay such as "34s"; without them, assume a per-minute limit, 60 s.
+    """
+    daily, wait = False, 60.0
+    try:
+        details = r.json().get("error", {}).get("details", [])
+    except ValueError:
+        return daily, wait
+    for d in details:
+        for v in d.get("violations", []):
+            daily = daily or "PerDay" in v.get("quotaId", "")
+        delay = d.get("retryDelay")
+        if isinstance(delay, str) and delay.endswith("s"):
+            try:
+                wait = min(float(delay[:-1]) + 1, 90.0)
+            except ValueError:
+                pass
+    return daily, wait
+
+
 class GeminiModel:
     """Google's Gemini API (free tier, D036), called over plain HTTPS.
 
@@ -85,12 +108,16 @@ class GeminiModel:
 
     def __init__(self, model: str = GEMINI_DEFAULT, api_key: str | None = None,
                  timeout_seconds: float = 120, max_tokens: int = 4000, thinking: str = "LOW",
-                 transport: httpx.BaseTransport | None = None, retry_waits: tuple[float, ...] = (5, 20)):
+                 transport: httpx.BaseTransport | None = None, retry_waits: tuple[float, ...] = (5, 20),
+                 limit_retries: int = 3, sleep=time.sleep):
         self.model, self.name = model, f"gemini:{model}"
         self._key = api_key  # read lazily, so building the model never needs the key
         self.timeout, self.max_tokens, self.thinking = timeout_seconds, max_tokens, thinking
         self._transport = transport  # tests pass a fake one; no real call is made
         self.retry_waits = retry_waits
+        # The free tier allows only a few requests per minute: on a per-minute
+        # limit, wait as long as Google says and try again (a daily limit stops).
+        self.limit_retries, self._sleep = limit_retries, sleep
 
     def reply(self, system: str, question: str) -> Reply:
         body = {"systemInstruction": {"parts": [{"text": system}]},
@@ -107,16 +134,23 @@ class GeminiModel:
         url = f"{GEMINI_URL}/models/{self.model}:generateContent"
         try:
             with httpx.Client(transport=self._transport, timeout=self.timeout) as client:
-                # A busy server (500/503) is usually brief: wait and try again.
-                for wait in [*self.retry_waits, None]:
+                busy_waits, limit_tries = list(self.retry_waits), self.limit_retries
+                while True:
                     r = client.post(url, json=body, headers=headers)
-                    if r.status_code not in (500, 503) or wait is None:
+                    if r.status_code in (500, 503) and busy_waits:
+                        # A busy server is usually brief: wait and try again.
+                        self._sleep(busy_waits.pop(0))
+                    elif r.status_code == 429 and limit_tries and not _limit_info(r)[0]:
+                        limit_tries -= 1
+                        self._sleep(_limit_info(r)[1])
+                    else:
                         break
-                    time.sleep(wait)
         except httpx.HTTPError as err:
             raise ModelError(f"Gemini: could not connect ({type(err).__name__})") from err
         if r.status_code == 429:
-            raise ModelError("Gemini: free-tier limit reached; wait a minute (or until tomorrow) and try again")
+            if _limit_info(r)[0]:
+                raise ModelError("Gemini: free-tier daily limit reached; try again tomorrow")
+            raise ModelError("Gemini: free-tier limit reached; wait a minute and try again")
         if r.status_code in (401, 403):
             raise ModelError(f"Gemini: key refused ({r.status_code}); a new key can take a minute to work")
         if r.status_code != 200:

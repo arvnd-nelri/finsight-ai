@@ -7,10 +7,10 @@
 | | |
 | --- | --- |
 | **Current milestone** | 3 of 8 — Text-to-SQL |
-| **Status** | In progress: tasks 3.1–3.4 done; 3.5 started (Dec 20) |
-| **Next step** | Finish task 3.5 (record replies for replay), then task 3.6: the grader and the first bake-off on the 83 test questions (laptop model vs Gemini) |
+| **Status** | In progress: tasks 3.1–3.4 and 3.7 done; 3.5 and 3.6 in progress (Gemini run continues daily) |
+| **Next step** | Task 3.8 (error handling: retry a failed query with the database's message); meanwhile finish the Gemini run (task 3.6) |
 | **Blockers** | None |
-| **Last updated** | December 20, 2026 |
+| **Last updated** | December 21, 2026 |
 
 ## Milestone Overview
 
@@ -318,8 +318,8 @@ questions in plain English and get verified answers from the database.
 | 3.3 | Choose the LLM provider and model | Done | D033: Claude via the Anthropic API; build on Sonnet 5.5; the 3.6 bake-off picks the lightest accurate model. OpenAI and Google moved to Milestone 7 (`PROJECT.md`) |
 | 3.4 | Schema guide for the AI plus 15–20 new, checked example questions | Done | `text_to_sql/guide.md` (rules) + `guide.py` (company and metric tables filled in from the database and catalog, ~3,100 tokens); 20 examples in `examples.toml` (19 queries + 1 'cannot answer'), each run as the reader with frozen checks. A near-copy check against the 104 test questions flagged 4 drafts, reworded. 392 tests pass (26 new); answer key unchanged |
 | 3.5 | First working version: question → SQL → safe runner → result | In progress | Model layer with 3 modes: Claude API, local (Ollama), replay of saved answers (D034). Local model set up (D035). Model layer written: `prompt.py`, `models.py` (local, Gemini and replay modes; Claude on hold, D036), `ask.py`, `scripts/ask.py`. Local model live: 4 of 4 new questions right; 55–60 s each (121 s on the first call). Gemini mode live (free key set up by the user): Gemini 3.8 Flash 4 of 4 right, SQL only as asked, 28–61 s (busy free-tier servers, retries) |
-| 3.6 | Grader: compare results with `eval/answer_key.json`; first score | Not started | Graded by results, not SQL text; all 83 reference queries are the test. Bake-off (D036): Arctic-Text2SQL-R1-7B (local) vs the Gemini free tier; set the accuracy bar; Claude (D033) only if neither clears it |
-| 3.7 | Answer format: figure, period, units, "as of" date, source filing | Not started | A gap is never answered as zero |
+| 3.6 | Grader: compare results with `eval/answer_key.json`; first score | In progress | Graded by results, not SQL text; all 83 reference queries are the test. Bake-off (D036): Arctic-Text2SQL-R1-7B (local) vs the Gemini free tier; set the accuracy bar; Claude (D033) only if neither clears it |
+| 3.7 | Answer format: figure, period, units, "as of" date, source filing | Done | D037: built by code from a template (`text_to_sql/answer.py`); sources found by looking each number up among the stored values; a gap is "not available" with its reason, never zero. 63 of 83 reference answers get sources (the rest return only calculated numbers); 453 tests pass (17 new) |
 | 3.8 | Error handling: retry on SQL errors, refuse unsupported questions, rewrite follow-ups | Not started | |
 | 3.9 | Simple Streamlit interface and final known-answer test run | Not started | Meets the definition of done. One documented command to rebuild and start everything (D034) |
 
@@ -932,3 +932,75 @@ questions in plain English and get verified answers from the database.
   examples' style (with period_end and unit); 28–61 s each, mostly waiting
   on busy servers. Gemini 3.6 Flash: 3 right, the 4th timed out after
   120 s. Only 4 easy questions: the 83-question bake-off (3.6) decides.
+- Task 3.6 started. Agreed grading (option B): an answer is right when
+  every number in the key's answer appears in the AI's result, allowing
+  for USD vs USD millions/billions and fraction vs percent (small rounding
+  tolerance); years and quarters are labels, not graded; every miss is
+  checked by hand. Refuse-type questions with SQL are read by hand. Pass
+  mark, set before any score: at least 80% of the 83 right and at least 6
+  of the 7 must-refuse questions refused. Built `text_to_sql/grade.py`
+  (17 tests) and `scripts/bake_off.py` (saves each answer to
+  `eval/runs/<model>.jsonl` at once; a stopped run resumes). 434 tests
+  pass. Trial on 4 questions with Gemini: 4 of 4 right, 2–4 s each when
+  the servers were not busy. Full runs started for both models.
+- First full Gemini run: 18 answered, then 72 refused with HTTP 429 (the
+  free tier's per-minute limit, roughly one question a minute once hit).
+  Fixed: on a per-minute 429 the code waits as long as Google says
+  (RetryInfo, at most 90 s) and tries again, up to 3 times; a daily limit
+  stops the run, which resumes the next day (2 new tests, 436 pass). The
+  run was resumed; only the failed questions are asked again.
+- The resumed run stopped at once: Gemini 3.8 Flash's free-tier *daily*
+  limit was reached after about 25 requests today (all tests included).
+  At that rate the 72 remaining questions take about 3 more days. Gemini so
+  far: 14 right, 3 partial of the 17 graded. The laptop run continues
+  (15 of 90 after 11 minutes, median 45 s each).
+- Grading rule confirmed with the user: the strict rule stays. An answer
+  must show its working (e.g. FCF with operating cash flow and capex), as
+  `docs/PROJECT.md` asks ("show the figures ... used"); our users are
+  analysts who check numbers. A helper count (main figure found, working
+  missing) is reported but does not count toward the pass mark.
+- Laptop model (Arctic 7B) full run, 90 questions in 44 minutes (median
+  32 s): **35 of 83 right (42%)**, 15 partial, 25 wrong, 5 SQL errors,
+  1 no rows; refusals 7 of 7. Hand check of the 2 refuse-type answers with
+  rows: both gave no value (NULL / empty) rather than a wrong one, so they
+  count as right: **37 of 83 (45%). Not passed** (bar 80%). Typical
+  misses: refusing answerable questions (e.g. J&J dividend per share),
+  columns that do not exist, wrong quarters for TTM, leaving out the
+  working.
+
+### December 21, 2026
+- Gemini run resumed on the new day's free quota: 10 requests, then the
+  daily limit again (6 right, 3 failed on busy servers (HTTP 503), 1 hit the
+  limit). Gemini so far: 20 right, 3 partial of 23 answered; 60 of 83 still
+  unanswered. At about 10 a day the rest takes about a week.
+- Task 3.7 started: design proposed, not built. Option A: the code fills a
+  template (figure, period, unit, "as of" date, source filing); the AI does
+  not write the sentence. Sources are found by looking each result number up
+  among the stored values: on the answers saved so far 189 numbers matched
+  one value, 26 several (the company and year narrow them down), 121 none
+  (calculated numbers such as margins, shown as "calculated from the figures
+  above"). Option B (the AI writes the sentence, needs a number checker) is
+  left for Milestone 5. Awaiting the user's choice.
+- Task 3.7 done (D037, option A chosen by the user). `text_to_sql/answer.py`
+  turns an attempt into an answer: one row gives a title (company | period)
+  and lines, more rows a table; each figure formatted by its unit and marked
+  [n] with its source filing (form, date filed, link); notes for calculated
+  numbers, split-adjusted values, older versions and derived Q4s; "Data as
+  of" from `company_coverage`; "not available (reason)" for gaps, "no
+  figures found" for empty results. First version found few sources: older
+  copies of the same number made every match look ambiguous; fixed by
+  preferring the latest version. Found and closed a risk: a calculated
+  number (AT&T's change in net income) matched an unrelated stored value
+  when the row named no company; now the company must come from the row or
+  the question, else nothing is traced. All 20 examples and all 83
+  reference queries build answers (slowest 0.7 s); 63 of 83 get sources.
+  Live: the laptop model answered a new question (Nike FY2022 free cash
+  flow: $5,188M − $758M = $4,430M, source the 10-K filed Jul 25, 2024).
+  `scripts/ask.py` now prints the answer (`--rows` for the raw rows).
+  453 tests pass (17 new).
+
+- The Gemini run is scheduled in the desktop app (task "FinSight: daily
+  Gemini test run", every day around 10 AM local time, while the app is open
+  and the laptop awake): it resumes the run, grades it and reports; it edits
+  no files besides the run log. The user switches it off when the test is
+  complete.
