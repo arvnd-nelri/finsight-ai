@@ -10,6 +10,10 @@ matches nothing was calculated by the query (a margin, free cash flow) and is
 labelled so. A missing value (NULL) is shown as "not available", with the
 reason from `missing_values` when we know it, never as zero.
 
+A gap is explained (task 3.8): an empty result, or a "not available" figure,
+gets the reason for the asked year, what the filing shows when we checked it,
+and the latest year our data does have ("our data stops at fiscal 2021").
+
     rows -> trace each number -> format by unit -> template by shape -> text
 """
 
@@ -19,6 +23,7 @@ import re
 from decimal import Decimal
 
 from finsight.text_to_sql.ask import Attempt
+from finsight.text_to_sql.names import companies_in as _companies_in, years_in as _years_in
 
 MAX_ROWS = 25            # rows shown (and traced); the rest are counted in a note
 SCALES = (1, 10**6, 10**9)  # the AI may return millions or billions despite the guide
@@ -28,6 +33,11 @@ HIDDEN_COLUMNS = {"cik", "id", "unit", "how", "status", "value_id"}
 PERCENT_WORDS = ("margin", "growth", "cagr", "rate", "pct", "percent", "yield", "return_on", "roe", "roa",
                  "roic", "share_of")
 TEXT_WORDS = ("reason", "note", "evidence", "tag", "form", "url", "missing", "status", "how")
+# The reasons stored in `missing_values`, in words a reader understands
+REASONS = {"not reported": "the company did not report it",
+           "reported, not in our data": "the company reported it, but our data does not have it",
+           "not checked": "not in our data; not yet checked against the filing"}
+GAP_LIMIT = 3  # companies, metrics and years explained for an empty result
 
 
 @dataclass(frozen=True)
@@ -113,19 +123,52 @@ class Lookup:
             " WHERE s.value_id = %s ORDER BY f.filed", (value_id,)).fetchall()
         return [Source(*r) for r in rows]
 
-    def missing_reason(self, cik: int, metric: str, fiscal_year: int) -> str | None:
+    def missing(self, cik: int, metric: str, fiscal_year: int) -> tuple[str, str | None] | None:
+        """(reason, evidence) for a known gap, else None."""
         row = self.conn.execute(
-            "SELECT reason FROM missing_values WHERE cik = %s AND metric = %s AND fiscal_year = %s",
+            "SELECT reason, evidence FROM missing_values WHERE cik = %s AND metric = %s AND fiscal_year = %s",
             (cik, metric, fiscal_year)).fetchone()
-        return row[0] if row else None
+        return (row[0], row[1]) if row else None
+
+    def latest(self, cik: int, metric: str) -> Traced | None:
+        """The newest full-year value we store for the company and metric."""
+        row = self.conn.execute(
+            "SELECT v.id, v.cik, v.metric, m.label, m.unit, v.fiscal_year, v.period, v.period_end, v.how, v.status"
+            " FROM metric_values v JOIN metrics m ON m.name = v.metric"
+            " WHERE v.cik = %s AND v.metric = %s AND v.period = 'FY' AND v.status = 'used'"
+            " ORDER BY v.fiscal_year DESC LIMIT 1", (cik, metric)).fetchone()
+        return Traced(*row) if row else None
+
+    def value(self, value_id: int) -> Decimal:
+        return self.conn.execute("SELECT value FROM metric_values WHERE id = %s", (value_id,)).fetchone()[0]
 
     def coverage(self, ciks) -> list[tuple[datetime, date]]:
         return self.conn.execute(
             "SELECT downloaded_at, last_filed FROM company_coverage WHERE cik = ANY(%s)", (list(ciks),)).fetchall()
 
 
-def build_answer(attempt: Attempt, lookup: Lookup) -> Answer:
-    """The readable answer for one attempt; `lookup` reads the database."""
+def build_answer(attempt: Attempt, lookup: Lookup, typed: str | None = None) -> Answer:
+    """The readable answer for one attempt; `lookup` reads the database. `typed` is
+    what the user typed, when a follow-up was rewritten into `attempt.question`."""
+    answer = _answer(attempt, lookup)
+    if typed and typed != attempt.question:  # task 3.8: show how a follow-up was read
+        answer.notes.insert(0, f'your question was read as "{attempt.question}"')
+    if attempt.earlier:  # task 3.8: say that the first try had to be redone
+        first = attempt.earlier[0]
+        if first.covered:  # a refusal that got a second look (D040)
+            fixed = len(attempt.earlier) > 1  # the new query failed once and was fixed
+            then = {"rows": "it then wrote a query" + (" (fixed once after an error)" if fixed else ""),
+                    "no query": "it refused again", "error": "its query then failed"}[attempt.outcome]
+            answer.notes.append(f"the AI first said it could not answer; {first.covered}, "
+                                f"so it was asked again and {then}")
+        else:
+            fixed = "and was corrected automatically" if attempt.outcome != "error" else \
+                f"and {attempt.tries - 1} corrected {'try' if attempt.tries == 2 else 'tries'} failed too"
+            answer.notes.append(f"the first query failed ({first.error or 'it failed'}) {fixed}")
+    return answer
+
+
+def _answer(attempt: Attempt, lookup: Lookup) -> Answer:
     if attempt.no_query_reason:
         return Answer("cannot answer", "FinSight cannot answer this from its data",
                       lines=[attempt.no_query_reason])
@@ -133,8 +176,7 @@ def build_answer(attempt: Attempt, lookup: Lookup) -> Answer:
         return Answer("error", "Something went wrong", lines=[attempt.error or "unknown error"])
     columns, rows = list(attempt.result.columns), attempt.result.rows
     if not rows:
-        return Answer("no data", "No figures found",
-                      lines=["The database has no rows for this question. That does not mean the value is zero."])
+        return _Builder(lookup, columns, attempt.question).no_rows(attempt.sql or "")
     return _Builder(lookup, columns, attempt.question).build(rows, attempt.result.truncated)
 
 
@@ -145,6 +187,8 @@ class _Builder:
         self.names = {str(n).lower(): cik for cik, ticker, short, name, aliases in companies
                       for n in (ticker, short, name, cik, *(aliases or []))}
         self.short = {cik: short for cik, _, short, _, _ in companies}
+        self.companies = companies
+        self.question = question
         self.asked = _companies_in(question, companies)
         self.metrics = lookup.metric_labels()
         self.sources: list[Source] = []
@@ -199,6 +243,54 @@ class _Builder:
             answer.table = [[_label(c, self.metrics) for c in shown]] + body
         return answer
 
+    def no_rows(self, sql: str) -> Answer:
+        """An empty result: say which figures are missing, why, and the latest year we have."""
+        lines = ["The database has no rows for this question. That does not mean the value is zero."]
+        ciks = sorted(self.asked or _tickers_in(sql, self.companies))[:GAP_LIMIT]
+        metrics = [m for m in self.metrics if re.search(rf"(?<!\w){re.escape(m)}(?!\w)", sql)][:GAP_LIMIT]
+        years = _years_in(self.question)[:GAP_LIMIT]
+        for cik in ciks:
+            self.ciks.add(cik)
+            for metric in metrics:
+                label = self.metrics[metric][0]
+                for fy in years:
+                    reason, evidence = self._reason(cik, metric, fy)
+                    if reason:
+                        lines.append(f"{self.short[cik]}, {label.lower()}, fiscal {fy}: {reason}")
+                    if evidence:
+                        lines.append(f"What the filing shows: {evidence}")
+                latest = self._latest(cik, metric, min(years) if years else None)
+                if latest:
+                    lines.append(latest)
+        return Answer("no data", "No figures found", lines=lines, sources=self.sources, notes=self.notes,
+                      as_of=self._as_of())
+
+    def _reason(self, cik: int, metric: str, fy: int) -> tuple[str | None, str | None]:
+        known = self.lookup.missing(cik, metric, fy)
+        if not known:
+            return None, None
+        reason, evidence = known
+        evidence = re.sub(r"\s*\(AUDIT [A-Z]?\d+\)", "", evidence).strip() if evidence else None
+        return REASONS.get(reason, reason), evidence or None
+
+    def _latest(self, cik: int, metric: str, before: int | None) -> str | None:
+        """'The latest X for Y in our data is fiscal 2021: $32,888 million [1]', or
+        'none at all'; None when our data has later years than the one asked."""
+        label = self.metrics[metric][0].lower()
+        t = self.lookup.latest(cik, metric)
+        if t is None:
+            return f"Our data has no {label} for {self.short[cik]} in any year."
+        if before is not None and t.fiscal_year >= before:
+            return None
+        refs = []
+        for s in self.lookup.sources(t.value_id):
+            if s not in self.sources:
+                self.sources.append(s)
+            refs.append(self.sources.index(s) + 1)
+        mark = "".join(f"[{r}]" for r in refs)
+        value = _format(self.lookup.value(t.value_id), t.unit)
+        return f"The latest {label} for {self.short[cik]} in our data is fiscal {t.fiscal_year}: {value} {mark}".strip()
+
     # -- tracing -----------------------------------------------------------
 
     def _trace(self, column: str, value, d: dict, cik: int | None) -> Traced | None:
@@ -243,9 +335,15 @@ class _Builder:
     def _missing(self, column: str, d: dict, cik: int | None) -> str:
         metric = column if column in self.metrics else d.get("metric")
         fy = d.get("fiscal_year")
-        reason = None
-        if cik is not None and metric in self.metrics and isinstance(fy, int):
-            reason = self.lookup.missing_reason(cik, metric, fy)
+        if cik is None or metric not in self.metrics or not isinstance(fy, int):
+            return "not available"
+        reason, evidence = self._reason(cik, metric, fy)
+        label = self.metrics[metric][0].lower()
+        if evidence:
+            self._note_once(f"{self.short[cik]} fiscal {fy} {label}, what the filing shows: {evidence}")
+        latest = self._latest(cik, metric, fy)
+        if latest:
+            self._note_once(latest)
         return f"not available ({reason})" if reason else "not available"
 
     # -- labels ------------------------------------------------------------
@@ -294,15 +392,13 @@ class _Builder:
 
 # -- helpers ---------------------------------------------------------------
 
-def _companies_in(question: str, companies) -> set[int]:
-    """Companies the question names: names and aliases in any case, tickers in capitals."""
+def _tickers_in(sql: str, companies) -> set[int]:
+    """Companies a query names by ticker ('MSFT') or name pattern ('microsoft%')."""
     found = set()
     for cik, ticker, short, name, aliases in companies:
-        for n in (short, name, *(aliases or [])):
-            if n and re.search(rf"(?<!\w){re.escape(n)}(?!\w)", question, re.IGNORECASE):
+        for n in (ticker, short):
+            if n and re.search(rf"'%?{re.escape(n)}%?'", sql, re.IGNORECASE):
                 found.add(cik)
-        if ticker and re.search(rf"(?<!\w){re.escape(ticker)}(?!\w)", question):
-            found.add(cik)
     return found
 
 

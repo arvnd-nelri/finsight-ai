@@ -7,8 +7,8 @@
 | | |
 | --- | --- |
 | **Current milestone** | 3 of 8 — Text-to-SQL |
-| **Status** | In progress: tasks 3.1–3.4 and 3.7 done; 3.5 and 3.6 in progress (Gemini run continues daily) |
-| **Next step** | Task 3.8 (error handling: retry a failed query with the database's message); meanwhile finish the Gemini run (task 3.6) |
+| **Status** | In progress: tasks 3.1–3.4, 3.7 and 3.8 done; 3.5 and 3.6 in progress (Gemini run continues daily) |
+| **Next step** | Finish the Gemini run (task 3.6), choose the default model, then the final known-answer test (task 3.9) and replay recordings for the demo (task 3.5) |
 | **Blockers** | None |
 | **Last updated** | December 21, 2026 |
 
@@ -320,8 +320,8 @@ questions in plain English and get verified answers from the database.
 | 3.5 | First working version: question → SQL → safe runner → result | In progress | Model layer with 3 modes: Claude API, local (Ollama), replay of saved answers (D034). Local model set up (D035). Model layer written: `prompt.py`, `models.py` (local, Gemini and replay modes; Claude on hold, D036), `ask.py`, `scripts/ask.py`. Local model live: 4 of 4 new questions right; 55–60 s each (121 s on the first call). Gemini mode live (free key set up by the user): Gemini 3.8 Flash 4 of 4 right, SQL only as asked, 28–61 s (busy free-tier servers, retries) |
 | 3.6 | Grader: compare results with `eval/answer_key.json`; first score | In progress | Graded by results, not SQL text; all 83 reference queries are the test. Bake-off (D036): Arctic-Text2SQL-R1-7B (local) vs the Gemini free tier; set the accuracy bar; Claude (D033) only if neither clears it |
 | 3.7 | Answer format: figure, period, units, "as of" date, source filing | Done | D037: built by code from a template (`text_to_sql/answer.py`); sources found by looking each number up among the stored values; a gap is "not available" with its reason, never zero. 63 of 83 reference answers get sources (the rest return only calculated numbers); 453 tests pass (17 new) |
-| 3.8 | Error handling: retry on SQL errors, refuse unsupported questions, rewrite follow-ups | Not started | |
-| 3.9 | Simple Streamlit interface and final known-answer test run | Not started | Meets the definition of done. One documented command to rebuild and start everything (D034) |
+| 3.8 | Error handling: retry on SQL errors, refuse unsupported questions, rewrite follow-ups | Done | One automatic retry with the failed query and the database's message (D038); off in the bake-off. Live: the laptop model's 5 crashed bake-off questions all ran on the retry (1 right, 3 partial, 1 no rows). Follow-ups rewritten by one model call when code sees one (D039): live 8 of 8, 2–8 s. Gaps explained by code: reason, what the filing shows, latest year we have. Clear refusals stay with the model (6 of 6 in the bake-off) |
+| 3.9 | Simple Streamlit interface and final known-answer test run | In progress | Chat page built: `scripts/start.sh` checks the setup and starts it (`--rebuild` rebuilds the database first); model picker, follow-ups, sources as links, "How this was answered" panel. Tested in the browser with the laptop model. Left: the final known-answer test run with the chosen model (after the Gemini run, task 3.6) |
 
 ---
 
@@ -1004,3 +1004,48 @@ questions in plain English and get verified answers from the database.
   and the laptop awake): it resumes the run, grades it and reports; it edits
   no files besides the run log. The user switches it off when the test is
   complete.
+- Task 3.8 part 1 (D038): `ask()` sends a failed try back to the model with
+  the failed query and the database's message; one retry in the app
+  (`APP_RETRIES`), none in the bake-off; refusals and empty results are never
+  retried; the answer notes a fixed query. `scripts/ask.py --no-retry` gives
+  the first try only. 459 tests pass (6 new). Live, the laptop model re-asked
+  its 5 crashed bake-off questions (22, 23, 28, 57, 63; slips such as
+  "column a.fiscal_year does not exist" and "short_name is ambiguous"): all 5
+  ran on the second try; Q22 right, Q28/57/63 partial (likely, from what the key needs: working, other
+  quarters or the restated version missing), Q23 no rows (Apple FY2024
+  interest expense is a gap and its join dropped the row). 41–161 s for both
+  tries. The bake-off score is unchanged (first tries only).
+- Task 3.8 part 2 (D039), task 3.8 done: `followup.py` rewrites a chat
+  follow-up into a standalone question with one model call, only when code
+  sees a follow-up; `scripts/ask.py --after "<earlier question>"` tries it.
+  Live on the laptop model, 8 of 8 rewrites as meant (2–8 s), e.g. "And
+  2023?" after Apple's 2024 revenue -> "What was Apple's revenue in fiscal
+  2023?" ($383,285M, 92 s end to end); a Tesla question and a ranking
+  question stayed unchanged. Answers now explain gaps: Q76 (Microsoft
+  acquisitions, fiscal 2024) said only "no rows" and now gives the reason
+  and "the latest ... in our data is fiscal 2011: $71 million"; Deere FY2024
+  long-term debt also shows what the 10-K says (43,229M under Deere's own
+  tag) and our last value (FY2021, $32,888M). The bake-off is unchanged.
+  471 tests pass (12 new).
+- Task 3.9 part 1: Streamlit installed (1.69, with pandas and pyarrow, about
+  290 MB in .venv; user's OK). Chat page `scripts/app.py` on `chat.run_turn`
+  (rewrite, ask with one retry, answer); `scripts/start.sh` checks the
+  database and Ollama, then starts it at http://localhost:8501 (this
+  computer only; no usage statistics sent). Browser test with the laptop
+  model: Microsoft acquisitions 2024 showed the gap and the latest year
+  (fiscal 2011, $71M) with its 10-K link, 122 s; Apple FY2024 $391,035M,
+  then "And 2023?" -> $383,285M with "read as" note. Found: the rewriter
+  reworded "pay for" as "spend on" and the SQL model refused; the rewrite
+  prompt now keeps the earlier wording and both sides of a comparison
+  (live 9 of 9, D039 update). Replay mode has no recordings yet (task 3.5).
+  476 tests pass (5 new).
+- Second look at refusals (D040, part of task 3.8's error handling): the
+  user found "What's google revenue in 2015?" refused though we store
+  $74,989M. `refusal.py` checks a refusal against the database (company,
+  stored figure, covered years; never forecasts, advice, prices, non-GAAP,
+  products) and asks once more with a note before the question. On the
+  laptop model's bake-off refusals: 15 of 18 wrong ones get a second look,
+  0 of 7 must-refuse. Live: Google 2015 answered with its source (a note
+  after the question was ignored; first worked); J&J dividends per share
+  answered (picked 2013-2022, not the latest 10 years). Name matching moved
+  to `names.py`. 500 tests pass (24 new).

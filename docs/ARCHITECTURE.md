@@ -75,7 +75,9 @@ finsight-ai/
 │                        guide.md + guide.py: schema guide for the AI; examples.toml:
 │                        20 teaching examples (task 3.4, D031); ask.py, models.py,
 │                        prompt.py: question to rows (task 3.5); grade.py (task 3.6);
-│                        answer.py: rows to a readable answer with sources (task 3.7, D037)
+│                        answer.py: rows to a readable answer with sources (task 3.7, D037);
+│                        followup.py: chat follow-ups to standalone questions (task 3.8, D039);
+│                        chat.py: one chat turn, start to finish (task 3.9)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── eval/                test questions: questions.toml (question, reference SQL, answer),
 │                        answer_key.json (frozen results; scripts/answer_key.py, D027)
@@ -325,17 +327,32 @@ examples.toml -> load_examples() -> Example(id, question, teaches, note, sql, ch
 ### Question to rows: the model layer (Milestone 3, task 3.5, D034, D035)
 
 ```text
-question
+typed question (+ earlier questions in the chat)
    |
    v
-ask(question, model, conn)                       text_to_sql/ask.py
+rewrite(question, history, model, companies)     text_to_sql/followup.py (task 3.8, D039)
+   code decides: earlier questions exist and the new one names no company,
+   starts like a follow-up ("and", "what about") or points back ("it", "that")
+   -> one model call rewrites it ("And 2023?" -> "What was Apple's revenue in fiscal 2023?");
+   otherwise, or if the reply is not a usable question, the typed question is kept
+   |
+   v
+ask(question, model, conn, max_retries)          text_to_sql/ask.py
    system prompt = guide + 20 examples + reply rules   (prompt.system_prompt)
    model.reply(system, question) -> Reply(text, model, seconds, tokens)
    read_reply(text) -> SQL, or NO_QUERY reason          (prompt.read_reply)
    run_query(SQL) as finsight_reader                    (runner.py)
    |
    v
-Attempt(question, reply, sql, result | no_query_reason | error)
+   a failed try (no SQL, rejected, database error) goes back to the model with
+   the failed query and the database's message: 1 retry in the app (APP_RETRIES),
+   none in the bake-off (task 3.8, D038); empty results are not retried
+   a refusal gets one second look (refusal.py, D040): if code finds one of our companies,
+   a stored figure and covered years in the question, the model is asked again with
+   "Note: our data has ... (metric, ticker, years)" before the question
+   |
+   v
+Attempt(question, reply, sql, result | no_query_reason | error, earlier failed tries)
 
 models.get_model(FINSIGHT_MODEL):
   ollama:<name>   OllamaModel   local, free (default ollama:arctic-text2sql)
@@ -346,16 +363,32 @@ models.get_model(FINSIGHT_MODEL):
   Recorder(model) saves each real reply for replay mode (scripts/ask.py --record)
 ```
 
+### The chat page (Milestone 3, task 3.9)
+
+```text
+scripts/start.sh          checks the database (read-only user) and Ollama, then:
+streamlit run scripts/app.py   http://localhost:8501, this computer only (.streamlit/config.toml)
+   sidebar: AI model (laptop AI, Gemini free tier, replay), New chat
+   each question -> run_turn(typed, earlier questions, model, conn, system)   text_to_sql/chat.py
+                      rewrite (followup.py) -> ask with 1 retry (ask.py) -> build_answer (answer.py)
+                    -> the answer (figures, sources as links, notes, "as of")
+                    -> "How this was answered": rewritten question, SQL, failed try, model, time
+   model or setup problems become an error answer, not a crash
+```
+
 ### Rows to an answer (Milestone 3, task 3.7, D037)
 
 ```text
 Attempt
    |
    v
-build_answer(attempt, Lookup(conn))              text_to_sql/answer.py
+build_answer(attempt, Lookup(conn), typed)       text_to_sql/answer.py
    no query  -> "cannot answer" + the model's reason
-   error     -> "something went wrong" (retries come in task 3.8)
-   no rows   -> "no figures found" (never zero)
+   error     -> "something went wrong" (after the retry, D038)
+   no rows   -> "no figures found" (never zero), then for the companies the question
+                names and the metrics the SQL names: the reason for the asked year
+                (missing_values), what the filing shows, and the latest year we have
+                ("the latest ... in our data is fiscal 2011: $71 million [1]") (task 3.8)
    rows      -> for each decimal in the first 25 rows:
                   company = row's ticker/short_name/company, else the one company
                             the question names, else none (then nothing is traced)
@@ -365,7 +398,8 @@ build_answer(attempt, Lookup(conn))              text_to_sql/answer.py
                          ambiguous -> no source; then value_sources -> filings
                   traced   -> formatted by the metric's unit + [n] source marks
                   untraced -> "calculated by the query" (percent / dollars by name)
-                  NULL     -> "not available (reason from missing_values)"
+                  NULL     -> "not available (reason from missing_values)", plus notes:
+                              what the filing shows, and the latest year we have (task 3.8)
                 one row -> title (company | period) + bullet lines; more -> a table
                 notes (calculated, split-adjusted, older version, derived Q4),
                 sources [n] (form, filed, URL), "Data as of" from company_coverage

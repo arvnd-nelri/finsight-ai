@@ -102,6 +102,15 @@ ollama serve
 cd ~/finsight-models && ollama create arctic-text2sql -f Modelfile.arctic
 ```
 
+Start the chat page (checks the database and the laptop AI first; opens at
+http://localhost:8501, on this computer only):
+
+```bash
+scripts/start.sh
+```
+
+Add `--rebuild` to rebuild the database from the downloaded SEC data first.
+
 Optional: the Gemini API free tier (D036). Create a key at
 https://aistudio.google.com/apikey, then save it outside the repo (the key
 is typed, not shown):

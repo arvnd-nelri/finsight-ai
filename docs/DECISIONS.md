@@ -1261,3 +1261,135 @@ Trade-offs:
   already percentages). A model that ignores the guide can make a label wrong,
   never a number.
 
+
+## D038 — One Automatic Retry With the Database's Error, Off in the Bake-Off
+
+Date: December 21, 2026
+
+Decision:
+When a try fails (no readable SQL, the runner rejects it, or the database
+refuses or stops it), `ask()` sends the question back to the model with the
+failed query and the database's message, and the model writes a corrected
+query. The app allows one retry (`APP_RETRIES = 1`). A refusal (NO_QUERY) and
+an empty result are answers and are never retried. The bake-off asks with
+`max_retries=0`, so every model is graded on its first try, as on Dec 20, and
+retries do not use the Gemini free tier's daily requests. The answer says when
+the first query had to be fixed.
+
+Reason:
+Many failures are small slips the database explains exactly ("column
+a.fiscal_yr does not exist"); one more look usually fixes them. Keeping the
+bake-off on first tries keeps the comparison fair while the Gemini run is
+still going (the user asked that ongoing work must not affect the model
+choice).
+
+Alternatives:
+A. No retry: simpler, but a small slip ends in "something went wrong".
+B. Several retries: rarely helps after the second try and doubles the wait
+   on the laptop model (about 40 s per try).
+C. Retry an empty result too: an empty result is often the honest answer
+   (a gap), and a retry would push the model to find some number.
+
+Trade-offs:
+- A retry costs one more model call (time on the laptop, a request on the
+  free tier).
+- The retry message is a new prompt, so replay mode needs it recorded too.
+
+## D039 — Follow-Ups Rewritten by One Model Call When Code Sees One; Gaps Explained by Code
+
+Date: December 21, 2026
+
+Decision:
+1. Follow-ups: before `ask()`, `followup.rewrite()` checks in code whether the
+   question leans on earlier ones: there are earlier questions, and the new one
+   names no company, starts like a follow-up ("and", "what about", "compare")
+   or points back ("it", "that"). Only then one model call rewrites it into a
+   standalone question, given the last 3 earlier (already rewritten)
+   questions. A reply that is not a usable question (empty, SQL, too long)
+   keeps the typed question. The answer shows how the question was read.
+2. Gaps: when the result is empty, or a figure is "not available", code adds
+   the reason for the asked year (`missing_values`, in plain words), what the
+   filing shows when we checked it, and the latest year our data has, with its
+   source. No model is involved.
+3. Clear refusals (Tesla, forecasts, advice, non-GAAP) stay with the model:
+   the laptop model refused all 6 such bake-off questions on Dec 20.
+
+Reason:
+The SQL model sees one question at a time, so "And 2023?" alone has no
+company or figure. Rewriting keeps the SQL prompt the same for chats and for
+the bake-off, and the user can check the rewrite. The gaps were the weak
+spot found in the bake-off log: Q76 (Microsoft acquisitions, fiscal 2024)
+ended in a bare "no rows" although our data has the figure up to fiscal
+2011. Code knows the gaps exactly, so it can say them without a model.
+Live (laptop model, Dec 21): 8 of 8 test follow-ups rewritten as meant,
+2-8 s each, including two that had to stay unchanged ("Which company had
+the highest revenue in 2024?", and a Tesla question after an Apple one).
+Update (task 3.9, same day): in the app, "What about 2010?" after
+"How much did Microsoft pay for acquisitions...?" was rewritten as "What
+amount did Microsoft spend on acquisitions...", and the SQL model then
+refused it. The rewrite prompt now says to reuse the earlier wording and
+change only what the follow-up changes, and that a comparison keeps both
+companies (the first fix alone made "Compare that with IBM" drop Oracle).
+Live after both: 9 of 9.
+
+Alternatives:
+A. Send the chat history to the SQL model: one call, but a longer prompt
+   unlike the bake-off's, and no visible rewrite to check.
+B. Code rules only (swap the year or company in the last question): fast,
+   but handles only the simplest follow-ups ("how did it change?" fails).
+C. Fixed code checks before the model for refusals (company not in our 15,
+   "should I buy"): not needed yet, since the model refused all 6 such
+   questions; can be added if the chosen model refuses worse.
+
+Trade-offs:
+- A follow-up costs one more model call (2-8 s on the laptop model, one
+  request on the Gemini free tier).
+- The follow-up check is a guess: a standalone question that names no
+  company (a ranking question) is sent to the model, which should return it
+  unchanged (it did in the test).
+- The gap notes find the metric by its name in the SQL; a query that names
+  no stored metric gets only the general "no rows" line.
+- Rewrites are new prompts, so replay mode needs them recorded too.
+
+## D040 — A Second Look at Refusals, Checked by Code Against the Database
+
+Date: December 21, 2026
+
+Decision:
+When the model refuses (NO_QUERY), `refusal.second_look()` checks the
+question in code: it names one of our companies (aliases count, e.g.
+Google), a figure we store or calculate from stored ones (by label, name or
+an everyday word such as "sales" or "profit"), and only years inside that
+company's coverage. Questions we never answer get no second look: forecasts,
+advice, stock prices, non-GAAP figures, segments and product names. If the
+check passes, the model is asked once more with a note placed before the
+question: "Note: our data has revenue (metric 'revenue') for Alphabet
+(ticker 'GOOGL') for fiscal years 2013-2025 ...". The second look has its
+own try, apart from the one fix of a failed query (D038). It is off in the
+bake-off (no retries there), and the answer says when it happened.
+
+Reason:
+The user asked "What's google revenue in 2015?" and the laptop model refused,
+though we store $74,989M (its reason even said our data covers 2013-2025).
+In the Dec 20 bake-off it refused 18 answerable questions; the check gives
+15 of them a second look and none of the 7 must-refuse questions. On the
+laptop model, the note was ignored when placed after the question or with
+the earlier refusal repeated (both questions refused again) and worked when
+placed first (both wrote SQL).
+
+Alternatives:
+A. Another teaching example (Google in an older year): changes the prompt,
+   so the Gemini bake-off would no longer be fair while it runs.
+B. Wait for the model choice: the laptop model stays the free fallback, so
+   the bug would stay.
+C. Let code answer such questions itself: that would be a second,
+   hand-written Text-to-SQL; the model should write the query.
+
+Trade-offs:
+- One more model call, only after a refusal the database says is wrong.
+- The check is word matching: a figure or product phrased in an unexpected
+  way can be missed (3 of the 18 bake-off refusals) or let through (then
+  the model can still refuse, or the answer shows a gap).
+- Live: Google 2015 answered ($74,989M, after the second look and one error
+  fix); J&J dividends per share answered (10 years with sources, though it
+  chose 2013-2022, not the latest 10 years).

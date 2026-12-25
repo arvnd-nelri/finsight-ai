@@ -1,0 +1,20 @@
+# Streamlit settings for the FinSight AI page (task 3.9). Read by `streamlit run`.
+
+[server]
+headless = true           # do not ask for an email on first start
+address = "localhost"     # reachable from this computer only, not the local network
+runOnSave = false
+
+[client]
+toolbarMode = "minimal"    # hide the developer menu and Deploy button
+
+[browser]
+gatherUsageStats = false  # send no usage statistics to Streamlit
+
+[theme]
+base = "light"
+primaryColor = "#1F4E79"            # deep finance blue
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F6FA"
+textColor = "#1B2430"
+font = "sans serif"

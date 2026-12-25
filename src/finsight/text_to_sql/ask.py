@@ -2,18 +2,31 @@
 
     question -> prompt (guide + examples) -> model -> SQL -> safe runner -> rows
 
-Nothing here formats the final answer (task 3.7) or retries a failed query
-(task 3.8): it reports exactly what happened at each step.
+With `max_retries` (task 3.8), a failed try is sent back to the model with
+the query it wrote and the database's message, and the model writes a fixed
+query. A try fails when the reply has no readable SQL, the runner rejects the
+SQL, or the database refuses or stops it. An empty result is an answer and is
+never retried. A refusal (NO_QUERY) gets a second look (`refusal.py`, D040):
+if the question names one of our companies, a stored figure and years we
+cover, the model is told so and asked once more; other refusals stand.
+
+The bake-off (task 3.6) asks with `max_retries=0`, so every model is graded on
+its first try, as before; the app uses retries.
+
+Nothing here formats the final answer (task 3.7, `answer.py`).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import psycopg
 
 from finsight.text_to_sql.guide import build_guide, load_examples
 from finsight.text_to_sql.models import Model, Reply
 from finsight.text_to_sql.prompt import read_reply, system_prompt
+from finsight.text_to_sql.refusal import second_look
 from finsight.text_to_sql.runner import QueryFailed, QueryRejected, QueryResult, run_query
+
+APP_RETRIES = 1  # one fix of a failed query: most need one look at the error (task 3.8)
 
 
 @dataclass(frozen=True)
@@ -24,6 +37,8 @@ class Attempt:
     result: QueryResult | None      # rows, if the query ran
     no_query_reason: str | None     # the model said the data cannot answer
     error: str | None               # unreadable reply, rejected or failed query
+    earlier: tuple["Attempt", ...] = ()  # failed or wrongly refused tries before this one, oldest first
+    covered: str | None = None            # for a refusal that got a second look: what our data has
 
     @property
     def outcome(self) -> str:
@@ -31,20 +46,64 @@ class Attempt:
             return "rows"
         return "no query" if self.no_query_reason else "error"
 
+    @property
+    def tries(self) -> int:
+        return len(self.earlier) + 1
+
 
 def build_system(conn: psycopg.Connection) -> str:
     """The system prompt for today's data: guide plus the teaching examples."""
     return system_prompt(build_guide(conn), load_examples())
 
 
-def ask(question: str, model: Model, conn: psycopg.Connection, system: str | None = None) -> Attempt:
-    """Ask one question. `conn` should be the read-only user's connection."""
-    reply = model.reply(system if system is not None else build_system(conn), question)
+def retry_message(question: str, failed: Attempt) -> str:
+    """The question again, with what went wrong, so the model can fix its query."""
+    what = f"Your previous query failed.\n\n```sql\n{failed.sql}\n```\n\nDatabase error: {failed.error}" \
+        if failed.sql else f"Your previous reply could not be used: {failed.error}."
+    return (f"{question}\n\n{what}\n\nWrite a corrected query for the same question. "
+            "Use only the views and columns listed in the guide. Reply as the rules say.")
+
+
+def refusal_message(question: str, refused: Attempt) -> str:
+    """The note goes before the question: on the laptop model, a note after the
+    question (or the earlier refusal repeated) was ignored, a note first worked
+    (D040)."""
+    return f"Note: {refused.covered}, in annual_values and quarterly_values.\n\n{question}"
+
+
+def ask(question: str, model: Model, conn: psycopg.Connection, system: str | None = None,
+        max_retries: int = 0, check_refusal=second_look) -> Attempt:
+    """Ask one question. `conn` should be the read-only user's connection.
+    `max_retries` is the number of extra tries for failed queries; with any
+    retries, a refusal also gets one second look of its own (D040)."""
+    system = system if system is not None else build_system(conn)
+    earlier: list[Attempt] = []
+    prompt = question
+    fixes_left, look_left = max_retries, max_retries > 0
+    while True:
+        attempt = _try(question, prompt, model, conn, system, tuple(earlier))
+        if attempt.outcome == "error" and fixes_left:
+            fixes_left -= 1
+            prompt = retry_message(question, attempt)
+        elif attempt.outcome == "no query" and look_left and check_refusal:
+            look_left = False
+            covered = check_refusal(question, conn)
+            if covered is None:  # our data does not cover it: the refusal stands
+                return attempt
+            attempt = replace(attempt, covered=covered)
+            prompt = refusal_message(question, attempt)
+        else:
+            return attempt
+        earlier.append(attempt)
+
+
+def _try(question: str, prompt: str, model: Model, conn, system: str, earlier: tuple) -> Attempt:
+    reply = model.reply(system, prompt)
     draft = read_reply(reply.text)
     if draft.sql is None:
         error = None if draft.no_query_reason else "the reply had no SQL and no NO_QUERY line"
-        return Attempt(question, reply, None, None, draft.no_query_reason, error)
+        return Attempt(question, reply, None, None, draft.no_query_reason, error, earlier)
     try:
-        return Attempt(question, reply, draft.sql, run_query(draft.sql, conn), None, None)
+        return Attempt(question, reply, draft.sql, run_query(draft.sql, conn), None, None, earlier)
     except (QueryRejected, QueryFailed) as err:
-        return Attempt(question, reply, draft.sql, None, None, f"{type(err).__name__}: {err}")
+        return Attempt(question, reply, draft.sql, None, None, f"{type(err).__name__}: {err}", earlier)

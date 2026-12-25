@@ -122,6 +122,68 @@ def test_no_query_is_its_own_outcome(reader):
     assert a.outcome == "no query" and a.error is None
 
 
+class ScriptedModel:
+    """Replies in turn from a list, and remembers every prompt it was sent."""
+    name = "scripted"
+
+    def __init__(self, *texts: str):
+        self.texts, self.calls = list(texts), []
+
+    def reply(self, system: str, question: str) -> Reply:
+        self.calls.append(question)
+        return Reply(self.texts[len(self.calls) - 1], self.name, 0.01)
+
+
+GOOD = "```sql\nSELECT value FROM annual_values WHERE ticker = 'ORCL' AND metric = 'total_assets' AND fiscal_year = 2021\n```"
+BAD = "```sql\nSELECT a.fiscal_yr FROM annual_values a\n```"
+
+
+def test_without_retries_a_failed_query_is_asked_once(reader):
+    model = ScriptedModel(BAD, GOOD)
+    a = ask("Oracle's total assets?", model, reader, system="s")
+    assert a.outcome == "error" and a.earlier == () and len(model.calls) == 1
+
+
+def test_a_failed_query_is_sent_back_with_the_database_message(reader):
+    model = ScriptedModel(BAD, GOOD)
+    a = ask("Oracle's total assets?", model, reader, system="s", max_retries=1)
+    assert a.outcome == "rows" and a.tries == 2
+    assert a.earlier[0].sql == "SELECT a.fiscal_yr FROM annual_values a" and "fiscal_yr" in a.earlier[0].error
+    retry = model.calls[1]
+    assert retry.startswith("Oracle's total assets?")
+    assert "SELECT a.fiscal_yr FROM annual_values a" in retry and "does not exist" in retry
+
+
+def test_retries_stop_at_the_limit(reader):
+    model = ScriptedModel(BAD, BAD, BAD, GOOD)
+    a = ask("q", model, reader, system="s", max_retries=2)
+    assert a.outcome == "error" and a.tries == 3 and len(model.calls) == 3
+
+
+def test_an_unreadable_reply_is_retried_too(reader):
+    model = ScriptedModel("The answer is 42.", GOOD)
+    a = ask("q", model, reader, system="s", max_retries=1)
+    assert a.outcome == "rows" and "could not be used" in model.calls[1]
+
+
+def test_a_refusal_and_an_empty_result_are_not_retried(reader):
+    refusal = ScriptedModel(f"{NO_QUERY} Tesla is not in the database.", GOOD)
+    assert ask("What was Tesla's revenue in 2024?", refusal, reader, system="s", max_retries=1).outcome \
+        == "no query"
+    empty = ScriptedModel("```sql\nSELECT value FROM annual_values WHERE fiscal_year = 1900\n```", GOOD)
+    assert ask("q", empty, reader, system="s", max_retries=1).result.rows == []
+    assert len(refusal.calls) == len(empty.calls) == 1
+
+
+def test_the_answer_says_the_first_query_was_fixed(reader):
+    from finsight.text_to_sql.answer import Lookup, build_answer
+    a = ask("What were Oracle's total assets in fiscal 2021?", ScriptedModel(BAD, GOOD), reader,
+            system="s", max_retries=1)
+    notes = build_answer(a, Lookup(reader)).notes
+    assert any(n.startswith("the first query failed (QueryFailed") and "corrected automatically" in n
+               for n in notes)
+
+
 def test_the_system_prompt_is_built_from_todays_data(reader):
     text = build_system(reader)
     assert "| ORCL | Oracle |" in text and "# Solved examples" in text and "# How to reply" in text
@@ -219,3 +281,32 @@ def test_gemini_stops_at_the_daily_limit():
     with pytest.raises(ModelError, match="daily limit"):
         model.reply("system", "q")
     assert len(calls) == 1 and slept == []
+
+
+def test_a_wrong_refusal_gets_a_second_look(reader):
+    from finsight.text_to_sql.answer import Lookup, build_answer
+    q = "What's google revenue in 2015?"
+    model = ScriptedModel(f"{NO_QUERY} Google's revenue for fiscal 2015 is not stored.",
+                          "```sql\nSELECT fiscal_year, value FROM annual_values WHERE ticker = 'GOOGL' "
+                          "AND metric = 'revenue' AND fiscal_year = 2015\n```")
+    a = ask(q, model, reader, system="s", max_retries=1)
+    assert a.outcome == "rows" and a.result.rows[0][1] == 74989000000
+    assert "our data has revenue (metric 'revenue') for Alphabet (ticker 'GOOGL') for fiscal years 2013-2025" in model.calls[1]
+    assert model.calls[1].startswith("Note: our data has") and model.calls[1].endswith(q)
+    notes = build_answer(a, Lookup(reader)).notes
+    assert any(n.startswith("the AI first said it could not answer") and "wrote a query" in n for n in notes)
+
+
+def test_no_second_look_in_the_bake_off(reader):
+    model = ScriptedModel(f"{NO_QUERY} not stored", GOOD)
+    assert ask("What's google revenue in 2015?", model, reader, system="s").outcome == "no query"
+    assert len(model.calls) == 1
+
+
+def test_a_second_look_has_its_own_try_after_the_error_fix(reader):
+    refused = f"{NO_QUERY} not stored"
+    model = ScriptedModel(refused, BAD, "```sql\nSELECT fiscal_year, value FROM annual_values "
+                          "WHERE ticker = 'GOOGL' AND metric = 'revenue' AND fiscal_year = 2015\n```")
+    a = ask("What's google revenue in 2015?", model, reader, system="s", max_retries=1)
+    assert a.outcome == "rows" and a.tries == 3
+    assert [e.outcome for e in a.earlier] == ["no query", "error"]

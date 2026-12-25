@@ -59,8 +59,19 @@ class FakeLookup:
     def sources(self, value_id):
         return [TEN_K] if value_id in (1, 4) else []
 
-    def missing_reason(self, cik, metric, fiscal_year):
-        return "not reported" if (cik, metric, fiscal_year) == (AAPL, "r_and_d", 2020) else None
+    def missing(self, cik, metric, fiscal_year):
+        return {(AAPL, "r_and_d", 2020): ("not reported", None),
+                (ORCL, "revenue", 2024): ("reported, not in our data",
+                                          "FY2024 10-K: total revenues 52,961M under Oracle's own tag (AUDIT I99)")
+                }.get((cik, metric, fiscal_year))
+
+    def latest(self, cik, metric):
+        if (cik, metric) == (ORCL, "revenue"):
+            return self.values[Decimal("40479000000")][0]
+        return None
+
+    def value(self, value_id):
+        return {4: Decimal("40479000000")}[value_id]
 
     def coverage(self, ciks):
         return [(datetime(2026, 11, 25, 21, 25), date(2026, 9, 11))]
@@ -119,8 +130,40 @@ def test_a_calculated_dollar_figure_uses_the_rows_scale():
 
 def test_a_gap_is_not_available_with_its_reason_never_zero():
     a = build_answer(attempt(["short_name", "fiscal_year", "r_and_d"], [("Apple", 2020, None)]), FakeLookup())
-    assert a.lines == ["Research and development expense: not available (not reported)"]
+    assert a.lines == ["Research and development expense: not available (the company did not report it)"]
     assert "$0" not in a.to_text()
+
+
+def test_a_missing_figure_shows_what_the_filing_says_and_the_latest_year_we_have():
+    a = build_answer(attempt(["short_name", "fiscal_year", "revenue"], [("Oracle", 2024, None)]), FakeLookup())
+    assert a.lines == ["Revenue: not available (the company reported it, but our data does not have it)"]
+    assert any("what the filing shows: FY2024 10-K: total revenues 52,961M" in n for n in a.notes)
+    assert not any("AUDIT" in n for n in a.notes)  # internal audit codes are not shown
+    assert "The latest revenue for Oracle in our data is fiscal 2021: $40,479 million [1]" in a.notes
+
+
+def test_an_empty_result_explains_the_gap_from_the_question_and_the_query():
+    sql = "SELECT fiscal_year, value FROM annual_values WHERE ticker = 'ORCL' AND metric = 'revenue' AND fiscal_year = 2024"
+    a = build_answer(Attempt("What was Oracle's revenue in 2024?", None, sql,
+                             QueryResult(("fiscal_year", "value"), [], False, 0.01), None, None), FakeLookup())
+    assert a.kind == "no data"
+    assert a.lines[1] == "Oracle, revenue, fiscal 2024: the company reported it, but our data does not have it"
+    assert a.lines[-1] == "The latest revenue for Oracle in our data is fiscal 2021: $40,479 million [1]"
+    assert a.sources == [TEN_K] and a.as_of
+
+
+def test_an_empty_result_says_when_a_figure_is_not_in_our_data_at_all():
+    sql = "SELECT r_and_d FROM annual_wide WHERE short_name ilike 'apple%'"
+    a = build_answer(Attempt("Apple R&D?", None, sql, QueryResult(("r_and_d",), [], False, 0.01), None, None),
+                     FakeLookup())
+    assert "Our data has no research and development expense for Apple in any year." in a.lines
+
+
+def test_a_later_year_in_our_data_is_not_called_the_latest():
+    sql = "SELECT value FROM annual_values WHERE ticker = 'ORCL' AND metric = 'revenue'"
+    a = build_answer(Attempt("Oracle revenue in 2019?", None, sql, QueryResult(("value",), [], False, 0.01),
+                             None, None), FakeLookup())
+    assert not any("latest" in line for line in a.lines)
 
 
 def test_an_ambiguous_match_gets_no_source():
