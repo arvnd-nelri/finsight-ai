@@ -10,11 +10,8 @@ Thin entry point: the logic lives in finsight.db.
 """
 
 import argparse
-import hashlib
-import json
 import subprocess
 import sys
-from datetime import datetime
 from pathlib import Path
 
 import psycopg
@@ -23,7 +20,7 @@ from finsight.catalog import load_catalog
 from finsight.config import get_database_url
 from finsight.db import LoadError, create_tables, load_company
 from finsight.ingestion.pipeline import clean_company
-from finsight.ingestion.sec import load_filing_documents, raw_company_facts_path
+from finsight.ingestion.raw import NotDownloaded, downloaded_ciks, load_raw
 from finsight.validation import validate
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,30 +40,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--rebuild", action="store_true", help="drop our tables and create them again")
     args = parser.parse_args(argv)
 
-    paths = ([p for p in sorted((RAW_DIR / "sec" / "companyfacts").glob("CIK*.json"))
-              if not p.name.endswith(".meta.json")] if args.downloaded
-             else [raw_company_facts_path(c, RAW_DIR) for c in args.ciks])
-    if not paths:
+    ciks = downloaded_ciks(RAW_DIR) if args.downloaded else args.ciks
+    if not ciks:
         parser.error("give CIK numbers or --downloaded")
-    if missing := [p.name for p in paths if not p.exists()]:
-        print(f"not downloaded: {', '.join(missing)}; run download_sec_data.py first", file=sys.stderr)
+    try:  # every file first, so a missing one is found before anything is loaded
+        downloads = [load_raw(c, RAW_DIR) for c in ciks]
+    except NotDownloaded as err:
+        print(err, file=sys.stderr)
         return 1
     catalog, version, refused = load_catalog(), code_version(), 0
     with psycopg.connect(get_database_url(), autocommit=True) as conn:
         create_tables(conn, rebuild=args.rebuild, catalog=catalog)
-        for path in paths:
-            content = path.read_bytes()
-            raw = json.loads(content)
-            company = clean_company(raw, catalog, load_filing_documents(raw["cik"], RAW_DIR))
+        for d in downloads:
+            company = clean_company(d.raw, catalog, d.documents)
             try:
-                meta = json.loads(path.with_name(path.name.replace(".json", ".meta.json")).read_text())
                 n = load_company(conn, company, validate(company, catalog), catalog, version,
-                                 hashlib.sha256(content).hexdigest(), datetime.fromisoformat(meta["retrieved_at"]))
+                                 d.sha256, d.retrieved_at)
                 print(f"loaded   {company.name}: {n:,} values")
             except LoadError as err:
                 refused += 1
                 print(f"REFUSED  {err}")
-    print(f"{len(paths) - refused} of {len(paths)} companies loaded")
+    print(f"{len(ciks) - refused} of {len(ciks)} companies loaded")
     return 1 if refused else 0
 
 

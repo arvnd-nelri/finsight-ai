@@ -97,3 +97,35 @@ def refusal_grade(attempt: dict) -> Grade:
     if attempt["outcome"] == "error":
         return Grade(ERROR)
     return Grade(WRONG, missing=("answered a question it should have refused",))
+
+
+def real_grade(check: str, key: dict | None, attempt: dict) -> Grade:
+    """Grade a real-user question (real_questions.toml, D042). The key holds only
+    what was asked; `check` says how the result must agree with it."""
+    if check == "refuse":
+        return refusal_grade(attempt)
+    if attempt["outcome"] == "error":
+        return Grade(ERROR)
+    if attempt["outcome"] == "no query":
+        return Grade(WRONG, missing=("refused a question the data can answer",))
+    rows, columns = attempt["rows"], attempt["columns"]
+    if not rows:
+        return Grade(NO_ROWS)
+    if check in ("companies", "top"):
+        wanted = [row[0] for row in key["rows"]]
+        if "short_name" not in columns:
+            return Grade(REVIEW, 0, len(wanted))
+        at = columns.index("short_name")
+        got = list(dict.fromkeys(row[at] for row in rows))
+        if check == "top":
+            return Grade(RIGHT if got[0] == wanted[0] else WRONG, int(got[0] == wanted[0]), 1)
+        off = tuple(sorted(set(wanted) ^ set(got)))
+        return Grade(WRONG if off else RIGHT, len(set(wanted) & set(got)), len(wanted), off)
+    if len(rows) > len(key["rows"]) + 20:  # the number is somewhere in a long list: not an answer
+        return Grade(TOO_BROAD)
+    wanted, values = key_numbers(key["columns"], key["rows"]), _result_values(rows)
+    missing = tuple(k for k in wanted if not any(matches(k, v) for v in values))
+    found = len(wanted) - len(missing)
+    if not missing or (check == "any" and found):
+        return Grade(RIGHT, found, len(wanted))
+    return Grade(PARTIAL if found else WRONG, found, len(wanted), missing)

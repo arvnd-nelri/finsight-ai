@@ -3,6 +3,8 @@
 # [[company]]: the CIK, the main stock ticker, a short name and other names
 # people use ("Google", "J&J"), so questions can be matched to a company.
 # The loader refuses a company that is not listed here.
+#   later_ciks: SEC numbers the same company files under later, after a move to
+#   a new parent company. Their files are joined to the first (D049).
 #   ticker_source: where the ticker comes from. "10-K cover" = the dei:TradingSymbol
 #   tag on the cover page of the FY2024 10-K; "10-Q cover" = the same tag on a
 #   10-Q's cover (named). Every ticker is checked (task 3.2, Dec 20, 2026).
@@ -108,6 +110,7 @@ ticker_source = "10-K cover"
 
 [[company]]
 cik = 34088
+later_ciks = [2115436]  # ExxonMobil Holdings Corporation, the parent since July 1, 2026 (8-K12B 0001193125-26-291990)
 ticker = "XOM"
 short_name = "Exxon Mobil"
 aliases = ["Exxon", "ExxonMobil"]

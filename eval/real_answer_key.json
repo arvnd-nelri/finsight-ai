@@ -1,0 +1,599 @@
+{
+ "frozen_at": "2026-12-27T19:19:30+00:00",
+ "code_version": "ff318c8-dirty",
+ "answers": {
+  "R1": {
+   "columns": [
+    "fiscal_year",
+    "gross_margin_pct",
+    "net_margin_pct"
+   ],
+   "rows": [
+    [
+     2026,
+     "42.9",
+     "6.7"
+    ]
+   ]
+  },
+  "R2": {
+   "columns": [
+    "fiscal_year",
+    "total_debt_usd_m",
+    "net_debt_usd_m",
+    "debt_to_equity",
+    "interest_coverage",
+    "current_ratio"
+   ],
+   "rows": [
+    [
+     2025,
+     "136100",
+     "117866",
+     "1.23",
+     "3.6",
+     "0.91"
+    ]
+   ]
+  },
+  "R3": {
+   "columns": [
+    "fiscal_year",
+    "revenue_usd_m",
+    "net_income_usd_m"
+   ],
+   "rows": [
+    [
+     2026,
+     "303154",
+     "9226"
+    ]
+   ]
+  },
+  "R4": {
+   "columns": [
+    "fiscal_year",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2025,
+     "62579"
+    ],
+    [
+     2024,
+     "63627"
+    ]
+   ]
+  },
+  "R5": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Alphabet"
+    ],
+    [
+     "Apple"
+    ],
+    [
+     "Microsoft"
+    ],
+    [
+     "NVIDIA"
+    ]
+   ]
+  },
+  "R6": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Alphabet"
+    ],
+    [
+     "Amazon"
+    ],
+    [
+     "Microsoft"
+    ],
+    [
+     "NVIDIA"
+    ]
+   ]
+  },
+  "R7": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Alphabet"
+    ],
+    [
+     "Amazon"
+    ],
+    [
+     "Microsoft"
+    ],
+    [
+     "NVIDIA"
+    ]
+   ]
+  },
+  "R8": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Alphabet"
+    ]
+   ]
+  },
+  "R9": {
+   "columns": [
+    "fiscal_year",
+    "revenue_growth_pct"
+   ],
+   "rows": [
+    [
+     2026,
+     "17.35"
+    ],
+    [
+     2025,
+     "8.38"
+    ],
+    [
+     2024,
+     "6.02"
+    ]
+   ]
+  },
+  "R10": {
+   "columns": [
+    "fiscal_year",
+    "quarter",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2025,
+     3,
+     "180169"
+    ],
+    [
+     2026,
+     3,
+     "201944"
+    ]
+   ]
+  },
+  "R11": {
+   "columns": [
+    "fiscal_year",
+    "ebitda_usd_m"
+   ],
+   "rows": [
+    [
+     2024,
+     "38865"
+    ]
+   ]
+  },
+  "R12": {
+   "columns": [
+    "fiscal_year",
+    "ebitda_margin_pct"
+   ],
+   "rows": [
+    [
+     2023,
+     "14.9"
+    ],
+    [
+     2024,
+     "19"
+    ],
+    [
+     2025,
+     "20.3"
+    ]
+   ]
+  },
+  "R13": {
+   "columns": [
+    "fiscal_year",
+    "tax_rate_pct"
+   ],
+   "rows": [
+    [
+     2023,
+     "6.8"
+    ],
+    [
+     2024,
+     "10.9"
+    ]
+   ]
+  },
+  "R14": {
+   "columns": [
+    "fiscal_year",
+    "fcf_margin_pct"
+   ],
+   "rows": [
+    [
+     2022,
+     "-3.3"
+    ],
+    [
+     2023,
+     "5.6"
+    ],
+    [
+     2024,
+     "5.2"
+    ]
+   ]
+  },
+  "R15": {
+   "columns": [
+    "short_name",
+    "payout_pct"
+   ],
+   "rows": [
+    [
+     "Costco",
+     "122.7"
+    ],
+    [
+     "Walmart",
+     "39.6"
+    ],
+    [
+     "Nike",
+     "38.1"
+    ],
+    [
+     "Apple",
+     "16.3"
+    ]
+   ]
+  },
+  "R16": {
+   "columns": [
+    "short_name",
+    "revenue_growth_pct"
+   ],
+   "rows": [
+    [
+     "Apple",
+     "-0.8"
+    ],
+    [
+     "NVIDIA",
+     "126.4"
+    ]
+   ]
+  },
+  "R17": {
+   "columns": [
+    "fiscal_year",
+    "eps_diluted",
+    "eps_basic"
+   ],
+   "rows": [
+    [
+     2026,
+     "2.10",
+     "2.10"
+    ]
+   ]
+  },
+  "R18": {
+   "columns": [
+    "fiscal_year",
+    "net_margin_pct",
+    "gross_margin_pct",
+    "operating_margin_pct"
+   ],
+   "rows": [
+    [
+     2026,
+     "3.04",
+     null,
+     "3.85"
+    ]
+   ]
+  },
+  "L1": {
+   "columns": [
+    "fiscal_year",
+    "operating_margin_pct",
+    "net_margin_pct",
+    "gross_margin_pct"
+   ],
+   "rows": [
+    [
+     2026,
+     "30.6",
+     "25.4",
+     null
+    ]
+   ]
+  },
+  "L2": {
+   "columns": [
+    "fiscal_year",
+    "total_debt_usd_m",
+    "net_debt_usd_m",
+    "debt_to_equity",
+    "interest_coverage",
+    "current_ratio"
+   ],
+   "rows": [
+    [
+     2026,
+     "129541",
+     "97647",
+     "3.05",
+     "4.5",
+     "1.12"
+    ]
+   ]
+  },
+  "L3": {
+   "columns": [
+    "fiscal_year",
+    "revenue_usd_m",
+    "net_income_usd_m"
+   ],
+   "rows": [
+    [
+     2024,
+     "51716",
+     "7100"
+    ]
+   ]
+  },
+  "L4": {
+   "columns": [
+    "fiscal_year",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2026,
+     "46398"
+    ],
+    [
+     2025,
+     "46309"
+    ]
+   ]
+  },
+  "L5": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Alphabet"
+    ],
+    [
+     "IBM"
+    ],
+    [
+     "Johnson & Johnson"
+    ],
+    [
+     "Microsoft"
+    ],
+    [
+     "NVIDIA"
+    ],
+    [
+     "Pfizer"
+    ]
+   ]
+  },
+  "L6": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Apple"
+    ],
+    [
+     "Exxon Mobil"
+    ],
+    [
+     "Pfizer"
+    ]
+   ]
+  },
+  "L7": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Costco"
+    ],
+    [
+     "Walmart"
+    ]
+   ]
+  },
+  "L8": {
+   "columns": [
+    "short_name"
+   ],
+   "rows": [
+    [
+     "Alphabet"
+    ]
+   ]
+  },
+  "L9": {
+   "columns": [
+    "fiscal_year",
+    "fcf_usd_m"
+   ],
+   "rows": [
+    [
+     2020,
+     "15579"
+    ],
+    [
+     2021,
+     "10734"
+    ],
+    [
+     2022,
+     "9089"
+    ],
+    [
+     2023,
+     "12686"
+    ],
+    [
+     2024,
+     "12397"
+    ],
+    [
+     2025,
+     "12102"
+    ]
+   ]
+  },
+  "L10": {
+   "columns": [
+    "fiscal_year",
+    "quarter",
+    "revenue_usd_m"
+   ],
+   "rows": [
+    [
+     2026,
+     2,
+     "46743"
+    ],
+    [
+     2027,
+     2,
+     "96221"
+    ]
+   ]
+  },
+  "L11": {
+   "columns": [
+    "fiscal_year",
+    "ebitda_usd_m"
+   ],
+   "rows": [
+    [
+     2022,
+     "13434"
+    ]
+   ]
+  },
+  "L12": {
+   "columns": [
+    "ebitda_margin_pct"
+   ],
+   "rows": [
+    [
+     "4.3"
+    ]
+   ]
+  },
+  "L13": {
+   "columns": [
+    "fiscal_year",
+    "tax_rate_pct"
+   ],
+   "rows": [
+    [
+     2023,
+     "14.7"
+    ],
+    [
+     2024,
+     "24.1"
+    ]
+   ]
+  },
+  "L14": {
+   "columns": [
+    "on_year_end",
+    "on_average"
+   ],
+   "rows": [
+    [
+     "40.9",
+     "41.5"
+    ]
+   ]
+  },
+  "L15": {
+   "columns": [
+    "returned_usd_m"
+   ],
+   "rows": [
+    [
+     "99116"
+    ]
+   ]
+  },
+  "L16": {
+   "columns": [
+    "short_name",
+    "revenue_growth_pct"
+   ],
+   "rows": [
+    [
+     "Costco",
+     "29.9"
+    ],
+    [
+     "Walmart",
+     "15.9"
+    ]
+   ]
+  },
+  "L17": {
+   "columns": [
+    "cash_usd_m",
+    "with_short_term_usd_m"
+   ],
+   "rows": [
+    [
+     "30708",
+     "126843"
+    ],
+    [
+     "56334",
+     "265098"
+    ]
+   ]
+  },
+  "L18": {
+   "columns": [
+    "fiscal_year",
+    "r_and_d_pct"
+   ],
+   "rows": [
+    [
+     2025,
+     "9.9"
+    ]
+   ]
+  }
+ }
+}

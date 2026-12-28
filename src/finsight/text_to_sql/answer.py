@@ -23,6 +23,8 @@ import re
 from decimal import Decimal
 
 from finsight.text_to_sql.ask import Attempt
+from finsight.text_to_sql.conditions import in_words
+from finsight.text_to_sql.form_sql import Condition
 from finsight.text_to_sql.names import companies_in as _companies_in, years_in as _years_in
 
 MAX_ROWS = 25            # rows shown (and traced); the rest are counted in a note
@@ -37,6 +39,18 @@ TEXT_WORDS = ("reason", "note", "evidence", "tag", "form", "url", "missing", "st
 REASONS = {"not reported": "the company did not report it",
            "reported, not in our data": "the company reported it, but our data does not have it",
            "not checked": "not in our data; not yet checked against the filing"}
+# Columns the form's SQL calculates (form_sql.py): never looked up as stored values,
+# since a change could equal an unrelated stored number by chance
+CALCULATED_COLUMN = re.compile(r"_(change|change_pts|growth|growth_per_year|average|total)$|_share_of_")
+# "revenue_2022", "net_income_q2_2023": a metric at a named period, side by side
+AT_PERIOD = re.compile(r"^(?P<metric>[a-z_]+?)_(?:q(?P<quarter>[1-4])_)?(?P<year>(?:19|20)\d\d)$")
+# The question asks for the newest figure, so an older one must be said (D048)
+ASKS_LATEST = re.compile(r"\b(?:last|latest|current(?:ly)?|now|newest|(?:most )?recent(?:ly)?|this)\b(?!\s+(?:\w+\s+)?\d*\s*"
+                         r"(?:few\s+)?(?:years|yrs|yr|quarters|decade))", re.I)
+CALENDAR_YEAR = re.compile(r"\b(?:calendar(?:\s+year)?|CY)\s*((?:19|20)\d\d)\b", re.I)
+OLD_REPORT_DAYS = 150  # a company reports every quarter, at most about 100 days after it ends
+READS_OLD_VERSIONS = re.compile(r"\b(?:value_history|first_reported)\b", re.I)
+IN_MILLIONS = re.compile(r"usd|million|billion|value|amount|_(?:m|bn|b)$", re.I)
 GAP_LIMIT = 3  # companies, metrics and years explained for an empty result
 
 
@@ -65,16 +79,18 @@ class Traced:
 
 @dataclass
 class Answer:
-    kind: str                         # figures | table | no data | cannot answer | error
+    kind: str                         # figures | table | no data | cannot answer | question | error
     title: str = ""
     lines: list[str] = field(default_factory=list)      # bullet lines (one-row answers)
     table: list[list[str]] = field(default_factory=list)  # header row first (several rows)
     sources: list[Source] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
     as_of: str = ""
+    summary: str = ""  # the short answer on top, checked against the figures (summary.py, D047)
 
     def to_text(self) -> str:
-        out = [f"**{self.title}**"] if self.title else []
+        out = [self.summary, ""] if self.summary else []
+        out += [f"**{self.title}**"] if self.title else []
         out += [f"- {line}" for line in self.lines]
         if self.table:
             out.append("| " + " | ".join(self.table[0]) + " |")
@@ -142,6 +158,13 @@ class Lookup:
     def value(self, value_id: int) -> Decimal:
         return self.conn.execute("SELECT value FROM metric_values WHERE id = %s", (value_id,)).fetchone()[0]
 
+    def newest(self, cik: int) -> tuple[int | None, date | None, date | None, date | None]:
+        """(newest full fiscal year, newest period end, newest filing, download day) of a company."""
+        row = self.conn.execute(
+            "SELECT last_fiscal_year, greatest(latest_year_end, latest_quarter_end), last_filed, downloaded_at"
+            " FROM company_coverage WHERE cik = %s", (cik,)).fetchone()
+        return (*row[:3], row[3].date() if row[3] else None) if row else (None, None, None, None)
+
     def coverage(self, ciks) -> list[tuple[datetime, date]]:
         return self.conn.execute(
             "SELECT downloaded_at, last_filed FROM company_coverage WHERE cik = ANY(%s)", (list(ciks),)).fetchall()
@@ -151,6 +174,7 @@ def build_answer(attempt: Attempt, lookup: Lookup, typed: str | None = None) -> 
     """The readable answer for one attempt; `lookup` reads the database. `typed` is
     what the user typed, when a follow-up was rewritten into `attempt.question`."""
     answer = _answer(attempt, lookup)
+    answer.notes[:0] = attempt.form_notes  # what the form took for granted (D041)
     if typed and typed != attempt.question:  # task 3.8: show how a follow-up was read
         answer.notes.insert(0, f'your question was read as "{attempt.question}"')
     if attempt.earlier:  # task 3.8: say that the first try had to be redone
@@ -169,20 +193,28 @@ def build_answer(attempt: Attempt, lookup: Lookup, typed: str | None = None) -> 
 
 
 def _answer(attempt: Attempt, lookup: Lookup) -> Answer:
+    if attempt.asked_back:
+        return Answer("question", attempt.asked_back)
     if attempt.no_query_reason:
         return Answer("cannot answer", "FinSight cannot answer this from its data",
                       lines=[attempt.no_query_reason])
     if attempt.result is None:
         return Answer("error", "Something went wrong", lines=[attempt.error or "unknown error"])
     columns, rows = list(attempt.result.columns), attempt.result.rows
+    if not rows and attempt.form and attempt.form.get("conditions"):  # nobody passed: an answer, not a gap
+        asked = attempt.form["companies"]
+        total = len(lookup.companies()) if "ALL" in asked else len(asked)
+        tests = " and ".join(in_words(Condition(**c)) for c in attempt.form["conditions"])
+        return Answer("no data", f"None of the {total} companies had {tests}")
     if not rows:
         return _Builder(lookup, columns, attempt.question).no_rows(attempt.sql or "")
-    return _Builder(lookup, columns, attempt.question).build(rows, attempt.result.truncated)
+    return _Builder(lookup, columns, attempt.question, attempt.sql or "").build(rows, attempt.result.truncated)
 
 
 class _Builder:
-    def __init__(self, lookup: Lookup, columns: list[str], question: str = ""):
-        self.lookup, self.columns = lookup, columns
+    def __init__(self, lookup: Lookup, columns: list[str], question: str = "", sql: str = ""):
+        self.lookup, self.columns, self.sql = lookup, columns, sql
+        self.reads_old_versions = bool(READS_OLD_VERSIONS.search(sql))
         companies = lookup.companies()
         self.names = {str(n).lower(): cik for cik, ticker, short, name, aliases in companies
                       for n in (ticker, short, name, cik, *(aliases or []))}
@@ -197,7 +229,7 @@ class _Builder:
 
     def build(self, rows: list[tuple], truncated: bool) -> Answer:
         shown = [c for c in self.columns if c not in HIDDEN_COLUMNS]
-        numeric = {c for i, c in enumerate(self.columns) if c in self.metrics
+        numeric = {c for i, c in enumerate(self.columns) if c in self.metrics or AT_PERIOD.match(c)
                    or any(isinstance(r[i], Decimal) for r in rows)
                    or (any(w in c.lower() for w in PERCENT_WORDS) and not any(w in c.lower() for w in TEXT_WORDS))}
         body, titles, row_ciks = [], [], []
@@ -228,6 +260,8 @@ class _Builder:
                 self._note_once("a Q4 figure is calculated as the full year minus the first 9 months "
                                 "(companies do not file Q4 on its own)")
 
+        for text in self._period_notes(rows, row_ciks):
+            self._note_once(text)
         if len(rows) > MAX_ROWS:
             self._note(f"showing the first {MAX_ROWS} of {len(rows)} rows")
         if truncated:
@@ -238,10 +272,35 @@ class _Builder:
             company = self._company(dict(zip(self.columns, rows[0]))) or self.short.get(row_ciks[0], "")
             answer.title = " | ".join(x for x in (company, titles[0]) if x)
             answer.lines = [f"{_label(c, self.metrics)}: {cell}" for c, cell in zip(shown, body[0])
-                            if c not in LABEL_COLUMNS]
+                            if c not in LABEL_COLUMNS and cell]
         else:
-            answer.table = [[_label(c, self.metrics) for c in shown]] + body
+            filled = [i for i in range(len(shown)) if any(row[i] for row in body)]  # drop empty columns
+            answer.table = [[_label(shown[i], self.metrics) for i in filled]] + [[row[i] for i in filled] for row in body]
         return answer
+
+    def _period_notes(self, rows: list[tuple], row_ciks: list[int | None]) -> list[str]:
+        """Say so when the figures are for another time than the one asked about (D048)."""
+        notes = []
+        ds = [dict(zip(self.columns, row)) for row in rows[:MAX_ROWS]]
+        ends = {d["period_end"] for d in ds if isinstance(d.get("period_end"), date)}
+        asked = CALENDAR_YEAR.search(self.question)
+        if asked and len(ds) == 1 and not ds[0].get("quarter") and ends and next(iter(ends)).month != 12:
+            notes.append(f"this is a fiscal year (the one ended {_day(next(iter(ends)))}), "
+                         f"not exactly calendar {asked.group(1)}: companies do not report calendar years")
+        if not ASKS_LATEST.search(self.question) or _years_in(self.question):
+            return notes
+        ciks = list(dict.fromkeys(c for c in row_ciks if c is not None))
+        for cik in ciks:
+            mine = [d for d, c in zip(ds, row_ciks) if c == cik]
+            newest_year, newest_end, filed, downloaded = self.lookup.newest(cik)
+            years = [d["fiscal_year"] for d in mine if isinstance(d.get("fiscal_year"), int)]
+            if years and newest_year and max(years) < newest_year:
+                notes.append(f"{self.short[cik]}: this is fiscal {max(years)}, not the latest year. Our data goes up to "
+                             f"fiscal {newest_year}, but may not have every figure this needs for later years")
+            if len(ciks) <= GAP_LIMIT and newest_end and downloaded and (downloaded - newest_end).days > OLD_REPORT_DAYS:
+                notes.append(f"{self.short[cik]}: our data stops at {_day(newest_end)} (filed {_day(filed)}); "
+                             "there may be newer reports that we do not have")
+        return notes
 
     def no_rows(self, sql: str) -> Answer:
         """An empty result: say which figures are missing, why, and the latest year we have."""
@@ -296,6 +355,15 @@ class _Builder:
     def _trace(self, column: str, value, d: dict, cik: int | None) -> Traced | None:
         if cik is None:  # without the company, a matching number could be a coincidence
             return None
+        if CALCULATED_COLUMN.search(column) and column not in self.metrics:
+            return None
+        at = AT_PERIOD.match(column)
+        if at and "fiscal_year" not in d:
+            period = f"Q{at['quarter']}" if at["quarter"] else "FY"
+            found = self.lookup.trace(Decimal(value), cik, int(at["year"]), period, None)
+            pick = _pick([t for t in found if t.metric == at["metric"]], column, None)
+            if pick:
+                return pick
         fy = d.get("fiscal_year") if isinstance(d.get("fiscal_year"), int) else None
         quarter = d.get("quarter")
         period = f"Q{quarter}" if isinstance(quarter, int) else None
@@ -309,6 +377,10 @@ class _Builder:
             found = self.lookup.trace(Decimal(value) * scale, cik, fy, period, end)
             if must_name:
                 found = [t for t in found if t.metric in column or t.metric == d.get("metric")]
+            if not self.reads_old_versions:  # then a match with an older version is a coincidence
+                found = [t for t in found if t.status == "used"]
+            if scale > 1 and not IN_MILLIONS.search(column):  # 39.6 days are not 39.6 billion dollars
+                found = [t for t in found if t.metric in column or t.metric == d.get("metric")]
             pick = _pick(found, column, d.get("metric"))
             if pick:
                 return Traced(**{**pick.__dict__, "scale": scale})
@@ -318,7 +390,7 @@ class _Builder:
         if t is None:  # calculated by the query
             self._note_once("numbers without a source mark are not stored figures: "
                             "the query calculated them from the figures shown")
-            return _format_calculated(column, Decimal(value), usd_row)
+            return _format_calculated(column, Decimal(value), usd_row, self.sql)
         refs = []
         for s in self.lookup.sources(t.value_id):
             if s not in self.sources:
@@ -335,6 +407,12 @@ class _Builder:
     def _missing(self, column: str, d: dict, cik: int | None) -> str:
         metric = column if column in self.metrics else d.get("metric")
         fy = d.get("fiscal_year")
+        at = AT_PERIOD.match(column)
+        if at and not at["quarter"]:
+            metric, fy = at["metric"], int(at["year"])
+        base = re.sub(r"_growth(_per_year)?$", "", column)
+        if base != column and d.get(f"{base}_change") is not None:  # both ends exist
+            return "not meaningful (a percentage needs a starting value above zero)"
         if cik is None or metric not in self.metrics or not isinstance(fy, int):
             return "not available"
         reason, evidence = self._reason(cik, metric, fy)
@@ -412,6 +490,8 @@ def _pick(found: list[Traced], column: str, metric_col) -> Traced | None:
 
     The latest version ('used') beats older copies of the same number, and a
     year-end balance (FY) beats the same balance stored as Q4."""
+    names = [t for t in found if t.metric in (column, metric_col) or t.metric in column]
+    found = names or found  # 618 million old shares are not 618 million dollars of goodwill (D048)
     used = [t for t in found if t.status == "used"] or found
     best: dict[tuple, Traced] = {}
     for t in used:
@@ -432,7 +512,50 @@ def _label(column: str, metrics: dict) -> str:
     bare = re.sub(r"_(usd_m|usd_bn|usd_b|usd|m|bn|b|pct|percent|pts)$", "", column)
     if bare in metrics:
         return metrics[bare][0]
-    return bare.replace("_", " ").strip().capitalize()
+    at = AT_PERIOD.match(column)
+    if at:
+        when = f"Q{at['quarter']} fiscal {at['year']}" if at["quarter"] else f"fiscal {at['year']}"
+        return f"{_label(at['metric'], metrics)}, {when}"
+    for m in sorted(metrics, key=len, reverse=True):  # "net_income_growth" -> "Net income growth"
+        if column.startswith(m + "_") and CALCULATED_COLUMN.search(column):
+            return f"{metrics[m][0]} {column[len(m) + 1:].replace('_pts', '').replace('_', ' ')}"
+    label = bare.replace("_", " ").strip().capitalize()
+    share = re.search(r"_(pct|percent)$", column)  # "change_usd" and "change_pct" side by side
+    return f"{label} %" if share and not any(w in bare for w in PERCENT_WORDS) else label
+
+
+def _definition(column: str, sql: str) -> str | None:
+    """What the query puts in a column: the text before its "AS name", back to the comma."""
+    m = re.search(rf"\bAS\s+{re.escape(column)}\b", sql, re.I)
+    if not m:
+        return None
+    depth, words = 0, list(re.finditer(r"[(),]|\b(?:SELECT|DISTINCT)\b", sql[:m.start()], re.I))
+    for w in reversed(words):
+        if w.group() == ")":
+            depth += 1
+        elif w.group() == "(" and depth:
+            depth -= 1
+        elif depth == 0:  # the opening bracket, comma or SELECT the definition starts after
+            return sql[w.end():m.start()].strip()
+    return sql[:m.start()].strip()
+
+
+def _basis(column: str, sql: str, steps: int = 3) -> str | None:
+    """Is a calculated percentage 0.1172 ("fraction") or 11.72 ("percent")? Its name does
+    not say: the same model writes both under "change_pct". Its definition does (D048)."""
+    text = _definition(column, re.sub(r"'[^']*'", "''", sql))
+    if text is None:
+        return None
+    if re.search(r"(?<![\d.])100(?:\.0*)?\s*\*|\*\s*100(?:\.0*)?(?![\d.])", text):
+        return "percent"
+    if re.search(r"/\s*(?![\d\s])", text):
+        return "fraction"
+    for name in re.findall(r"[a-z_][a-z0-9_]*", text, re.I) if steps else []:
+        if name.lower() != column.lower() and any(w in name.lower() for w in PERCENT_WORDS):
+            found = _basis(name, sql, steps - 1)
+            if found:
+                return found
+    return None
 
 
 def _format(x: Decimal, unit: str) -> str:
@@ -441,17 +564,34 @@ def _format(x: Decimal, unit: str) -> str:
     if unit == "USD/shares":  # split-adjusted values can have more than 2 decimals
         return f"${x:,.2f} per share" if x == round(x, 2) else f"${x:,.4f} per share"
     if unit == "shares":
+        if abs(x) >= 10**6 and x % 10**5 == 0:
+            m = x / 10**6
+            return f"{m:,.0f} million shares" if m == m.to_integral_value() else f"{m:,.1f} million shares"
         return f"{x:,.0f} shares"
     return _number(x)
 
 
-def _format_calculated(column: str, x: Decimal, usd_scale: int | None) -> str:
+def _format_calculated(column: str, x: Decimal, usd_scale: int | None, sql: str = "") -> str:
     """A number the query calculated: our guide asks for fractions, so margin-style
     names are shown as percentages; in a row whose stored figures are dollars, a
     large number (or one in a column named in dollars) is dollars at the same scale."""
     name = column.lower()
+    if any(w in name for w in (*PERCENT_WORDS, "relative_change")) and not re.search(r"_usd|_bps|_pts$", name):
+        basis = _basis(column, sql)
+        if basis:
+            x = x * 100 if basis == "fraction" else x
+            points = re.search(r"minus|diff|gap|distance", name) or \
+                "change" in name and re.search(r"margin|(tax|in|payout)_rate|return_on", name)
+            return f"{x:,.1f}" + (" points" if points else "%") if basis == "fraction" or points else f"{_number(x)}%"
+    if re.search(r"per_share\s*\*\s*\w|\w\s*\*\s*(?:\w+\.)?\w*per_share\b", _definition(column, sql) or "") \
+            and "/" not in _definition(column, sql):  # dollars per share x shares
+        return _money(x)
+    if name.endswith("_usd"):
+        return _money(x * (usd_scale or 1))
     if name.endswith(("_pct", "_percent", "_pts")):  # already in percent (or percentage points)
         return f"{_number(x)}{' points' if name.endswith('_pts') else '%'}"
+    if "change" in name and re.search(r"margin|(tax|in|payout)_rate|return_on", name) and abs(x) <= 1:
+        return f"{x * 100:,.1f} points"  # 6.8% to 10.9% is 4 percentage points, not 4%
     if any(w in name for w in PERCENT_WORDS) and abs(x) <= 10:
         return f"{x * 100:,.1f}%"
     if name.endswith(("_usd_bn", "_usd_b")):
@@ -460,6 +600,8 @@ def _format_calculated(column: str, x: Decimal, usd_scale: int | None) -> str:
         return f"{'-' if x < 0 else ''}${_number(abs(x))} million"
     if usd_scale and (abs(x) * usd_scale >= 10**6 or "usd" in name):
         return _money(x * usd_scale)
+    if abs(x) >= 10**6 and "share" not in name:  # we store only dollars and shares this large
+        return _money(x)
     return _number(x)
 
 

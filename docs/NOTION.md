@@ -19,7 +19,8 @@ It does not copy the repository's files.
 - It does not mirror local files one to one.
 
 The local `docs/` files are short working notes:
-`PROJECT.md`, `PROGRESS.md`, `ARCHITECTURE.md`, `DECISIONS.md`.
+`PROJECT.md`, `PROGRESS.md`, `HISTORY.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `AUDIT.md`,
+`QUESTIONS.md`, `GAPS.md`.
 Notion explains the same project in depth, in its own structure and words.
 
 ## What "Synchronized" Means

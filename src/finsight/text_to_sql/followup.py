@@ -29,13 +29,15 @@ SYSTEM = """You rewrite the latest question in a chat about public companies' fi
 Rules:
 - Keep the user's meaning. Fill in only what the earlier questions make clear: the company, the figure, the year or quarter.
 - Reuse the wording of the earlier question and change only what the latest question changes ("And 2023?" changes only the year).
+- A correction ("No, I meant operating profit") replaces the part of the earlier question it corrects.
 - A comparison keeps both sides: "Compare that with X" names the earlier company and X.
 - If the latest question already stands alone, repeat it unchanged.
 - Never add a company the user did not name in the chat.
 - Do not answer the question. Do not write SQL.
 - Reply with one line: the rewritten question."""
 
-_OPENER = re.compile(r"^\s*(and|but|what about|how about|same|also|then|now|ok|okay|compare|vs\.?|versus)\b", re.I)
+_OPENER = re.compile(r"^\s*(and|but|what about|how about|same|also|then|now|ok|okay|compare|vs\.?|versus|"
+    r"no|nope|not|wrong|actually|sorry|instead|i (mean|meant|wanted)|that'?s (not|wrong))\b", re.I)
 _POINTER = re.compile(r"\b(it|its|it's|they|them|their|that|those|same|previous|prior)\b", re.I)
 
 

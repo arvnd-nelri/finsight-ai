@@ -5,7 +5,7 @@ Local data for FinSight AI. Most of it is **not committed to Git**.
 | Folder | Contents | In Git? |
 | --- | --- | --- |
 | `raw/` | Untouched downloads from SEC EDGAR (JSON, filing text), kept as the source of truth | No |
-| `processed/` | Cleaned and normalized data, and local database files | No |
+| `processed/` | Not used so far: cleaned data goes straight into PostgreSQL | No |
 
 Everything in `raw/` and `processed/` must be reproducible by running the
 project's scripts, so it never needs to be committed.
@@ -29,9 +29,10 @@ and frames with `python scripts/check_catalog_coverage.py [--refresh]`
 (both need `SEC_USER_AGENT` in `~/.config/finsight-ai/sec.env`).
 
 Check the cleaned yearly data and its problem report (reads `raw/` only,
-writes nothing yet) with `python scripts/clean_annual_data.py <CIK> [--all]`;
+writes nothing) with `python scripts/clean_annual_data.py <CIK> [--all]`;
 quarterly data with `python scripts/clean_quarterly_data.py <CIK> [--year FY]`.
 Download the filed statements needed as scale evidence (only those the
 review asks for) with `python scripts/fetch_scale_evidence.py --downloaded`.
 Run the validation gate (must pass before loading) with
-`python scripts/validate_data.py --downloaded`.
+`python scripts/validate_data.py --downloaded`, then load with
+`python scripts/load_database.py --downloaded`.

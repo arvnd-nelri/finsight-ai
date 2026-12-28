@@ -24,6 +24,7 @@ def test_a_first_question_is_never_rewritten():
 
 def test_follow_up_signs():
     for q in ("And 2023?", "What about Microsoft?", "How did it change?", "Compare that with 2020",
+              "No, I meant Microsoft", "Actually Microsoft", "That's wrong, I want Microsoft",
               "What was the net income?"):  # the last one names no company
         assert needs_rewrite(q, [FIRST], COMPANIES), q
 

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from finsight.config import ConfigError, get_sec_user_agent
+from finsight.ingestion.raw import all_ciks
 from finsight.ingestion.sec import SecClient, download_company_facts
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
@@ -30,7 +31,7 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     with SecClient(user_agent) as client:
-        for cik in args.ciks:
+        for cik in [n for c in args.ciks for n in all_ciks(c)]:  # a later number of the company too (D049)
             path = download_company_facts(cik, client, RAW_DIR, force=args.force)
             size_mb = path.stat().st_size / 1_000_000
             print(f"{cik}: {path.relative_to(RAW_DIR.parent.parent)} ({size_mb:.1f} MB)")

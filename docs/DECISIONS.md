@@ -1393,3 +1393,439 @@ Trade-offs:
 - Live: Google 2015 answered ($74,989M, after the second look and one error
   fix); J&J dividends per share answered (10 years with sources, though it
   chose 2013-2022, not the latest 10 years).
+
+## D041 — The Model Fills In a Form; Code Checks It and Writes the SQL
+
+Date: December 27, 2026
+
+Decision:
+The app no longer asks the model for SQL first. The model fills in a form
+(companies, figures, task, period, years, quarters) as JSON. Code then
+(1) checks it against the question's own words: companies, years, quarter,
+"last N years" and named ratios in the question win over the form, and
+questions we never answer are refused by code; (2) writes the SQL from fixed
+lists of tickers, stored metrics and calculated ratios (`form_sql.py`);
+(3) says what it assumed ("profit" = net income, fiscal years, newest year
+available). A question that does not fit goes to the old path, where the
+model writes the SQL (D038, D040). The bake-off keeps the old path by
+default (`--design form` runs the new one), so the Gemini test is unchanged.
+
+Reason:
+Fixing free SQL one error at a time does not end. A smaller job for the model
+removes whole kinds of errors: crashed queries, wrong tables, wrong joins.
+Laptop model on the same 83 questions, first try, automatic grader:
+35 right -> 58 right (42% -> 70%); with missing-value answers checked by
+hand, 37 -> 62 (45% -> 75%). 28 fixed, 5 no longer right (2 of those only
+need a hand check and are fine). Must-refuse 7 of 7. Median 32 s -> 10 s.
+No crashed queries (5 before). Still under the 80% pass mark.
+
+Alternatives:
+A. Keep free SQL and wait for a stronger model: every model would still have
+   the open job, and the laptop fallback would stay at 45%.
+B. A form without free SQL behind it: simpler, but unusual questions would
+   have no answer at all.
+
+Trade-offs:
+- New kinds of questions need new code, not just a better prompt.
+- Tuned on new practice questions (`eval/practice.toml`: 16 of 18, then 18 of
+  18 on the half not looked at), written by the same assistant that wrote the
+  form. The 83 were not used for tuning, but their failures had been seen in
+  the Dec 27 experiment, so the score is not fully blind.
+- Known misses, left alone to keep the exam fair: "R&D as a share of revenue"
+  in a ranking lost the share; "did X ever change?" read as growth; "adjusted
+  for later splits" refused; EBITDA not a known figure. Many of the other
+  misses give the asked number but not an extra one in the key (for example
+  the value before a restatement), or use average instead of year-end
+  balances for days payable / days sales outstanding.
+- Gemini's form mode (`responseJsonSchema`) is written but not tested live.
+
+---
+
+## D042 — A Second Test Set Shaped Like Real Users' Questions
+
+Date: December 27, 2026
+
+Decision:
+Add 48 questions (`eval/real_questions.toml`, frozen answers in
+`eval/real_answer_key.json`) next to the first 83 + 7, which stay unchanged.
+24 are "open" (mistakes may be read and fixed), 24 are "locked" (the tools
+print only the total). Each half: 18 answerable, 6 that must be refused. The
+key holds only what was asked, and a "which companies..." question must
+return exactly the right companies.
+
+Reason:
+The first set is accurate (reference SQL, frozen, 17 expert answers) but not
+shaped like real use. Compared with outside sources:
+- 29,242 questions retail investors asked a chatbot in a brokerage app
+  (Blankespoor, Croom, Grant 2025): 47.5% explain or interpret, 27.8% screen
+  for companies, 8.6% assess a company, 3.6% look up a figure. 73.7% were
+  about market data, which we do not have; 4.6% about financial numbers.
+- Finance Agent Benchmark (Vals AI, 537 questions by bank and fund analysts):
+  19% number lookups, 15% calculations, 13% beat-or-miss against guidance.
+- AlphaSense's example questions: trends, comparisons, top-N lists, segments.
+The first set had no screen with a condition ("net margin above 20%"), no
+"how healthy is..." question, and one EBITDA calculation. It also mixes two
+things: of the form's 21 real misses on the 83, 12 give the asked figure and
+miss an extra one in the key (e.g. the value before a restatement), 4 use
+another definition of days payable or receivable, 1 uses restated instead of
+first-reported numbers, and 4 misread the question (Q19, Q32, Q53, FB-06741).
+Vals AI's newer benchmark separates these too: "dealbreaker" facts versus
+the rest.
+
+Alternatives:
+A. Change the first set's key: past scores would no longer be comparable.
+B. About 700 generated questions: many copies of the same few shapes; it would
+   not have shown the missing question kinds.
+
+Trade-offs:
+- The strict grader and the 80% bar on the 83 stay as agreed.
+- Same assistant wrote the questions, the form and the code, so "locked" means
+  not tuned on, not independent. Questions written by other people would be
+  better evidence.
+- Vague questions ("how healthy are Nike's margins?") accept any one relevant
+  figure, so they check that the answer is on topic, not that it is complete.
+- First result (laptop model with the form): 16 of 24 open, 14 of 24 locked.
+  Refusals 12 of 12, so on answerable questions it is 18 of 36: well below the
+  75% on the first set, as expected for question kinds the form was not built for.
+
+---
+
+## D043 — Code Reads Conditions From the Question
+
+Date: December 27, 2026
+
+Decision:
+"Which companies had a net margin above 20%?" now lists only the companies
+that pass. Code, not the model, reads the condition from the question's words
+(`conditions.py`): the comparison, the value with its unit, and the figure it
+is about. `form_sql.py` then filters the companies in SQL. The answer says how
+many of the 15 passed and which could not be checked. "Nobody passes" is an
+answer, not "no data". A condition code cannot read ("above average",
+"margins over 40%") is asked back instead of ignored.
+
+Reason:
+The form had no field for a condition, so it was lost although the model read
+the company, figure and year correctly. A number and a comparison word are
+plain text that code reads the same way every time, like years and company
+names (D041). The model's instructions do not change, so its other answers
+cannot change either: replaying its saved replies gave the same query for all
+90 questions of the first test set.
+
+Alternatives:
+A. A new field the model fills in: understands freer wording, but changes the
+   instructions for every question, and code would still have to check it.
+B. Let the model write the SQL for these questions: 42% right on the first
+   set, against 70% with the form.
+
+Trade-offs:
+- Only wordings the code knows work; "more than half of their profit" is
+  asked back. A stronger model could fill in conditions later (A).
+- Not supported: changes in percentage points, and mixing several kinds of
+  conditions over several years. These go to free SQL.
+- "Which years was Apple's revenue above $300 billion?" (one company) is not
+  filtered; the figures are shown.
+- Result (laptop model, form): real-user set 30 -> 36 of 48 (open 16 -> 19,
+  locked 14 -> 17), 6 fixed, 0 broken. The condition questions were written by
+  the same assistant as the code, so other people's wording may do worse.
+
+---
+
+## D044 — Any Model Can Be Switched Off or Swapped in One Step (extends D034)
+
+Date: December 27, 2026
+
+Decision:
+The user goes ahead with Claude Haiku 5.5, on the condition that the project
+never depends on it: they will stop paying after the project and pay again
+for a demo.
+1. Five one-word choices: laptop, claude (Haiku), sonnet (Claude Sonnet 5.6,
+   added later the same day; same key and credit), gemini, replay. One is picked with
+   `scripts/start.sh <name>`, in the page's sidebar, or with FINSIGHT_MODEL.
+2. A model that is off, deleted, without a key or out of credit gives a
+   message with the step that fixes it. The others keep working. Nothing
+   switches models silently.
+3. `scripts/check_setup.py` checks the database and all models for free;
+   `--test <name>` also asks one real question, which is the only way to see
+   whether a paid account has credit.
+4. `scripts/start.sh laptop` starts Ollama and loads the model again from
+   `~/finsight-models` if it was deleted from Ollama.
+5. Claude is called through Anthropic's official package, as an optional
+   install (`.[claude]`). The key lives in `~/.config/finsight-ai/claude.env`.
+
+Reason:
+The model only reads the question; the database, checks and answers are ours.
+A key was chosen over the browser sign-in because the sign-in runs out some
+weeks after login, while a key keeps working when credit is added again.
+
+Alternatives:
+A. Fall back to another model automatically: smoother, but the answer quality
+   would change without the user knowing.
+B. Call Claude over plain HTTPS like Gemini: no package, but we would have to
+   follow the API's changes ourselves.
+
+Trade-offs:
+- The key is always sent to api.anthropic.com, even if ANTHROPIC_BASE_URL is
+  set (other tools on this laptop set it).
+- Keep the 4.4 GB file in `~/finsight-models`. Without it, the laptop model
+  must be downloaded (15 GB) and converted again (D035).
+- Providers retire models. The Claude name is one line (`CLAUDE_DEFAULT`).
+- Verified with real calls on Dec 27 (Sonnet 5.6, 138 questions, $0.42). The
+  instructions are marked for Claude's 5-minute cache: about $0.002 a question
+  when several are asked in a row, about $0.016 for a single one.
+  No answers are saved for
+  replay yet, so that mode is empty until the recordings are made (task 3.5).
+- Which model is the default is still decided by the test scores (task 3.6).
+
+## D045 — Claude Sonnet Writes the SQL Itself; Weaker Models Keep the Form (changes D041)
+
+Date: December 27, 2026
+
+Decision:
+With Claude Sonnet 5.6, the model writes the SQL. The laptop AI, Haiku and
+Gemini still fill in the form (D041). The list is `SQL_WRITERS` in models.py.
+
+Reason:
+Same 138 questions, one run each, strict grader:
+
+| | Laptop AI, form | Sonnet, form | Sonnet, SQL |
+| --- | --- | --- | --- |
+| 83 number questions | 58 (70%) | 59 (71%) | **71 (86%)** |
+| 7 to refuse | 7 | 7 | 7 |
+| 48 real-user questions (open, locked) | 36 (19, 17) | 39 (19, 20) | **44 (23, 21)** |
+| Cost of the run | free | $0.42 | $0.69 |
+
+The form has fixed boxes, which helped the weak model (35 to 58 on the 83) and
+limits the strong one. This is the first run over the 80% pass mark. No test
+question is in the instructions, and nothing was changed to fit this result.
+
+Alternatives:
+A. Keep the form for every model: one path to look after, but 12 fewer right.
+B. Drop the form: the free laptop mode would fall back to 35 of 83.
+
+Trade-offs:
+- Two paths to maintain and test.
+- SQL written by a model can be wrong without looking wrong. The read-only
+  user, the time and row limits, the source check of every stored figure and
+  the notes stay as they are.
+- Sonnet shows many columns, so answers can be wide tables; they need a
+  readable summary.
+- One run each: scores can move by a few questions between runs.
+- Gemini and Haiku have not been compared both ways, so they keep the form.
+- Replay asks with the form, so recordings made with Sonnet need a change
+  there first (task 3.5).
+
+---
+
+## D046 — Claude Sonnet Sees the Whole Chat, So Users Can Correct It (changes D039)
+
+Date: December 28, 2026
+
+Decision:
+A model that writes the SQL itself (D045) gets the last 6 turns with each new
+message: what the user typed, its own query, and the answer the user saw
+(`conversation.py`). In one reply it says how it reads the message as a full
+question, then writes the query. If it cannot tell what is meant, it asks one
+short question back. The answer shows how the message was read.
+- A first question is sent exactly as before, so the D045 scores hold for it.
+- Code checks the two lines the model writes for the user: a figure that is
+  not already in the chat is not shown.
+- Weaker models keep the separate rewriting step (D039), which now also
+  notices "no, ...", "actually ...", "I meant ...".
+
+Reason:
+The user's point: in real life people say "no, that's not what I am expecting"
+in their own words. D039 sent only the earlier questions, so the model could
+not know what the user was unhappy with. D039 had rejected sending the history
+because the weak laptop model needed one simple question at a time.
+
+Alternatives:
+A. Keep rewriting and add the answers to it: two calls, and the model that
+   writes the SQL still does not see what it got wrong.
+B. Send the chat as separate user and assistant messages: natural, but every
+   model class would need its own version; one text works for any model.
+
+Trade-offs:
+- Later turns cost more: 26 follow-up messages in 17 test chats cost $0.29 with
+  their first questions (about 0.7 cents a message).
+- Checked by reading 17 chats, not by an independent test: all 26 were read
+  sensibly; 3 got a question back ("no that's wrong", twice; "same thing for
+  2021" after two different figures). The pretend users should test this.
+- A first question that names no company is refused with a request to name one,
+  or answered for all 15 companies; it is not asked back in the new way.
+- `scripts/ask.py --after` still uses the rewriting step.
+
+---
+
+## D047 — A Short Answer on Top, Written by the AI and Checked by Code (changes D037)
+
+Date: December 28, 2026
+
+Decision:
+When an answer has several figures, Claude Sonnet reads the finished answer and
+writes one to three plain sentences that go on top (`summary.py`). The figures
+are folded below; the sources stay visible.
+- The AI may only copy numbers, never round or calculate.
+- Code checks every number before it is shown: it is in the answer, with the
+  same unit and sign; it belongs to the company named before it and to a year
+  the sentence names; "fell" is not said of a rise. The number then gets the
+  source mark of its cell.
+- A failed text is sent back once with the reason. If it fails again, the user
+  sees only the figures, as before. A model problem never loses the answer.
+- One figure, a refusal or a question back gets no short answer. Models that
+  use the form (laptop AI, Haiku, Gemini) are not asked.
+
+Reason:
+D037 let only code write answers, so that no number could be invented. But
+Sonnet picks many columns ("How is Walmart doing on debt?": about 20), and the
+user had to search for the answer. Copy-and-check keeps the promise of D037.
+
+Alternatives:
+A. Sentences from code templates: no extra call, but no template fits "is it
+   doing well?".
+B. Ask for fewer columns in the SQL: changes the instructions that scored 71
+   of 83, and the detail is useful to some users.
+C. Show the AI's text without a check: simplest, but one invented number breaks
+   the core promise.
+
+Trade-offs:
+- One more call for these answers: 1-5 s and about 0.4 cents.
+- Not checked: which figure a number is (revenue or profit), and words without
+  a number ("strong", "manageable").
+- Result: 18 of the open real-user questions, second round: all 18 shown, read
+  through by us. First round: 4 not shown, 3 because the check misread a comma
+  and 1 because our answer showed percentage points as "%"; both fixed.
+  43 of 43 errors put in on purpose were caught (changed digits and units,
+  swapped companies, a wrong direction).
+
+---
+
+## D048 — Pretend Users Find Mistakes; the Query, Not the Name, Decides the Unit (adds to D037, D047)
+
+Date: December 28, 2026
+
+Decision:
+Four AI helpers that had not seen the code each played a user (a beginner, a
+finance student, an analyst, a messy typer). They wrote 68 chats (115
+messages), FinSight answered with Sonnet, and each judged the answers. We
+checked the figures with separate queries and fixed causes, not single answers:
+- Percentages: code reads how the query calculated a column. `a / b` is a
+  fraction (0.1172 -> 11.7%); `100 * a / b` is already a percentage. Before,
+  the name decided, and the AI uses `change_pct` for both.
+- A calculated number only gets a stored figure's unit and source if the
+  column is about that figure, or is in millions or billions by name. An older
+  version of a figure only counts if the query reads older versions.
+- Time: a note when "last year" gets an older year, when a calendar year gets a
+  fiscal year, and when a company's newest report in our data is old.
+- "Why": the short answer must say first that the figures cannot show why;
+  code checks that it does.
+- The table opens by itself when the user asks for a table, a list or a trend.
+
+Reason:
+Our own tests compare the query's numbers, not the text the user reads, so
+they could not see a right number with a wrong unit.
+
+Alternatives:
+A. Tell the AI in the instructions to always return fractions: changes the
+   instructions that scored 71 of 83, and it can still forget.
+B. Real users first: best, but we have none yet.
+
+Trade-offs:
+- The judges are AI models and can be wrong: one called Costco's correct 16-week
+  quarters a mistake. Their word is a hint; the database decides.
+- Reading the query's text covers the usual forms, not every possible one.
+- Result of the first round: 28 good, 31 ok but annoying, 9 bad. All figures we
+  recalculated (about 30) were right; the mistakes were in units and wording.
+  While fixing, two false units were found in the 83 reference answers: IBM's
+  39.6 days shown as "$39,600 million" and Oracle's 29% margin as "$29 million",
+  both with a source link.
+- The chats were not judged a second time. 13 of the affected answers were
+  written again from the saved queries and read by us; all 13 were sensible.
+- Cost: $1.57 of Claude credit, plus the helpers on the Claude plan.
+
+---
+
+## D049 — One Company, Two SEC Numbers: Join the Files When Reading (adds to D024)
+
+Date: December 28, 2026
+
+Decision:
+A company in `companies.toml` can list `later_ciks`: SEC numbers it files under
+after moving to a new parent company. `ingestion/raw.py` joins the files when
+they are read; the files on disk stay as the SEC sent them.
+- The company keeps its first number (Exxon Mobil: 34088, later 2115436).
+- Each report remembers who filed it, so its source link works.
+- If the later file is missing, the scripts stop with a clear message.
+
+Reason:
+Exxon Mobil moved under ExxonMobil Holdings Corporation on July 1, 2026
+(8-K12B). Its new reports are in the new number's file only, so our Exxon data
+stopped at March 31, 2026, without any error. A pretend user noticed it (D048).
+
+Alternatives:
+A. Two companies in the database: every Exxon question would need both, and a
+   year of quarters would be split.
+B. Edit the downloaded file by hand: breaks "raw data is never changed", and
+   the next download would undo it.
+
+Trade-offs:
+- The new number is added by hand. Nothing yet warns when a company simply
+  stops filing, except the note in the answer (D048).
+- Result: Q2 and Q3 2026 added, 54 figures. 49 are printed in the 10-Qs as we
+  store them; the other 5 (cash flows) follow from the printed year-to-date
+  totals. No earlier Exxon figure changed. 34 of them are now golden values.
+
+---
+
+## D050 — Claude Sonnet Is the Default Model (closes task 3.6; applies D044, D045)
+
+Date: December 28, 2026
+
+Decision:
+Everything starts with Claude Sonnet 5.6 unless told otherwise: the page,
+`scripts/ask.py` and the setup check. One line sets it, `DEFAULT_CHOICE` in
+`models.py`. The page always starts on the chosen model, ready or not; it no
+longer moves to another one that works.
+
+Reason:
+It is the only model tested that passed the 80% mark: 71 and 72 of 83 in two
+runs. The laptop AI has 58. The user chose it after seeing both scores and costs.
+The old page moved to the first model that worked, which could be a paid one
+when the free laptop AI was off.
+
+Alternatives:
+A. Laptop AI as the default: free, but 58 of 83 and slower (10-40 s).
+B. Claude Haiku: about 20 times cheaper per token, but its score is not measured.
+
+Trade-offs:
+- About 1 to 2 cents a question, and it needs a key with credit. Without them
+  the page says what to do; `scripts/start.sh laptop` starts the free model.
+
+---
+
+## D051 — Demo Mode: Save the AI's Replies, Ask the Database Live (completes D034, D044)
+
+Date: December 28, 2026
+
+Decision:
+`scripts/record_demo.py` asks 11 demo questions (9 chats, two with a follow-up) and saves
+the AI's replies in `demo/replay.json`, under what the user typed. In demo mode
+(`scripts/start.sh replay`) the replies come from that file; the SQL still runs
+on the database, and code still checks the short answer against the figures.
+The page offers the saved questions as buttons, with the follow-ups.
+
+Reason:
+The user will stop paying after the project and wants to show it in interviews
+with little setup. The old version looked replies up by the exact text sent to
+the AI; that text changes with the data, and it did not cover Sonnet's
+follow-ups and short answers (D046, D047).
+
+Alternatives:
+A. Save the finished answers: needs no database either, but shows a picture of
+   the project, not the project.
+B. Keep the exact text as the key: breaks after every data refresh.
+
+Trade-offs:
+- Only the saved questions work, and PostgreSQL must run. An unsaved question
+  gets a clear message.
+- If a figure changes, its old short answer is not shown, only the live
+  figures. `record_demo.py --check` finds this for free.

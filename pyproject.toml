@@ -18,6 +18,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Only for the Claude model (D044); everything else works without it.
+claude = ["anthropic>=2.25"]
 # Tools for development only. Install with: pip install -e ".[dev]"
 dev = ["pytest>=8"]
 

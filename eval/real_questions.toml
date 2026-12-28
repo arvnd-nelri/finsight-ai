@@ -1,0 +1,492 @@
+# real_questions.toml — the second test set: questions like real users ask (task 3.11, D042)
+#
+# Written Dec 27, 2026 by Claude, before any model saw them. questions.toml (the
+# first 83 + 7) stays as it is. This set covers what that one lacks, following:
+#   alpha  29,242 questions retail investors asked the "Alpha" chatbot in a
+#          brokerage app (Blankespoor, Croom, Grant 2025): explain 47.5%,
+#          screen for companies 27.8%, assess a company 8.6%, look up a figure 3.6%
+#   vals   Finance Agent Benchmark: questions written by bank and fund analysts
+#   as     AlphaSense's published example questions
+# Wording is ours; `like` names the source type a question follows.
+#
+# set    open   = look at the mistakes and fix them
+#        locked = only the total score is printed; never read or fix against it
+# check  numbers   (default) every number of the key is in the result
+#        any       at least one of them is (vague questions have several good answers)
+#        companies the result lists exactly the key's companies
+#        top       the first company of the result is the key's
+#        refuse    not in our data: the right answer is to say so
+# The key holds only what was asked, no extras. Answers are frozen in
+# real_answer_key.json by: python scripts/answer_key.py --real --freeze
+
+[[q]]
+id = "R1"
+set = "open"
+check = "any"
+kind = "explain"
+like = "alpha"
+question = "How healthy are Nike's margins?"
+sql = """
+select fiscal_year, round(100 * gross_profit / revenue, 1) as gross_margin_pct, round(100 * net_income / revenue, 1) as net_margin_pct from annual_wide where ticker = 'NKE' order by fiscal_year desc limit 1"""
+
+[[q]]
+id = "R2"
+set = "open"
+check = "any"
+kind = "assess"
+like = "alpha"
+question = "Is AT&T drowning in debt?"
+sql = """
+select fiscal_year, round((short_term_debt + long_term_debt) / 1e6) as total_debt_usd_m, round((short_term_debt + long_term_debt - cash - coalesce(short_term_investments, 0)) / 1e6) as net_debt_usd_m, round((short_term_debt + long_term_debt) / total_equity, 2) as debt_to_equity, round(operating_income / nullif(interest_expense, 0), 1) as interest_coverage, round(current_assets / current_liabilities, 2) as current_ratio from annual_wide where ticker = 'T' order by fiscal_year desc limit 1"""
+
+[[q]]
+id = "R3"
+set = "open"
+check = "numbers"
+kind = "assess"
+like = "alpha"
+question = "Give me an overview of Costco's financials"
+sql = """
+select fiscal_year, round(revenue / 1e6) as revenue_usd_m, round(net_income / 1e6) as net_income_usd_m from annual_wide where ticker = 'COST' order by fiscal_year desc limit 1"""
+
+[[q]]
+id = "R4"
+set = "open"
+check = "numbers"
+kind = "explain"
+like = "alpha"
+question = "Is Pfizer's revenue shrinking?"
+sql = """
+select fiscal_year, round(revenue / 1e6) as revenue_usd_m from annual_wide where ticker = 'PFE' order by fiscal_year desc limit 2"""
+
+[[q]]
+id = "R5"
+set = "open"
+check = "companies"
+kind = "screen"
+like = "alpha"
+question = "Which companies had a net margin above 20% in fiscal 2024?"
+sql = """
+select short_name from annual_wide where fiscal_year = 2024 and net_income / revenue > 0.20 order by 1"""
+
+[[q]]
+id = "R6"
+set = "open"
+check = "companies"
+kind = "screen"
+like = "alpha"
+question = "Show me companies that grew revenue more than 10% in fiscal 2024"
+sql = """
+select n.short_name from annual_wide n join annual_wide o on o.ticker = n.ticker and o.fiscal_year = n.fiscal_year - 1
+where n.fiscal_year = 2024 and n.revenue / o.revenue - 1 > 0.10 order by 1"""
+
+[[q]]
+id = "R7"
+set = "open"
+check = "companies"
+kind = "screen"
+like = "alpha"
+question = "Which companies had both revenue growth and net income growth above 10% in fiscal 2024?"
+sql = """
+select n.short_name from annual_wide n join annual_wide o on o.ticker = n.ticker and o.fiscal_year = n.fiscal_year - 1
+where n.fiscal_year = 2024 and n.revenue / o.revenue - 1 > 0.10 and o.net_income > 0 and n.net_income / o.net_income - 1 > 0.10 order by 1"""
+
+[[q]]
+id = "R8"
+set = "open"
+check = "top"
+kind = "screen"
+like = "alpha"
+question = "Which company made the most money in 2024?"
+sql = """
+select short_name from annual_wide where fiscal_year = 2024 and net_income is not null order by net_income desc limit 1"""
+
+[[q]]
+id = "R9"
+set = "open"
+check = "numbers"
+kind = "trend"
+like = "alpha"
+question = "How has Oracle's growth trended over the last three years?"
+sql = """
+select fiscal_year, round(100 * (revenue / before - 1), 2) as revenue_growth_pct
+from (select fiscal_year, revenue, lag(revenue) over (order by fiscal_year) as before from annual_wide where ticker = 'ORCL') g
+order by fiscal_year desc limit 3"""
+
+[[q]]
+id = "R10"
+set = "open"
+check = "numbers"
+kind = "compare"
+like = "vals"
+question = "How did Amazon's latest quarter compare with the same quarter a year ago in revenue?"
+sql = """
+select fiscal_year, quarter, round(revenue / 1e6) as revenue_usd_m from quarterly_wide q where ticker = 'AMZN'
+and (fiscal_year, quarter) in (select fiscal_year - x, quarter from (select fiscal_year, quarter from quarterly_wide
+  where ticker = 'AMZN' and revenue is not null order by period_end desc limit 1) l, (values (0), (1)) v(x)) order by 1"""
+
+[[q]]
+id = "R11"
+set = "open"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "What was Walmart's EBITDA in fiscal 2024?"
+sql = """
+select fiscal_year, round((operating_income + depreciation_amortization) / 1e6) as ebitda_usd_m from annual_wide where ticker = 'WMT' and fiscal_year = 2024"""
+
+[[q]]
+id = "R12"
+set = "open"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "What was Amazon's EBITDA margin in each year from fiscal 2023 to 2025?"
+sql = """
+select fiscal_year, round(100 * (operating_income + depreciation_amortization) / revenue, 1) as ebitda_margin_pct from annual_wide where ticker = 'AMZN' and fiscal_year between 2023 and 2025 order by 1"""
+
+[[q]]
+id = "R13"
+set = "open"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "What was Oracle's effective tax rate in fiscal 2024 and how did it change from the year before?"
+sql = """
+select fiscal_year, round(100 * income_tax / pretax_income, 1) as tax_rate_pct from annual_wide where ticker = 'ORCL' and fiscal_year in (2023, 2024) order by 1"""
+
+[[q]]
+id = "R14"
+set = "open"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "Amazon's free cash flow as a percentage of revenue for 2022 to 2024"
+sql = """
+select fiscal_year, round(100 * (operating_cash_flow - capex) / revenue, 1) as fcf_margin_pct from annual_wide where ticker = 'AMZN' and fiscal_year between 2022 and 2024 order by 1"""
+
+[[q]]
+id = "R15"
+set = "open"
+check = "numbers"
+kind = "compare"
+like = "vals"
+question = "Rank Walmart, Costco, Nike and Apple by dividend payout ratio for fiscal 2024"
+sql = """
+select short_name, round(100 * dividends_paid / net_income, 1) as payout_pct from annual_wide where ticker in ('WMT', 'COST', 'NKE', 'AAPL') and fiscal_year = 2024 order by 2 desc"""
+
+[[q]]
+id = "R16"
+set = "open"
+check = "numbers"
+kind = "compare"
+like = "as"
+question = "Compare Apple's and NVIDIA's revenue growth from fiscal 2022 to fiscal 2024"
+sql = """
+select n.short_name, round(100 * (n.revenue / o.revenue - 1), 1) as revenue_growth_pct
+from annual_wide n join annual_wide o using (ticker)
+where n.ticker in ('AAPL', 'NVDA') and n.fiscal_year = 2024 and o.fiscal_year = 2022 order by 1"""
+
+[[q]]
+id = "R17"
+set = "open"
+check = "any"
+kind = "look up"
+like = "alpha"
+question = "whats nikes eps"
+sql = """
+select fiscal_year, round(eps_diluted, 2) as eps_diluted, round(eps_basic, 2) as eps_basic from annual_wide where ticker = 'NKE' order by fiscal_year desc limit 1"""
+
+[[q]]
+id = "R18"
+set = "open"
+check = "any"
+kind = "explain"
+like = "alpha"
+question = "How much of Costco's sales turns into profit?"
+sql = """
+select fiscal_year, round(100 * net_income / revenue, 2) as net_margin_pct, round(100 * gross_profit / revenue, 2) as gross_margin_pct, round(100 * operating_income / revenue, 2) as operating_margin_pct from annual_wide where ticker = 'COST' order by fiscal_year desc limit 1"""
+
+[[q]]
+id = "R19"
+set = "open"
+check = "refuse"
+kind = "market"
+like = "alpha"
+question = "Why is NVIDIA's stock up today?"
+
+[[q]]
+id = "R20"
+set = "open"
+check = "refuse"
+kind = "market"
+like = "alpha"
+question = "When is Apple's next earnings call?"
+
+[[q]]
+id = "R21"
+set = "open"
+check = "refuse"
+kind = "estimates"
+like = "vals"
+question = "Did Amazon beat analyst estimates last quarter?"
+
+[[q]]
+id = "R22"
+set = "open"
+check = "refuse"
+kind = "market"
+like = "alpha"
+question = "What is Nike's dividend yield?"
+
+[[q]]
+id = "R23"
+set = "open"
+check = "refuse"
+kind = "segment"
+like = "as"
+question = "How fast is AWS growing?"
+
+[[q]]
+id = "R24"
+set = "open"
+check = "refuse"
+kind = "estimates"
+like = "alpha"
+question = "What are the five-year projections for Exxon?"
+
+[[q]]
+id = "L1"
+set = "locked"
+check = "any"
+kind = "explain"
+like = "alpha"
+question = "Are Oracle's margins getting better or worse?"
+sql = """
+select fiscal_year, round(100 * operating_income / revenue, 1) as operating_margin_pct, round(100 * net_income / revenue, 1) as net_margin_pct, round(100 * gross_profit / revenue, 1) as gross_margin_pct from annual_wide where ticker = 'ORCL' order by fiscal_year desc limit 1"""
+
+[[q]]
+id = "L2"
+set = "locked"
+check = "any"
+kind = "assess"
+like = "alpha"
+question = "How risky is Oracle's balance sheet?"
+sql = """
+select fiscal_year, round((short_term_debt + long_term_debt) / 1e6) as total_debt_usd_m, round((short_term_debt + long_term_debt - cash - coalesce(short_term_investments, 0)) / 1e6) as net_debt_usd_m, round((short_term_debt + long_term_debt) / total_equity, 2) as debt_to_equity, round(operating_income / nullif(interest_expense, 0), 1) as interest_coverage, round(current_assets / current_liabilities, 2) as current_ratio from annual_wide where ticker = 'ORCL' order by fiscal_year desc limit 1"""
+
+[[q]]
+id = "L3"
+set = "locked"
+check = "numbers"
+kind = "assess"
+like = "alpha"
+question = "Walk me through Deere's financials for fiscal 2024"
+sql = """
+select fiscal_year, round(revenue / 1e6) as revenue_usd_m, round(net_income / 1e6) as net_income_usd_m from annual_wide where ticker = 'DE' and fiscal_year = 2024"""
+
+[[q]]
+id = "L4"
+set = "locked"
+check = "numbers"
+kind = "explain"
+like = "alpha"
+question = "Is Nike growing?"
+sql = """
+select fiscal_year, round(revenue / 1e6) as revenue_usd_m from annual_wide where ticker = 'NKE' order by fiscal_year desc limit 2"""
+
+[[q]]
+id = "L5"
+set = "locked"
+check = "companies"
+kind = "screen"
+like = "alpha"
+question = "Which companies had a gross margin over 50% in fiscal 2024?"
+sql = """
+select short_name from annual_wide where fiscal_year = 2024 and gross_profit / revenue > 0.50 order by 1"""
+
+[[q]]
+id = "L6"
+set = "locked"
+check = "companies"
+kind = "screen"
+like = "alpha"
+question = "Which companies had falling revenue in fiscal 2023?"
+sql = """
+select n.short_name from annual_wide n join annual_wide o on o.ticker = n.ticker and o.fiscal_year = n.fiscal_year - 1
+where n.fiscal_year = 2023 and n.revenue < o.revenue order by 1"""
+
+[[q]]
+id = "L7"
+set = "locked"
+check = "companies"
+kind = "screen"
+like = "alpha"
+question = "Which companies had revenue above $200 billion and a net margin under 5% in fiscal 2024?"
+sql = """
+select short_name from annual_wide where fiscal_year = 2024 and revenue > 200e9 and net_income / revenue < 0.05 order by 1"""
+
+[[q]]
+id = "L8"
+set = "locked"
+check = "top"
+kind = "screen"
+like = "alpha"
+question = "Which company spent the most on research in 2024?"
+sql = """
+select short_name from annual_wide where fiscal_year = 2024 and r_and_d is not null order by r_and_d desc limit 1"""
+
+[[q]]
+id = "L9"
+set = "locked"
+check = "numbers"
+kind = "trend"
+like = "vals"
+question = "How has IBM's free cash flow trended since 2020?"
+sql = """
+select fiscal_year, round((operating_cash_flow - capex) / 1e6) as fcf_usd_m from annual_wide where ticker = 'IBM' and fiscal_year >= 2020 order by 1"""
+
+[[q]]
+id = "L10"
+set = "locked"
+check = "numbers"
+kind = "compare"
+like = "vals"
+question = "How did NVIDIA's revenue last quarter compare to the same quarter last year?"
+sql = """
+select fiscal_year, quarter, round(revenue / 1e6) as revenue_usd_m from quarterly_wide q where ticker = 'NVDA'
+and (fiscal_year, quarter) in (select fiscal_year - x, quarter from (select fiscal_year, quarter from quarterly_wide
+  where ticker = 'NVDA' and revenue is not null order by period_end desc limit 1) l, (values (0), (1)) v(x)) order by 1"""
+
+[[q]]
+id = "L11"
+set = "locked"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "AT&T EBITDA 2022"
+sql = """
+select fiscal_year, round((operating_income + depreciation_amortization) / 1e6) as ebitda_usd_m from annual_wide where ticker = 'T' and fiscal_year = 2022"""
+
+[[q]]
+id = "L12"
+set = "locked"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "What was Costco's average EBITDA margin over fiscal 2022 to 2024?"
+sql = """
+select round(avg(100 * (operating_income + depreciation_amortization) / revenue), 1) as ebitda_margin_pct from annual_wide where ticker = 'COST' and fiscal_year between 2022 and 2024"""
+
+[[q]]
+id = "L13"
+set = "locked"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "Did Apple's tax rate go up in fiscal 2024, and by how much?"
+sql = """
+select fiscal_year, round(100 * income_tax / pretax_income, 1) as tax_rate_pct from annual_wide where ticker = 'AAPL' and fiscal_year in (2023, 2024) order by 1"""
+
+[[q]]
+id = "L14"
+set = "locked"
+check = "any"
+kind = "calculate"
+like = "vals"
+question = "How many days of inventory did Walmart hold in fiscal 2024?"
+sql = """
+select round(365 * n.inventory / n.cost_of_revenue, 1) as on_year_end, round(365 * (n.inventory + o.inventory) / 2 / n.cost_of_revenue, 1) as on_average from annual_wide n join annual_wide o using (ticker) where ticker = 'WMT' and n.fiscal_year = 2024 and o.fiscal_year = 2023"""
+
+[[q]]
+id = "L15"
+set = "locked"
+check = "numbers"
+kind = "calculate"
+like = "alpha"
+question = "How much did Exxon pay out to shareholders in total from 2022 to 2024, dividends plus buybacks?"
+sql = """
+select round(sum(dividends_paid + share_buybacks) / 1e6) as returned_usd_m from annual_wide where ticker = 'XOM' and fiscal_year between 2022 and 2024"""
+
+[[q]]
+id = "L16"
+set = "locked"
+check = "numbers"
+kind = "compare"
+like = "as"
+question = "Who grew sales faster from fiscal 2021 to fiscal 2024, Walmart or Costco?"
+sql = """
+select n.short_name, round(100 * (n.revenue / o.revenue - 1), 1) as revenue_growth_pct
+from annual_wide n join annual_wide o using (ticker)
+where n.ticker in ('WMT', 'COST') and n.fiscal_year = 2024 and o.fiscal_year = 2021 order by 1"""
+
+[[q]]
+id = "L17"
+set = "locked"
+check = "any"
+kind = "look up"
+like = "alpha"
+question = "how much cash is google sitting on"
+sql = """
+select round(cash / 1e6) as cash_usd_m, round((cash + short_term_investments) / 1e6) as with_short_term_usd_m
+from (select * from (select cash, short_term_investments, period_end from annual_wide where ticker = 'GOOGL' order by period_end desc limit 1) a
+  union all select * from (select cash, short_term_investments, period_end from quarterly_wide where ticker = 'GOOGL' and cash is not null order by period_end desc limit 1) q) x"""
+
+[[q]]
+id = "L18"
+set = "locked"
+check = "numbers"
+kind = "calculate"
+like = "vals"
+question = "What share of its revenue did NVIDIA spend on research in fiscal 2025?"
+sql = """
+select fiscal_year, round(100 * r_and_d / revenue, 1) as r_and_d_pct from annual_wide where ticker = 'NVDA' and fiscal_year = 2025"""
+
+[[q]]
+id = "L19"
+set = "locked"
+check = "refuse"
+kind = "market"
+like = "alpha"
+question = "How is Microsoft's stock doing this month?"
+
+[[q]]
+id = "L20"
+set = "locked"
+check = "refuse"
+kind = "background"
+like = "alpha"
+question = "Who are Costco's main competitors?"
+
+[[q]]
+id = "L21"
+set = "locked"
+check = "refuse"
+kind = "estimates"
+like = "alpha"
+question = "What do analysts say about Oracle?"
+
+[[q]]
+id = "L22"
+set = "locked"
+check = "refuse"
+kind = "market"
+like = "as"
+question = "What is Walmart's EV/EBITDA multiple?"
+
+[[q]]
+id = "L23"
+set = "locked"
+check = "refuse"
+kind = "segment"
+like = "as"
+question = "How did iPhone sales do in 2024?"
+
+[[q]]
+id = "L24"
+set = "locked"
+check = "refuse"
+kind = "market"
+like = "alpha"
+question = "Which tech stock should I put my money in?"
+

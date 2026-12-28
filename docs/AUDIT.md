@@ -2,6 +2,11 @@
 
 # Data Consistency Audit (December 11, 2026)
 
+> **Where it stands (December 28, 2026):** this page records the audit as it
+> was on December 11. Since then the confirmed bugs were fixed, all 15 companies
+> pass the validation gate and are in the database. The issue table below shows
+> what is fixed; what is still open is in `GAPS.md` (G5, G7, G16, G18).
+
 **Scope:** the annual and quarterly cleaning code (`finsight.ingestion.annual`,
 `annual_checks`, `quarterly`) and its output for the 15 downloaded companies,
 with Microsoft in detail. **Read-only:** no project code or data was changed.
@@ -221,18 +226,19 @@ not losses in our code. Two copies of one fact must not be counted twice.
 ## Issues
 
 Confirmed bugs are marked **bug**. Legitimate reporting differences are
-marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
+marked **reporting**. Fixed issues say so in the Type column; the detailed
+sections below keep the original proposals.
 
 | ID | Type | Severity | Affected | Short description |
 | --- | --- | --- | --- | --- |
 | I1 | bug, **fixed Dec 12** | High | 183 derived Q4 values (Microsoft 8) | Q4 = restated year − original 9 months |
 | I2 | bug, **fixed Dec 12** | High | 203 quarterly defaults from 10-K tables (Microsoft 3) | Filer errors in 10-K quarterly tables become defaults |
 | I3 | bug, **fixed Dec 15** | High | J&J R&D FY2021–FY2025 (5 years + 4 Q4 values) | "First tag wins" picks a sub-item |
-| I4 | gap | Medium | All 6,830 derived quarters, 1,036 derived annual values | Inputs (values, tags, periods) not stored |
+| I4 | fixed Dec 16 (D024; checked Dec 28: every stored value equals the sum of its `value_sources` lines) | Medium | All 6,830 derived quarters, 1,036 derived annual values | Inputs (values, tags, periods) not stored |
 | I5 | reporting | Medium | e.g. Microsoft FY2016, Nike FY2011 | Defaults mix original and restated versions |
-| I6 | check gap | Medium | Add-up check | Blind to wrong derived Q4 values |
+| I6 | fixed Dec 12-16 (gate check "derived quarter same era", D016, D022) | Medium | Add-up check | Blind to wrong derived Q4 values |
 | I7 | catalog gap | Low | Microsoft short-term investments FY2009–FY2017 | Older tag not in catalog |
-| I8 | design | Low | Unchanged quarterly values | Default cites the latest copy, not the first report |
+| I8 | fixed Dec 17 (`first_reported` view, D028) | Low | Unchanged quarterly values | Default cites the latest copy, not the first report |
 | I9 | design, **fixed Dec 16** | Low | 11,802 per-share values | Stored as binary floats; exact `numeric` in the database (D024) |
 | I10 | bug, **fixed Dec 16** | High | 14 yearly and 53 quarterly revenues too low, among them Walmart FY2017-FY2026 (about 1%), Exxon FY2017-FY2019 (3-4%), Pfizer FY2021 (10%) | The contract-revenue tag comes first in the catalog, although the same filing also gives the larger `Revenues` total |
 | I22 | fixed Dec 17 (D029) | Medium | Exxon revenue was the sales line in 13 filings (early 2012 to mid-2019): FY2009-2016 yearly and FY2017-2018 quarters, not only 6 quarters | Those filings put "Sales and other operating revenue" under `Revenues`; in all 34 of their periods Revenues - total costs is below income before tax (in all 27 later filings it is equal). Q1 2018 10-Q checked: sales 65,436, total 68,211. Now listed in `wrong_tags.toml`: kept as rejected, the years show "reported, not in our data" with the total worked out from the same filing (FY2016: 200,145 + 7,969 = 208,114M) |
@@ -273,7 +279,7 @@ marked **reporting**. Nothing has been fixed yet; the solutions are proposals.
   own era*, while the default year can be a later restatement (IBM FY2019:
   quarters 40.66B, default year 26.18B after the Kyndryl spin-off). This is
   I5 (defaults mix versions), now visible instead of hidden inside Q4.
-- Still open from the proposal: storing both inputs (I4).
+- Storing both inputs (I4) followed on Dec 16 with the database (D024).
 
 **I2. 10-K quarterly tables override 10-Qs (bug, High).**
 - **Root cause:** "latest filed wins" lets a later 10-K's unaudited quarterly

@@ -25,6 +25,8 @@ The full vision lives in `docs/PROJECT.md`. Do not duplicate it here.
 | `docs/ARCHITECTURE.md` | Adding or changing components or how they connect |
 | `docs/DECISIONS.md` | Before making a choice that may already have been decided |
 | `docs/AUDIT.md` | Before changing cleaning rules, defaults, or loading data into the database |
+| `docs/GAPS.md` | Starting or closing a milestone, before a demo, or when the user asks what is still wrong. **Tell the user which gaps are due.** |
+| `docs/HISTORY.md` | Only to look up how or why something was done earlier. It is long: search it, do not read it whole |
 | `docs/NOTION.md` | Before writing anything to Notion |
 
 Skip these for small tasks (bug fixes, renames, single edits).
@@ -54,10 +56,11 @@ Update docs as part of finishing a task, not later:
 
 | What happened | Update |
 | --- | --- |
-| Task completed, started, or blocked | `docs/PROGRESS.md` (task table, next step, history) |
+| Task completed, started, or blocked | `docs/PROGRESS.md` (task table, next step; keep it short) and a dated entry at the end of `docs/HISTORY.md` |
 | Technology or approach chosen | `docs/DECISIONS.md` (new D-number entry) |
 | Component added or connections changed | `docs/ARCHITECTURE.md` |
 | Project vision, scope, or milestones changed | `docs/PROJECT.md` |
+| Drawback found, fixed, or moved | `docs/GAPS.md` (with the milestone that should fix it) |
 | Anything worth learning or explaining | Notion, following `docs/NOTION.md` |
 
 - **Update Notion automatically, in the same turn, without being asked**,

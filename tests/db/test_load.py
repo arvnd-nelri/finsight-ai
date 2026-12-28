@@ -241,3 +241,13 @@ def test_a_reason_for_a_value_that_exists_is_refused(conn):
     stale = MissingReason(1, "revenue", 2024, "not reported", "old note")
     with pytest.raises(LoadError, match="remove the entry"):
         load(conn, made_up_company(), companies=(KNOWN, [stale]))
+
+
+def test_a_report_links_to_the_company_number_that_filed_it(conn):
+    # Exxon's reports after July 2026 are under its new parent's number (D049)
+    c = made_up_company()
+    c.raw["filers"] = {"Q2-1": 99}
+    load(conn, c)
+    urls = dict(rows(conn, "SELECT accn, url FROM filings"))
+    assert "/data/99/" in urls["Q2-1"] and "/data/1/" in urls["Q1-1"]
+    assert rows(conn, "SELECT DISTINCT cik FROM filings") == [(1,)]

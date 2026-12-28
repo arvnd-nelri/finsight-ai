@@ -11,8 +11,7 @@ import pytest
 from finsight.config import ConfigError
 from finsight.text_to_sql.ask import ask, build_system
 from finsight.text_to_sql.guide import load_examples
-from finsight.text_to_sql.models import (ModelError, OllamaModel, Recorder, Reply, ReplayModel,
-                                         get_model, question_key)
+from finsight.text_to_sql.models import ModelError, OllamaModel, Reply, get_model
 from finsight.text_to_sql.prompt import NO_QUERY, read_reply, system_prompt
 from finsight.text_to_sql.runner import reader_conninfo
 
@@ -59,22 +58,10 @@ def test_the_prompt_has_the_guide_every_example_and_the_rules():
     assert NO_QUERY in text and text.rstrip().endswith("<the reason, in one sentence>")
 
 
-def test_questions_match_in_replay_despite_case_spaces_and_question_mark():
-    assert question_key("  What was  Apple's revenue? ") == question_key("what was apple's revenue")
-
-
-def test_recorded_replies_are_replayed(tmp_path):
-    path = tmp_path / "replay.json"
-    recorder = Recorder(FakeModel("```sql\nSELECT 1\n```"), path)
-    recorder.reply("system", "What was X?")
-    replayed = ReplayModel(path).reply("other system", "what was x")
-    assert replayed.text == "```sql\nSELECT 1\n```" and replayed.model == "replay of fake"
-    with pytest.raises(ModelError, match="not recorded"):
-        ReplayModel(path).reply("system", "Something new?")
-
-
 def test_the_model_is_one_setting(monkeypatch):
     monkeypatch.delenv("FINSIGHT_MODEL", raising=False)
+    assert get_model().name == "claude:claude-sonnet-5-6"  # the default (D050)
+    monkeypatch.setenv("FINSIGHT_MODEL", "laptop")
     assert get_model().name == "ollama:arctic-text2sql"
     monkeypatch.setenv("FINSIGHT_MODEL", "replay")
     assert get_model().name == "replay"

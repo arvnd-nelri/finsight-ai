@@ -15,6 +15,7 @@ class Company:
     short_name: str
     aliases: tuple[str, ...]
     ticker_source: str
+    later_ciks: tuple[int, ...] = ()  # SEC numbers it files under later (ingestion/raw.py, D049)
 
 
 @dataclass(frozen=True)
@@ -32,10 +33,14 @@ def load_companies(path: Path = COMPANIES_FILE, metrics: set[str] | None = None
     data = tomllib.loads(path.read_text())
     companies: dict[int, Company] = {}
     for e in data.get("company", []):
-        c = Company(e["cik"], e["ticker"], e["short_name"], tuple(e.get("aliases", [])), e["ticker_source"])
+        c = Company(e["cik"], e["ticker"], e["short_name"], tuple(e.get("aliases", [])), e["ticker_source"],
+                    tuple(e.get("later_ciks", [])))
         if c.cik in companies or not c.ticker or not c.short_name:
             raise ValueError(f"company {c.cik}: listed twice, or no ticker or short name")
         companies[c.cik] = c
+    numbers = [n for c in companies.values() for n in (c.cik, *c.later_ciks)]
+    if len(numbers) != len(set(numbers)):
+        raise ValueError("an SEC number is used for two companies")
     tickers = [c.ticker for c in companies.values()]
     if len(tickers) != len(set(tickers)):
         raise ValueError("a ticker is used for two companies")

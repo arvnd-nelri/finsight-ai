@@ -15801,3 +15801,275 @@ metric = "total_liabilities"
 fiscal_year = 2025
 millions = 182354
 source = "Q1 FY2026 10-Q 0000034088-26-000067, line \"Total Liabilities\""
+
+[[value]]
+cik = 34088
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 2
+millions = 60558
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Notes and accounts receivable – net\""
+
+[[value]]
+cik = 34088
+metric = "cash"
+fiscal_year = 2026
+quarter = 2
+millions = 10588
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 34088
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 2
+millions = 100793
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Total current assets\""
+
+[[value]]
+cik = 34088
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 2
+millions = 88830
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Total current liabilities\""
+
+[[value]]
+cik = 34088
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 2
+millions = 8689
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Depreciation and depletion (includes impairments)\""
+
+[[value]]
+cik = 34088
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 2
+millions = 4543
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Income tax expense (benefit)\""
+
+[[value]]
+cik = 34088
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 2
+millions = 227
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Interest expense\""
+
+[[value]]
+cik = 34088
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 2
+millions = 32229
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Long-term debt\""
+
+[[value]]
+cik = 34088
+metric = "net_income"
+fiscal_year = 2026
+quarter = 2
+millions = 14525
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Net income (loss) attributable to ExxonMobil\""
+
+[[value]]
+cik = 34088
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 2
+millions = 296298
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Property, plant and equipment – net\""
+
+[[value]]
+cik = 34088
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 2
+millions = 19424
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Income (loss) before income taxes\""
+
+[[value]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2026
+quarter = 2
+millions = 116017
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Total revenues and other income\""
+
+[[value]]
+cik = 34088
+metric = "sga"
+fiscal_year = 2026
+quarter = 2
+millions = 2483
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Selling, general and administrative expenses\""
+
+[[value]]
+cik = 34088
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 2
+millions = 10139
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Notes and loans payable\""
+
+[[value]]
+cik = 34088
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 2
+millions = 464482
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Total Assets\""
+
+[[value]]
+cik = 34088
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 2
+millions = 259380
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"ExxonMobil share of equity\""
+
+[[value]]
+cik = 34088
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 2
+millions = 198371
+source = "Q2 FY2026 10-Q 0000034088-26-000093, line \"Total Liabilities\""
+
+[[value]]
+cik = 34088
+metric = "accounts_receivable"
+fiscal_year = 2026
+quarter = 3
+millions = 66533
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Notes and accounts receivable – net\""
+
+[[value]]
+cik = 34088
+metric = "cash"
+fiscal_year = 2026
+quarter = 3
+millions = 12153
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Cash and cash equivalents\""
+
+[[value]]
+cik = 34088
+metric = "current_assets"
+fiscal_year = 2026
+quarter = 3
+millions = 107625
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Total current assets\""
+
+[[value]]
+cik = 34088
+metric = "current_liabilities"
+fiscal_year = 2026
+quarter = 3
+millions = 90209
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Total current liabilities\""
+
+[[value]]
+cik = 34088
+metric = "depreciation_amortization"
+fiscal_year = 2026
+quarter = 3
+millions = 6803
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Depreciation and depletion (includes impairments)\""
+
+[[value]]
+cik = 34088
+metric = "income_tax"
+fiscal_year = 2026
+quarter = 3
+millions = 5214
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Income tax expense (benefit)\""
+
+[[value]]
+cik = 34088
+metric = "interest_expense"
+fiscal_year = 2026
+quarter = 3
+millions = 183
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Interest expense\""
+
+[[value]]
+cik = 34088
+metric = "long_term_debt"
+fiscal_year = 2026
+quarter = 3
+millions = 29727
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Long-term debt\""
+
+[[value]]
+cik = 34088
+metric = "net_income"
+fiscal_year = 2026
+quarter = 3
+millions = 15413
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Net income (loss) attributable to ExxonMobil\""
+
+[[value]]
+cik = 34088
+metric = "ppe_net"
+fiscal_year = 2026
+quarter = 3
+millions = 296955
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Property, plant and equipment – net\""
+
+[[value]]
+cik = 34088
+metric = "pretax_income"
+fiscal_year = 2026
+quarter = 3
+millions = 21236
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Income (loss) before income taxes\""
+
+[[value]]
+cik = 34088
+metric = "revenue"
+fiscal_year = 2026
+quarter = 3
+millions = 113164
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Total revenues and other income\""
+
+[[value]]
+cik = 34088
+metric = "sga"
+fiscal_year = 2026
+quarter = 3
+millions = 2677
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Selling, general and administrative expenses\""
+
+[[value]]
+cik = 34088
+metric = "short_term_debt"
+fiscal_year = 2026
+quarter = 3
+millions = 4523
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Notes and loans payable\""
+
+[[value]]
+cik = 34088
+metric = "total_assets"
+fiscal_year = 2026
+quarter = 3
+millions = 470917
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Total Assets\""
+
+[[value]]
+cik = 34088
+metric = "total_equity"
+fiscal_year = 2026
+quarter = 3
+millions = 265789
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"ExxonMobil share of equity\""
+
+[[value]]
+cik = 34088
+metric = "total_liabilities"
+fiscal_year = 2026
+quarter = 3
+millions = 198397
+source = "Q3 FY2026 10-Q 0002115436-26-000020, line \"Total Liabilities\""

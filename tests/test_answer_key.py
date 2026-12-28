@@ -33,3 +33,12 @@ def test_questions_are_checked(tmp_path):
     bad.write_text('[[q]]\nid = "1"\ntype = "number"\nquestion = "x"\n')
     with pytest.raises(ValueError, match="expected behavior"):
         answer_key.load_questions(bad)
+
+
+def test_the_real_user_questions_are_complete():
+    questions = answer_key.load_real_questions()
+    frozen = json.loads(answer_key.REAL_KEY.read_text())["answers"]
+    assert {q["id"] for q in questions if q.get("sql")} == set(frozen)
+    halves = [q["set"] for q in questions]
+    assert halves.count("open") == halves.count("locked") == 24
+    assert all(any(v is not None for v in row) for a in frozen.values() for row in a["rows"])

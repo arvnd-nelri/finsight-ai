@@ -4,11 +4,13 @@
 
 ## Current Status
 
-Milestone 3 in progress (Dec 20, 2026). Built: SEC download, metric
-catalog, yearly and quarterly cleaning, validation gate, the PostgreSQL
-database for 15 companies (D030), and the safe query runner with its
-read-only user (task 3.1, D032). Not built yet: the AI part of the SQL tool
-and everything after it.
+Updated December 28, 2026. Milestones 1 and 2 are done; Milestone 3
+(Text-to-SQL) works and is close to being closed. Built: SEC download, metric
+catalog, cleaning, validation gate, the PostgreSQL database for 15 companies
+(D030), and the SQL tool: a chat page where Claude Sonnet writes the query
+(D045, D050), code runs it safely, adds the sources and checks the short answer
+(D047). A demo mode works with no AI (D051). Not built yet: filing search (RAG),
+the agent and its evidence checks. Known weak spots: `GAPS.md`.
 
 ## Planned High-Level System
 
@@ -42,9 +44,10 @@ Chosen so far (each with its decision):
 | httpx | SEC EDGAR downloads | D007 |
 | TOML files in the package | Metric catalog, wrong tags, golden values | D010, D029 |
 | PostgreSQL 18 + psycopg 3 | Financial database | D015 |
-| Gemini API free tier (in code; key not yet set up) | Free hosted Text-to-SQL model, next to the local one; picked or not by the task 3.6 bake-off | D036 |
-| Claude via the Anthropic API (on hold) | Only if neither free model is accurate enough | D033, D036 |
-| Ollama 0.40 with Arctic-Text2SQL-R1-7B (Q4_K_M, 4.7 GB, set up; not yet in code) | Free local Text-to-SQL model on this laptop; converted from Snowflake's official files with llama.cpp | D034, D035 |
+| Claude Sonnet 5.6 via the Anthropic API | The default model: writes the SQL, reads the chat, writes the short answer. Paid; can be switched off. Haiku 5.5 can be chosen but was never scored | D044, D045, D050 |
+| Ollama 0.40 with Arctic-Text2SQL-R1-7B (Q4_K_M, 4.4 GB) | Free backup model on this laptop; converted from Snowflake's official files with llama.cpp | D034, D035 |
+| Gemini API free tier | Another free choice; its daily limit is too low for full tests | D036 |
+| Streamlit | The chat page; a custom front end is planned for Milestone 8 | task 3.9 |
 
 Retrieval and the agent framework are not chosen yet.
 
@@ -61,6 +64,7 @@ finsight-ai/
 │   ├── config.py        settings from env vars / ~/.config/finsight-ai/
 │   ├── catalog/         metric catalog: metrics.toml, loader, coverage checks
 │   └── ingestion/       sec.py: SEC EDGAR client and raw downloads;
+│                        raw.py: read a company's files, joined if it has two SEC numbers (D049)
 │                        annual.py, annual_checks.py: yearly (10-K) cleaning and problem report (task 2.4)
 │                        quarterly.py: quarterly cleaning and add-up check (task 2.4q)
 │                        splits.py: find stock splits, add split-adjusted defaults (D018)
@@ -77,12 +81,19 @@ finsight-ai/
 │                        prompt.py: question to rows (task 3.5); grade.py (task 3.6);
 │                        answer.py: rows to a readable answer with sources (task 3.7, D037);
 │                        followup.py: chat follow-ups to standalone questions (task 3.8, D039);
+│                        conversation.py: the whole chat for a strong model, corrections (D046);
+│                        summary.py: the short answer on top, checked by code (D047);
+│                        answer.py also reads the query to find a percentage's unit (D048);
 │                        chat.py: one chat turn, start to finish (task 3.9)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── eval/                test questions: questions.toml (question, reference SQL, answer),
-│                        answer_key.json (frozen results; scripts/answer_key.py, D027)
+│                        answer_key.json (frozen results; scripts/answer_key.py, D027);
+│                        real_questions.toml, practice.toml, pretend_users.json;
+│                        runs/: saved test results (see runs/README.md)
+├── demo/                replay.json: saved AI replies for the demo with no AI (D051)
 ├── data/                local data; raw/ and processed/ are git-ignored
-├── scripts/             helper scripts (e.g. start-notion-mcp.sh)
+├── scripts/             commands: download, clean, validate, load, ask, test, start.sh
+├── .streamlit/          settings of the chat page
 ├── docs/                project documentation
 ├── .claude/             Claude Code hooks and settings
 ├── CLAUDE.md            instructions for the coding assistant
@@ -94,12 +105,9 @@ finsight-ai/
 
 | Path | Milestone | Purpose |
 | --- | --- | --- |
-| `src/finsight/ingestion/` (more modules) | 2 | Parse and normalize SEC data |
-| `src/finsight/text_to_sql/` (more modules) | 3 | Claude mode, retries (runner, guide, examples, model modes, grader and answer format exist) |
 | `src/finsight/rag/` | 4 | Filing text chunking, indexing, retrieval |
 | `src/finsight/agent/` | 5 | Tool orchestration and evidence checks |
-| `src/finsight/app/` | 3+ | User interface (e.g. Streamlit) |
-| `evals/` | 6 | Evaluation questions, gold answers, results |
+| a custom front end | 8 | Replaces the Streamlit page (`scripts/app.py`) |
 | `notebooks/` | as needed | Exploration only; real logic moves into `src/` |
 
 Names and boundaries may change once real code shows what fits.
@@ -197,7 +205,7 @@ finsight.ingestion.annual_checks   step 4 (done): check_annual() -> list[Problem
 
 scripts/clean_annual_data.py CIK ... [--table N] [--all]   runs the cleaning, prints a
                            summary, optionally the default values for the last N
-                           years, and the problem report (writes nothing yet; DB is 2.5)
+                           years, and the problem report (writes nothing)
 ```
 
 ### Quarterly cleaning (Milestone 2, task 2.4q)
@@ -221,7 +229,7 @@ finsight.ingestion.quarterly
 
 scripts/clean_quarterly_data.py CIK ... [--year FY] [--all]   runs annual + quarterly
                                    cleaning, prints a summary, optionally one year by
-                                   quarter, and the add-up warnings (writes nothing yet)
+                                   quarter, and the add-up warnings (writes nothing)
 ```
 
 ### Validation gate (Milestone 2, task 2.5, D016)
@@ -245,7 +253,7 @@ finsight.validation.validate(company, catalog) --> GateResult (passed = no open 
                  warning checks: quarters add up, 10-K quarter differs from 10-Q,
                  derivation differs from reported, versions differ in scale,
                  accounting rules (gross profit, EPS), sudden jumps, annual report
-  golden.toml    values read from filed statements (2,146: 10-Ks and Q1 10-Qs, all 15 companies)
+  golden.toml    values read from filed statements (2,180: 10-Ks, Q1 10-Qs and Exxon's Q2-Q3 2026 10-Qs; all 15 companies)
   exceptions.toml  reviewed findings accepted with a reason (1: Exxon FY2013 Q4)
 
 src/finsight/catalog/wrong_tags.toml (+ wrong_tags.py)   tags a company used for the
@@ -286,7 +294,7 @@ scripts/load_database.py CIK ... | --downloaded [--rebuild]
 ### Safe query runner (Milestone 3, task 3.1, D032)
 
 ```text
-SQL text (later: written by the AI)
+SQL text (written by the AI, or by form_sql.py)
         |
         v
 finsight.text_to_sql.runner.run_query(sql, conn=None, max_rows=1000, timeout_seconds=5)
@@ -337,6 +345,21 @@ rewrite(question, history, model, companies)     text_to_sql/followup.py (task 3
    otherwise, or if the reply is not a usable question, the typed question is kept
    |
    v
+ask_form(question, model, conn)                  text_to_sql/form.py   (task 3.10, D041; not for Claude Sonnet, which writes the SQL: D045)
+   model.reply(form_prompt, question, schema) -> a form as JSON: companies, figures,
+      divide_by, task, period, years, quarters, answerable, asks_why
+   check_form: the question's own words win over the form (names.py): companies, years,
+      quarter, "last N years", named ratios; questions we never answer are refused here
+      conditions_in(question)                    text_to_sql/conditions.py (task 3.12, D043):
+      "net margin above 20%" -> net_margin > 0.2; used when the question picks companies;
+      one that cannot be read is asked back, never dropped. The model is not told about them
+   build_sql(form)                               text_to_sql/form_sql.py: code writes the SQL
+      from fixed lists of tickers, stored metrics and CALCULATED ratios; with conditions,
+      the figures of every company are wrapped in a WHERE that keeps those that pass
+   run_query(SQL) as finsight_reader -> rows -> answer.py, with notes on what was assumed
+   |
+   |  the question does not fit the form ("other", or no query for it): free SQL
+   v
 ask(question, model, conn, max_retries)          text_to_sql/ask.py
    system prompt = guide + 20 examples + reply rules   (prompt.system_prompt)
    model.reply(system, question) -> Reply(text, model, seconds, tokens)
@@ -354,13 +377,13 @@ ask(question, model, conn, max_retries)          text_to_sql/ask.py
    v
 Attempt(question, reply, sql, result | no_query_reason | error, earlier failed tries)
 
-models.get_model(FINSIGHT_MODEL):
-  ollama:<name>   OllamaModel   local, free (default ollama:arctic-text2sql)
+models.get_model(FINSIGHT_MODEL, else DEFAULT_CHOICE = Claude Sonnet, D050):
+  ollama:<name>   OllamaModel   local, free (laptop = ollama:arctic-text2sql)
   gemini:<model>  GeminiModel   Gemini API free tier over HTTPS (default gemini-3.8-flash,
                                 key: GEMINI_API_KEY or ~/.config/finsight-ai/gemini.env; D036)
-  replay          ReplayModel   saved replies from demo/replay.json, no model
-  claude:<model>  (on hold)     the Claude API, only if the free models fall short (D033, D036)
-  Recorder(model) saves each real reply for replay mode (scripts/ask.py --record)
+  replay          ReplayModel   saved replies from demo/replay.json, no AI; found by what the user typed (D051)
+  claude:<model>                the Claude API, paid per use, optional package (D044; sonnet = claude-sonnet-5-6)
+  Recorder(model) + save_turn keep real replies for replay mode (scripts/record_demo.py; --check plays them back)
 ```
 
 ### The chat page (Milestone 3, task 3.9)
@@ -368,9 +391,12 @@ models.get_model(FINSIGHT_MODEL):
 ```text
 scripts/start.sh          checks the database (read-only user) and Ollama, then:
 streamlit run scripts/app.py   http://localhost:8501, this computer only (.streamlit/config.toml)
-   sidebar: AI model (laptop AI, Gemini free tier, replay), New chat
-   each question -> run_turn(typed, earlier questions, model, conn, system)   text_to_sql/chat.py
-                      rewrite (followup.py) -> ask with 1 retry (ask.py) -> build_answer (answer.py)
+   sidebar: AI model (Claude Sonnet first; Haiku, laptop AI, Gemini free tier, replay), New chat
+   each question -> run_turn(typed, earlier turns, model, conn, system)   text_to_sql/chat.py
+                      Claude Sonnet: chat_prompt (conversation.py, D046) -> ask with 1 retry (ask.py)
+                      other models:  rewrite (followup.py) -> ask_form (form.py)
+                      both:          -> build_answer (answer.py), or the AI's question back to the user
+                      Claude Sonnet: -> add_summary (summary.py, D047): short answer, every number checked
                     -> the answer (figures, sources as links, notes, "as of")
                     -> "How this was answered": rewritten question, SQL, failed try, model, time
    model or setup problems become an error answer, not a crash
@@ -410,5 +436,5 @@ Answer.to_text()    (scripts/ask.py prints it; --rows also shows the raw rows)
 
 ## Architecture Changes
 
-Future architectural changes will be
-recorded here.
+Recorded as decisions in `DECISIONS.md`. The largest so far: the form design
+(D041), and Claude Sonnet writing the SQL itself (D045).

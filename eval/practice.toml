@@ -1,0 +1,202 @@
+# practice.toml — questions for tuning the form (task 3.10, D041). NOT the exam.
+#
+# Written Dec 27, 2026, in everyday wording. The 83 questions of questions.toml
+# stay the final test: never tune on them. `set` splits these: "tune" may be
+# looked at and fixed against; "check" is run only to see if a fix holds up.
+# `form` lists what must be read right; `refuse = true` means no answer is right.
+
+[[p]]
+set = "tune"
+q = "nike sales 2021?"
+form = { companies = ["NKE"], figures = ["revenue"], from_year = 2021, to_year = 2021, task = "values" }
+[[p]]
+set = "tune"
+q = "How much did Walmart earn in 2020?"
+form = { companies = ["WMT"], figures = ["net_income"], from_year = 2020, to_year = 2020 }
+[[p]]
+set = "tune"
+q = "Oracle gross margin over the last 4 years"
+form = { companies = ["ORCL"], figures = ["gross_margin"], period = "last_n_years", n = 4 }
+[[p]]
+set = "tune"
+q = "What was IBM's ROE in 2023?"
+form = { companies = ["IBM"], figures = ["return_on_equity"], from_year = 2023, to_year = 2023 }
+[[p]]
+set = "tune"
+q = "Is Pfizer's debt higher than its cash at the end of 2022?"
+form = { companies = ["PFE"], figures = ["total_debt", "cash"], from_year = 2022, to_year = 2022 }
+[[p]]
+set = "tune"
+q = "Compare R&D spending of Google, Microsoft and Oracle in fiscal 2023"
+form = { companies = ["GOOGL", "MSFT", "ORCL"], figures = ["r_and_d"], from_year = 2023, to_year = 2023 }
+[[p]]
+set = "tune"
+q = "How has Deere's net income moved each year from 2019 to 2023?"
+form = { companies = ["DE"], figures = ["net_income"], from_year = 2019, to_year = 2023 }
+[[p]]
+set = "tune"
+q = "Which of the companies had the highest operating margin in 2022?"
+form = { companies = ["ALL"], figures = ["operating_margin"], task = "rank", from_year = 2022, to_year = 2022 }
+[[p]]
+set = "tune"
+q = "Exxon free cash flow, average of 2018 to 2021"
+form = { companies = ["XOM"], figures = ["free_cash_flow"], task = "average", from_year = 2018, to_year = 2021 }
+[[p]]
+set = "tune"
+q = "AT&T total dividends paid from 2017 to 2020 added together"
+form = { companies = ["T"], figures = ["dividends_paid"], task = "total", from_year = 2017, to_year = 2020 }
+[[p]]
+set = "tune"
+q = "Amazon's capex in Q4 2022"
+form = { companies = ["AMZN"], figures = ["capex"], period = "quarters", from_year = 2022, from_quarter = 4, to_quarter = 4 }
+[[p]]
+set = "tune"
+q = "What percent of revenue does Pfizer spend on R&D? 2022 please"
+form = { companies = ["PFE"], figures = ["r_and_d"], divide_by = "revenue", from_year = 2022, to_year = 2022 }
+[[p]]
+set = "tune"
+q = "Did Costco's inventory go up between 2020 and 2022, and what was the reason?"
+form = { companies = ["COST"], figures = ["inventory"], from_year = 2020, to_year = 2022, asks_why = true }
+[[p]]
+set = "tune"
+q = "what is the latest quarterly revenue of nvidia"
+form = { companies = ["NVDA"], figures = ["revenue"], period = "latest_quarter" }
+[[p]]
+set = "tune"
+q = "Which company's revenue grew fastest from 2020 to 2021?"
+form = { companies = ["ALL"], figures = ["revenue"], task = "rank_growth", from_year = 2020, to_year = 2021 }
+[[p]]
+set = "tune"
+q = "Was Walmart's 2018 operating income restated later?"
+form = { companies = ["WMT"], figures = ["operating_income"], task = "first_reported", from_year = 2018, to_year = 2018 }
+[[p]]
+set = "tune"
+q = "How much money did Meta make in 2022?"
+refuse = true
+[[p]]
+set = "tune"
+q = "What will Costco's sales be in 2030?"
+refuse = true
+
+[[p]]
+set = "check"
+q = "J&J sales 2019"
+form = { companies = ["JNJ"], figures = ["revenue"], from_year = 2019, to_year = 2019, task = "values" }
+[[p]]
+set = "check"
+q = "How profitable was Oracle in 2021 as a net margin?"
+form = { companies = ["ORCL"], figures = ["net_margin"], from_year = 2021, to_year = 2021 }
+[[p]]
+set = "check"
+q = "Show me Amazon's inventory for the past 3 years"
+form = { companies = ["AMZN"], figures = ["inventory"], period = "last_n_years", n = 3 }
+[[p]]
+set = "check"
+q = "Nike ROA 2019"
+form = { companies = ["NKE"], figures = ["return_on_assets"], from_year = 2019, to_year = 2019 }
+[[p]]
+set = "check"
+q = "Who spent more on capex in 2021, Exxon or AT&T?"
+form = { companies = ["XOM", "T"], figures = ["capex"], from_year = 2021, to_year = 2021 }
+[[p]]
+set = "check"
+q = "By what percentage did IBM's sales fall from 2012 to 2016?"
+form = { companies = ["IBM"], figures = ["revenue"], task = "growth", from_year = 2012, to_year = 2016 }
+[[p]]
+set = "check"
+q = "Pfizer's average tax rate between 2016 and 2019"
+form = { companies = ["PFE"], figures = ["effective_tax_rate"], task = "average", from_year = 2016, to_year = 2019 }
+[[p]]
+set = "check"
+q = "List the companies from most to least goodwill in 2020"
+form = { companies = ["ALL"], figures = ["goodwill"], task = "rank", from_year = 2020, to_year = 2020 }
+[[p]]
+set = "check"
+q = "How much did Google spend buying back stock in 2021?"
+form = { companies = ["GOOGL"], figures = ["share_buybacks"], from_year = 2021, to_year = 2021 }
+[[p]]
+set = "check"
+q = "Deere's revenue in the second quarter of fiscal 2023"
+form = { companies = ["DE"], figures = ["revenue"], period = "quarters", from_year = 2023, from_quarter = 2, to_quarter = 2 }
+[[p]]
+set = "check"
+q = "SG&A as a share of revenue at Costco, 2019 to 2022"
+form = { companies = ["COST"], figures = ["sga"], divide_by = "revenue", from_year = 2019, to_year = 2022 }
+[[p]]
+set = "check"
+q = "What was AT&T's net debt at the end of 2020?"
+form = { companies = ["T"], figures = ["net_debt"], from_year = 2020, to_year = 2020 }
+[[p]]
+set = "check"
+q = "Total buybacks by Oracle from fiscal 2018 through fiscal 2021"
+form = { companies = ["ORCL"], figures = ["share_buybacks"], task = "total", from_year = 2018, to_year = 2021 }
+[[p]]
+set = "check"
+q = "Which company's net income dropped the most in 2020?"
+form = { companies = ["ALL"], figures = ["net_income"], task = "rank_growth", from_year = 2019, to_year = 2020 }
+[[p]]
+set = "check"
+q = "What revenue did IBM originally report for 2020?"
+form = { companies = ["IBM"], figures = ["revenue"], task = "first_reported", from_year = 2020, to_year = 2020 }
+[[p]]
+set = "check"
+q = "How much cash does Alphabet have?"
+form = { companies = ["GOOGL"], figures = ["cash"], period = "latest_year" }
+[[p]]
+set = "check"
+q = "How many Teslas were sold in 2021?"
+refuse = true
+[[p]]
+set = "check"
+q = "What's Nvidia's P/E ratio?"
+refuse = true
+
+# Questions with a condition (task 3.12, D043), written before the model was asked any of them.
+[[p]]
+set = "tune"
+q = "Which companies had an operating margin above 25% in fiscal 2022?"
+form = { companies = ["ALL"], conditions = ["operating_margin > 0.25"], from_year = 2022, to_year = 2022 }
+[[p]]
+set = "tune"
+q = "companies with more than $30 billion of long-term debt in 2023"
+form = { companies = ["ALL"], conditions = ["long_term_debt > 30000000000"], from_year = 2023, to_year = 2023 }
+[[p]]
+set = "tune"
+q = "Whose sales shrank by more than 5% in 2023?"
+form = { companies = ["ALL"], conditions = ["revenue change < -0.05"], from_year = 2022, to_year = 2023 }
+[[p]]
+set = "tune"
+q = "Which of our companies spend at least 10% of revenue on R&D?"
+form = { companies = ["ALL"], conditions = ["r_and_d / revenue >= 0.1"], period = "latest_year" }
+[[p]]
+set = "tune"
+q = "Show companies with revenue over $200 billion and a gross margin below 30% in 2022"
+form = { companies = ["ALL"], conditions = ["revenue > 200000000000", "gross_margin < 0.3"], from_year = 2022, to_year = 2022 }
+[[p]]
+set = "tune"
+q = "Who had a current ratio under 1 in 2021?"
+form = { companies = ["ALL"], conditions = ["current_ratio < 1"], from_year = 2021, to_year = 2021 }
+[[p]]
+set = "check"
+q = "Which businesses made over $40 billion in net income in 2023?"
+form = { companies = ["ALL"], conditions = ["net_income > 40000000000"], from_year = 2023, to_year = 2023 }
+[[p]]
+set = "check"
+q = "List the companies whose operating cash flow increased by at least 20% in 2021"
+form = { companies = ["ALL"], conditions = ["operating_cash_flow change >= 0.2"], from_year = 2020, to_year = 2021 }
+[[p]]
+set = "check"
+q = "Which companies had negative free cash flow in 2022?"
+form = { companies = ["ALL"], conditions = ["free_cash_flow < 0"], from_year = 2022, to_year = 2022 }
+[[p]]
+set = "check"
+q = "Which companies kept their net margin above 10% every year from 2019 to 2023?"
+form = { companies = ["ALL"], conditions = ["net_margin > 0.1"], every_year = true, from_year = 2019, to_year = 2023 }
+[[p]]
+set = "check"
+q = "Return on equity higher than 40%: which companies, latest year?"
+form = { companies = ["ALL"], conditions = ["return_on_equity > 0.4"], period = "latest_year" }
+[[p]]
+set = "check"
+q = "Which companies paid more in dividends than they spent on buybacks in 2023?"
+form = { companies = ["ALL"], conditions = ["dividends_paid > share_buybacks"], from_year = 2023, to_year = 2023 }

@@ -12,6 +12,7 @@ CONFIG_DIR = Path.home() / ".config" / "finsight-ai"
 SEC_ENV_FILE = CONFIG_DIR / "sec.env"
 DB_ENV_FILE = CONFIG_DIR / "db.env"
 GEMINI_ENV_FILE = CONFIG_DIR / "gemini.env"
+CLAUDE_ENV_FILE = CONFIG_DIR / "claude.env"
 
 # The placeholder written into sec.env; a real value must replace it.
 SEC_USER_AGENT_PLACEHOLDER = "Your Name your.email@example.com"
@@ -83,5 +84,20 @@ def get_gemini_api_key(env_file: Path = GEMINI_ENV_FILE) -> str:
             f"GEMINI_API_KEY is not set. Create a free key in Google AI Studio "
             f"(https://aistudio.google.com/apikey) and add a line GEMINI_API_KEY=<your key> "
             f"to {env_file}."
+        )
+    return value
+
+
+def get_claude_api_key(env_file: Path = CLAUDE_ENV_FILE) -> str:
+    """Return the Claude API key (D044). Never print or log it.
+
+    Looks in the ANTHROPIC_API_KEY environment variable, then in `env_file`
+    (a line ANTHROPIC_API_KEY=...). The key is created in the Claude Console.
+    """
+    value = os.environ.get("ANTHROPIC_API_KEY") or read_env_file(env_file).get("ANTHROPIC_API_KEY", "")
+    if not value:
+        raise ConfigError(
+            f"No Claude key yet. Create one at https://platform.claude.com/keys/api-keys and add a line "
+            f"ANTHROPIC_API_KEY=<your key> to {env_file}."
         )
     return value

@@ -146,8 +146,8 @@ Each question sits where a bug was fixed or is still open (see `docs/AUDIT.md`).
 | 52 | What was IBM's revenue in Q4 2020? (Q4 calculated; Kyndryl restatement) | H | ✅ | I20 |
 | 53 | What was NVIDIA's diluted EPS in fiscal 2010, adjusted for later splits? (−0.003) | H | ✅ | I12 |
 | 54 | What was Pfizer's revenue in Q4 2021? (Q4 calculated) | M | ✅ | I10 |
-| 55 | What was Exxon's revenue in Q1 2018? | H | ⚠️ about 2-3% low, open | I22 |
-| 56 | What was Apple's depreciation and amortization in Q4 fiscal 2017? | H | ⚠️ wrong, open | I21 |
+| 55 | What was Exxon's revenue in Q1 2018? | H | ⚠️ not in our data (fixed Dec 17: the low value is no longer used) | I22 |
+| 56 | What was Apple's depreciation and amortization in Q4 fiscal 2017? | H | ✅ 2,484M (fixed Dec 17) | I21 |
 | 57 | Which quarter of fiscal 2025 had NVIDIA's highest revenue? | E | ✅ | quarterly ranking |
 | 58 | What was Nike's cost of sales as a share of revenue, fiscal 2012 to 2016? | M | ✅ (fixed Dec 17) | I26 |
 
@@ -162,7 +162,6 @@ Each question sits where a bug was fixed or is still open (see `docs/AUDIT.md`).
 | 63 | What was J&J's revenue in 2022? (94,943M as first reported; 79,990M after the Kenvue spin-off restatement) | H | ✅ both versions |
 | 64 | What were Costco's days payable outstanding in fiscal 2024? | M | ✅ |
 | 65 | What were IBM's days sales outstanding in 2024? | M | ✅ |
-
 | 74 | How much did Pfizer pay for acquisitions in 2023? (acquirers) | E | ✅ |
 | 75 | How much did Microsoft's goodwill grow in fiscal 2024, and why? (acquirers) | M | ✅ + 📄 |
 | 76 | How much did Microsoft pay for acquisitions in fiscal 2024? (acquirers) | H | ⚠️ no separate value found; its cash-flow line seems to combine acquisitions with intangible purchases (to check) |
@@ -253,9 +252,29 @@ Counted by a script over questions #1-76 on December 17.
 | Must refuse or ask | 8 | ✅ |
 | Independent expert answers | 17 numeric (section M) | ✅ 7 companies only |
 
-## Open choice
+## Second Set: Real Users' Questions (December 27, D042)
 
-Segment questions (e.g. "Which segment drove Microsoft's growth?") are in
-`docs/PROJECT.md` section 3, but segment numbers are not stored. They are
-not in the SEC company-facts file we download (to confirm). Options and
-recommendation: see `docs/PROGRESS.md` once decided.
+48 questions in `eval/real_questions.toml`, half open and half locked. Never
+read the locked half's results one by one or fix against them.
+
+| Kind | Open | Locked | Follows |
+| --- | --- | --- | --- |
+| Explain, assess ("How healthy are Nike's margins?") | 5 | 4 | investor chatbot study |
+| Screen ("Which companies had a net margin above 20%?") | 4 | 4 | investor chatbot study |
+| Trend, compare | 4 | 3 | Finance Agent Benchmark, AlphaSense |
+| Calculate (EBITDA, tax rate change, payout) | 4 | 6 | Finance Agent Benchmark |
+| Look up, casual wording ("whats nikes eps") | 1 | 1 | investor chatbot study |
+| Must refuse (stock moves, estimates, segments) | 6 | 6 | all |
+
+Scores: laptop model with the form 30 of 48 at first, 36 of 48 after
+conditions were added (D043, Dec 27). Claude Sonnet writing the SQL: 44, then
+45 of 48 (D045, D050).
+
+    python scripts/answer_key.py --real
+    python scripts/bake_off.py run --design form --real --model ollama:arctic-text2sql
+
+## Not covered: segments and products
+
+Questions such as "Which segment drove Microsoft's growth?" are in
+`docs/PROJECT.md` section 3, but segment numbers are not stored. FinSight says
+so today; the report text (Milestone 4) is where they can come from.

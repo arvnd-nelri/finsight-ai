@@ -6,12 +6,11 @@ Usage:
     python scripts/clean_quarterly_data.py 789019 104169 --all  # every problem line
 
 Reads data/raw/sec/companyfacts/ (download first with download_sec_data.py).
-Nothing is written yet: loading into the database is task 2.5.
+Only prints: loading into the database is scripts/load_database.py.
 Thin entry point: the logic lives in finsight.ingestion.annual and quarterly.
 """
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -24,7 +23,7 @@ from finsight.ingestion.quarterly import (
     quarterly_facts,
     quarters_add_up,
 )
-from finsight.ingestion.sec import raw_company_facts_path
+from finsight.ingestion.raw import NotDownloaded, load_raw
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
 SHOWN = 10
@@ -60,12 +59,11 @@ def main(argv: list[str] | None = None) -> int:
     catalog = load_catalog()
     wanted = wanted_tags(catalog)
     for cik in args.ciks:
-        path = raw_company_facts_path(cik, RAW_DIR)
-        if not path.exists():
-            print(f"{cik}: not downloaded ({path.name}); run download_sec_data.py first",
-                  file=sys.stderr)
+        try:
+            raw = load_raw(cik, RAW_DIR).raw
+        except NotDownloaded as err:
+            print(err, file=sys.stderr)
             return 1
-        raw = json.loads(path.read_text())
         annual = mark_defaults(map_to_metrics(annual_facts(raw, wanted), catalog))
         facts = quarterly_facts(raw, wanted)
         values = mark_quarter_defaults(build_quarters(name_quarterly(facts, catalog), catalog, annual))

@@ -5,7 +5,7 @@ google revenue in 2015?": we store $74,989M). When the model refuses, code
 checks the question against the database: it names one of our companies, a
 figure we store (or calculate from stored ones), and only years inside that
 company's coverage. If so, the model is asked once more, told what our data
-covers. Questions we never answer (forecasts, advice, stock prices, non-GAAP,
+covers. Questions we never answer (why something happened, forecasts, advice, stock prices, non-GAAP,
 segments) get no second look, whatever they name.
 """
 
@@ -16,7 +16,7 @@ from finsight.text_to_sql.names import companies_in, metrics_in, years_in
 NEVER = re.compile(
     r"(?<!\w)(adjusted|non-gaap|ebitda|forecast\w*|guidance|predict\w*|projected|expect\w*|will|should|"
     r"buy(?!\s*back)|invest\w*|stock price|share price|market value|market cap\w*|p/e|valuation|segment\w*|"
-    r"product\w*|division\w*|region\w*|countr\w*)(?!\w)", re.IGNORECASE)
+    r"why|product\w*|division\w*|region\w*|countr\w*)(?!\w)", re.IGNORECASE)
 # Product and segment names of our 15 companies: figures for these are not stored
 PRODUCTS = re.compile(
     r"(?<!\w)(iphone|ipad|mac|wearables|services revenue|app store|azure|xbox|office|windows|linkedin|"

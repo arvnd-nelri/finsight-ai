@@ -8,12 +8,15 @@ import psycopg
 import pytest
 
 from finsight.config import ConfigError
-from finsight.text_to_sql.chat import EXAMPLES, run_turn
+from finsight.text_to_sql.answer import Answer
+from finsight.text_to_sql.chat import EXAMPLES, Turn, run_turn
 from finsight.text_to_sql.models import ModelError, Reply
 from finsight.text_to_sql.runner import reader_conninfo
 
 APPLE_2023 = ("```sql\nSELECT short_name, fiscal_year, value AS revenue FROM annual_values\n"
               "WHERE ticker = 'AAPL' AND metric = 'revenue' AND fiscal_year = 2023\n```")
+
+EARLIER = Turn("Apple revenue 2024", "What was Apple's revenue in fiscal 2024?", Answer("figures"))
 
 
 class ScriptedModel:
@@ -41,11 +44,12 @@ def conn():
 
 def test_a_follow_up_is_rewritten_then_answered_with_a_source(conn):
     model = ScriptedModel("What was Apple's revenue in fiscal 2023?", APPLE_2023)
-    turn = run_turn("And 2023?", ["What was Apple's revenue in fiscal 2024?"], model, conn, "system")
+    turn = run_turn("And 2023?", [EARLIER], model, conn, "system")
     assert turn.asked == "What was Apple's revenue in fiscal 2023?"
     assert turn.answer.kind == "figures" and turn.answer.sources
     assert turn.answer.lines == ["Revenue: $383,285 million [1]"]
     assert turn.answer.notes[0].startswith("your question was read as")
+    assert EARLIER.asked in model.prompts[0] and EARLIER.typed not in model.prompts[0]
     assert model.prompts[1] == turn.asked  # the SQL model got the rewritten question
 
 
@@ -69,7 +73,7 @@ def test_a_failed_rewrite_keeps_the_typed_question(conn):
                 raise ModelError("replay: this question was not recorded")
             return super().reply(system, question)
 
-    turn = run_turn("And 2023?", ["What was Apple's revenue in fiscal 2024?"], NoRewrite("NO_QUERY: unclear"),
+    turn = run_turn("And 2023?", [EARLIER], NoRewrite("NO_QUERY: unclear"),
                     conn, "system")
     assert turn.asked == "And 2023?" and "could not rewrite" in turn.notes[0]
     assert turn.answer.kind == "cannot answer"

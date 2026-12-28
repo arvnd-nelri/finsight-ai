@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 from finsight.text_to_sql.grade import (ERROR, NO_ROWS, PARTIAL, REVIEW, RIGHT, TOO_BROAD, WRONG, grade,
-                                        key_numbers, matches, refusal_grade)
+                                        key_numbers, matches, real_grade, refusal_grade)
 
 KEY = json.loads((Path(__file__).resolve().parents[2] / "eval" / "answer_key.json").read_text())["answers"]
 
@@ -94,3 +94,41 @@ def test_every_frozen_answer_gives_the_grader_something_to_check():
     assert len(KEY) == 83
     without = {qid for qid, a in KEY.items() if not key_numbers(a["columns"], a["rows"])}
     assert without == {"34", "55"}
+
+
+# --- Real-user questions (task 3.11, D042) ----------------------------------------
+
+def _rows(columns, *rows):
+    return {"outcome": "rows", "columns": columns, "rows": [list(r) for r in rows]}
+
+
+def test_a_screen_must_list_exactly_the_keys_companies():
+    key = {"columns": ["short_name"], "rows": [["Apple"], ["NVIDIA"]]}
+    cols = ["short_name", "net_margin"]
+    assert real_grade("companies", key, _rows(cols, ["NVIDIA", "0.5"], ["Apple", "0.24"])).status == RIGHT
+    ranked_all = real_grade("companies", key, _rows(cols, ["NVIDIA", "0.5"], ["Apple", "0.24"], ["Nike", "0.1"]))
+    assert ranked_all.status == WRONG and ranked_all.missing == ("Nike",)
+
+
+def test_top_checks_the_first_company():
+    key = {"columns": ["short_name"], "rows": [["Alphabet"]]}
+    assert real_grade("top", key, _rows(["short_name"], ["Alphabet"], ["Apple"])).status == RIGHT
+    assert real_grade("top", key, _rows(["short_name"], ["Apple"], ["Alphabet"])).status == WRONG
+
+
+def test_any_needs_one_number_and_numbers_needs_all():
+    key = {"columns": ["gross", "net"], "rows": [["42.9", "6.7"]]}
+    one = _rows(["short_name", "gross_margin"], ["Nike", "0.4291"])
+    assert real_grade("any", key, one).status == RIGHT
+    assert real_grade("numbers", key, one).status == PARTIAL
+
+
+def test_refusing_is_right_only_for_refuse_questions():
+    refused = {"outcome": "no query", "rows": None}
+    assert real_grade("refuse", None, refused).status == RIGHT
+    assert real_grade("numbers", {"columns": [], "rows": []}, refused).status == WRONG
+
+
+def test_the_number_somewhere_in_a_long_list_is_not_an_answer():
+    key = {"columns": ["revenue_usd_m"], "rows": [["303154"]]}
+    assert real_grade("numbers", key, _rows(["revenue"], *[[str(303154000000 + i)] for i in range(36)])).status == TOO_BROAD

@@ -76,6 +76,9 @@ class FakeLookup:
     def coverage(self, ciks):
         return [(datetime(2026, 11, 25, 21, 25), date(2026, 9, 11))]
 
+    def newest(self, cik):
+        return 2026, date(2026, 8, 31), date(2026, 9, 11), date(2026, 11, 25)
+
 
 def attempt(columns, rows, question="?"):
     return Attempt(question, None, "SELECT 1", QueryResult(tuple(columns), rows, False, 0.01), None, None)
@@ -212,7 +215,7 @@ def test_shapes_without_figures():
 def test_stored_figures_are_never_rounded():
     a = build_answer(attempt(["short_name", "fiscal_year", "odd_usd"], [("Oracle", 2021, Decimal("1234567"))]),
                      FakeLookup())
-    assert a.lines == ["Odd: 1,234,567"]  # untraced and no dollar figure in the row: shown as is
+    assert a.lines == ["Odd: $1,234,567"]  # untraced: this large it is dollars, still every digit
 
 
 # -- with the database ---------------------------------------------------------
@@ -250,6 +253,166 @@ def test_every_reference_query_gets_an_answer_and_sources(reader):
         a = build_answer(Attempt(q["question"], None, q["sql"], run_query(q["sql"], reader), None, None), lookup)
         assert a.to_text()
         with_sources += bool(a.sources)
-    # Measured Dec 21, 2026: 63 of 83. The other 20 key queries return only a
+    # Measured Dec 28, 2026: 61 of 83 (63 before, but two were false: IBM's 39.6 days
+    # matched 39.6 billion dollars and Oracle's 29% margin 29 million, D048). The other 22 key queries return only a
     # calculated or rounded number (a margin, "in billions"), which has no stored source.
-    assert with_sources >= 63, with_sources
+    assert with_sources == 61, with_sources
+
+
+def test_a_large_calculated_amount_alone_in_its_row_is_shown_in_dollars():
+    from finsight.text_to_sql.answer import _format_calculated
+    assert _format_calculated("total_debt_excl_leases", Decimal(44762000000), None) == "$44,762 million"
+    assert _format_calculated("shares_bought_back", Decimal(44762000000), None) == "44,762,000,000"
+    assert _format_calculated("companies", Decimal(15), None) == "15"
+
+
+def test_columns_and_lines_with_nothing_in_them_are_left_out():
+    cols = ["short_name", "fiscal_year", "revenue", "missing_reason"]
+    one = build_answer(attempt(cols, [("Oracle", 2021, None, None)]), FakeLookup())
+    assert not any(line.startswith("Missing reason") for line in one.lines)
+    two = build_answer(attempt(cols, [("Oracle", 2021, None, None), ("Oracle", 2020, None, None)]), FakeLookup())
+    assert two.table[0] == ["Short name", "Fiscal year", "Revenue"] and all(len(r) == 3 for r in two.table)
+
+
+def test_a_change_in_a_rate_is_shown_in_percentage_points():
+    from finsight.text_to_sql.answer import _format_calculated
+    assert _format_calculated("change_in_rate_from_prior_year", Decimal("0.0402"), None) == "4.0 points"
+    assert _format_calculated("net_margin_change", Decimal("-0.0126"), None) == "-1.3 points"
+    assert _format_calculated("revenue_change_pct", Decimal("4.02"), None) == "4.02%"
+    assert _format_calculated("revenue_growth", Decimal("0.0402"), None) == "4.0%"
+
+
+# -- found by the pretend users (D048) ---------------------------------------
+
+def with_sql(sql, columns, rows, question="?"):
+    return Attempt(question, None, sql, QueryResult(tuple(columns), rows, False, 0.01), None, None)
+
+
+def percent_line(expression, value, column="change_pct"):
+    a = build_answer(with_sql(f"SELECT short_name, fiscal_year, {expression} AS {column} FROM y",
+                              ["short_name", "fiscal_year", column], [("Oracle", 2021, Decimal(value))]), FakeLookup())
+    return a.lines[0]
+
+
+def test_the_query_decides_whether_a_percent_column_is_a_fraction():
+    # 12,011 on 102,466 was shown as "0.1172%": the name ends in pct, the value is a fraction
+    assert percent_line("(c.value - p.value) / NULLIF(p.value, 0)", "0.1172") == "Change %: 11.7%"
+    assert percent_line("CASE WHEN p.value > 0 THEN (c.value - p.value) / p.value END", "-1.0816") == "Change %: -108.2%"
+    assert percent_line("100 * (c.value - p.value) / p.value", "11.72") == "Change %: 11.72%"
+    assert percent_line("round((c.value / p.value - 1) * 100.0, 2)", "0.84") == "Change %: 0.84%"
+
+
+def test_percent_anywhere_in_the_name_gets_its_sign():
+    assert percent_line("100 * capex / NULLIF(ocf, 0)", "52.64", "capex_pct_of_ocf") == "Capex pct of ocf: 52.64%"
+
+
+def test_a_fraction_defined_in_an_earlier_step_is_followed():
+    a = build_answer(with_sql("WITH g AS (SELECT cik, (a.v - b.v) / b.v AS growth_pct FROM t)"
+                              " SELECT short_name, fiscal_year, g.growth_pct AS best_pct FROM g",
+                              ["short_name", "fiscal_year", "best_pct"], [("Oracle", 2021, Decimal("0.25"))]), FakeLookup())
+    assert a.lines[0].endswith("25.0%")
+
+
+def test_dividing_by_a_plain_number_does_not_make_a_fraction():
+    assert percent_line("(a.margin_pct + b.margin_pct) / 2", "45.5", "average_margin_pct").endswith("45.5%")
+
+
+def test_a_distance_from_a_percentage_is_in_points():
+    assert percent_line("ni / NULLIF(rev, 0) - 0.12", "0.004179", "net_margin_minus_your_12_percent").endswith("0.4 points")
+
+
+def test_dollars_per_share_times_shares_is_dollars():
+    line = percent_line("value * 10", "51.40", "yearly_dividends_on_10_shares_usd")
+    assert line.endswith("$51.40")
+    assert percent_line("dividend_per_share * 200", "212.00", "dividends_on_200_shares").endswith("$212")
+
+
+def test_large_share_counts_are_in_millions_when_nothing_is_lost():
+    from finsight.text_to_sql.answer import _format
+    assert _format(Decimal(24720000000), "shares") == "24,720 million shares"
+    assert _format(Decimal(15004697000), "shares") == "15,004,697,000 shares"
+
+
+class SplitLookup(FakeLookup):
+    """An older share count that equals an unrelated dollar figure of the same year."""
+
+    def __init__(self):
+        super().__init__()
+        at = (2021, "FY", date(2021, 5, 31), "as filed")
+        self.values[Decimal(618000000)] = [Traced(8, ORCL, "goodwill", "Goodwill", "USD", *at, "used"),
+                                           Traced(9, ORCL, "diluted_shares", "Diluted shares", "shares", *at, "older")]
+
+    def metric_labels(self):
+        return {**super().metric_labels(), "goodwill": ("Goodwill", "USD"), "diluted_shares": ("Diluted shares", "shares")}
+
+
+def test_a_column_that_names_its_metric_is_not_given_another_metrics_unit():
+    a = build_answer(with_sql("SELECT f.value AS diluted_shares_as_first_reported FROM first_reported f",
+                              ["short_name", "fiscal_year", "diluted_shares_as_first_reported"],
+                              [("Oracle", 2021, Decimal(618000000))]), SplitLookup())
+    assert "618 million shares" in a.lines[0] and "$" not in a.lines[0]
+
+
+def test_an_older_version_is_only_matched_when_the_query_reads_older_versions():
+    columns, rows = ["short_name", "fiscal_year", "diluted_shares"], [("Oracle", 2021, Decimal(618000000))]
+    plain = build_answer(with_sql("SELECT a - b AS diluted_shares FROM annual_wide", columns, rows), SplitLookup())
+    history = build_answer(with_sql("SELECT value AS diluted_shares FROM value_history", columns, rows), SplitLookup())
+    assert not any("earlier version" in n for n in plain.notes)
+    assert any("earlier version" in n for n in history.notes)
+
+
+def notes_for(question, fiscal_year, end, quarter=None):
+    columns, row = ["short_name", "fiscal_year", "period_end", "revenue"], ["Oracle", fiscal_year, end, Decimal(5)]
+    if quarter:
+        columns, row = [*columns, "quarter"], [*row, quarter]
+    return " ".join(build_answer(attempt(columns, [tuple(row)], question), FakeLookup()).notes)
+
+
+def test_an_old_year_given_for_last_year_is_said():
+    assert "not the latest year" in notes_for("What was Oracle's turnover last year?", 2017, date(2017, 5, 31))
+    assert "not the latest year" not in notes_for("What was Oracle's turnover last year?", 2026, date(2026, 5, 31))
+    assert "not the latest year" not in notes_for("What was Oracle's turnover in 2017?", 2017, date(2017, 5, 31))
+    assert "not the latest year" not in notes_for("What was Oracle's worst year?", 2017, date(2017, 5, 31))
+
+
+def test_a_fiscal_year_given_for_a_calendar_year_is_said():
+    note = notes_for("Oracle calendar 2025 revenue", 2025, date(2025, 5, 31))
+    assert "calendar 2025" in note and "May 31, 2025" in note
+    assert "calendar" not in notes_for("Oracle fiscal 2025 revenue", 2025, date(2025, 5, 31))
+    assert "calendar" not in notes_for("Oracle calendar 2025 revenue", 2025, date(2025, 12, 31))
+
+
+def test_a_company_with_no_recent_report_is_said_when_the_latest_is_asked():
+    class Stale(FakeLookup):
+        def newest(self, cik):
+            return 2025, date(2026, 3, 31), date(2026, 5, 4), date(2026, 11, 25)
+
+    def notes(question, lookup):
+        rows = [("Oracle", 2026, 1, date(2026, 3, 31), Decimal(5))]
+        return " ".join(build_answer(attempt(["short_name", "fiscal_year", "quarter", "period_end", "revenue"],
+                                             rows, question), lookup).notes)
+    assert "newer reports" in notes("Oracle last quater how much they made", Stale())
+    assert "newer reports" not in notes("Oracle Q1 2026 revenue", Stale())
+    assert "newer reports" not in notes("Oracle last quarter revenue", FakeLookup())
+
+
+def test_days_are_never_taken_for_billions_of_dollars():
+    # IBM's 39.6 days was shown as "$39,600 million [1]": 39.6 billion matched a stored figure
+    lookup = FakeLookup()
+    lookup.values[Decimal("39600000000.0")] = lookup.values[Decimal("40479000000")]
+    days = build_answer(attempt(["short_name", "dso_days"], [("Oracle", Decimal("39.6"))]), lookup)
+    assert days.lines == ["Dso days: 39.6"] and not days.sources
+    named = build_answer(attempt(["short_name", "revenue_bn"], [("Oracle", Decimal("39.6"))]), lookup)
+    assert named.lines == ["Revenue: $39,600 million [1]"]
+
+
+def test_the_old_report_note_is_left_out_of_a_ranking_of_many_companies():
+    class Stale(FakeLookup):
+        def newest(self, cik):
+            return 2025, date(2026, 3, 31), date(2026, 5, 4), date(2026, 11, 25)
+
+        def companies(self):
+            return [(n, f"T{n}", f"Firm{n}", f"Firm{n} Inc.", []) for n in range(1, 6)]
+    a = build_answer(attempt(["short_name", "fiscal_year", "revenue"],
+                             [(f"Firm{n}", 2025, Decimal(5)) for n in range(1, 6)], "who is on top last year"), Stale())
+    assert not any("newer reports" in n for n in a.notes)

@@ -1,0 +1,124 @@
+{
+  "turns": [
+    {
+      "chat": [
+        "What was Apple's revenue in fiscal 2024?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "```sql\nSELECT short_name, fiscal_year, period_end, value AS revenue, unit\nFROM annual_values\nWHERE ticker = 'AAPL' AND metric = 'revenue' AND fiscal_year = 2024"
+      ]
+    },
+    {
+      "chat": [
+        "What was Nike's free cash flow in fiscal 2022?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "```sql\nSELECT short_name, fiscal_year, period_end, operating_cash_flow, capex,\n       operating_cash_flow - capex AS free_cash_flow\nFROM annual_wide\nWHERE ticker = 'NKE' AND fiscal_year = 2022",
+        "Nike's free cash flow in fiscal 2022 (year ended May 31, 2022) was $4,430 million. This is the $5,188 million of cash from operating activities left after $758 million of capital expenditures, meaning spending on long-term assets."
+      ]
+    },
+    {
+      "chat": [
+        "How much did Microsoft pay for acquisitions in fiscal 2024?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "```sql\nSELECT c.short_name, y.fiscal_year, a.period_end, a.value AS acquisitions_paid, a.unit, a.how,\n       m.reason AS missing_reason\nFROM companies c\nCROSS JOIN (SELECT 2024 AS fiscal_year) y\nLEFT JOIN annual_values a ON a.cik = c.cik AND a.fiscal_year = y.fiscal_year AND a.metric = 'acquisitions_paid'\nLEFT JOIN missing_values m ON m.cik = c.cik AND m.fiscal_year = y.fiscal_year AND m.metric = 'acquisitions_paid'\nWHERE c.ticker = 'MSFT'",
+        "Our data doesn't include what Microsoft paid for acquisitions in fiscal 2024, and that hasn't been checked against the filing. The latest figure we have is for an older year: Microsoft paid $71 million in fiscal 2011.",
+        "Our data doesn't include what Microsoft paid for acquisitions in fiscal 2024, so I can't give you an amount. That figure hasn't yet been checked against the company's filing."
+      ]
+    },
+    {
+      "chat": [
+        "What was Tesla's revenue in 2024?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "NO_QUERY: Tesla is not one of the 15 companies in the database, so its revenue is not available."
+      ]
+    },
+    {
+      "chat": [
+        "How much profit did Costco make in 2012?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "```sql\nSELECT short_name, fiscal_year, period_end, value AS net_income, unit,\n       'Profit taken as net income; 2012 taken as Costco fiscal year 2012 (ending on period_end), not the calendar year' AS basis\nFROM annual_values\nWHERE ticker = 'COST' AND metric = 'net_income' AND fiscal_year = 2012",
+        "Costco made a profit (net income) of $1,709 million in fiscal 2012, its financial year that ended Sep 2, 2012."
+      ]
+    },
+    {
+      "chat": [
+        "How much profit did Costco make in 2012?",
+        "no, I meant operating profit"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "QUESTION: What was Costco's operating profit (operating income) in fiscal 2012?\n```sql\nSELECT v.short_name, v.fiscal_year, v.period_end, v.value AS operating_income, v.unit\nFROM annual_values v\nWHERE v.ticker = 'COST' AND v.metric = 'operating_income' AND v.fiscal_year = 2012\nUNION ALL\nSELECT short_name, fiscal_year, NULL, NULL, 'missing: ' || reason\nFROM missing_values\nWHERE ticker = 'COST' AND metric = 'operating_income' AND fiscal_year = 2012"
+      ]
+    },
+    {
+      "chat": [
+        "Compare Microsoft's and Google's net margins over the last 5 years"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "```sql\nWITH y AS (\n  SELECT c.cik, c.short_name, w.fiscal_year, w.period_end, w.net_income, w.revenue,\n         row_number() OVER (PARTITION BY c.cik ORDER BY w.fiscal_year DESC) AS rn\n  FROM companies c\n  JOIN annual_wide w ON w.cik = c.cik\n  WHERE c.ticker IN ('MSFT', 'GOOGL')\n)\nSELECT y.short_name, y.fiscal_year, y.period_end, y.net_income, y.revenue,\n       y.net_income / NULLIF(y.revenue, 0) AS net_margin,\n       (SELECT string_agg(m.metric || ': ' || m.reason, '; ')\n        FROM missing_values m\n        WHERE m.cik = y.cik AND m.fiscal_year = y.fiscal_year\n          AND m.metric IN ('net_income', 'revenue')) AS missing\nFROM y\nWHERE y.rn <= 5\nORDER BY y.fiscal_year, y.short_name",
+        "Microsoft had the higher net margin in each fiscal year both companies report here, 2022 through 2025. In the latest years shown, Microsoft's was 40.3% in fiscal 2026 and Alphabet's (Google's parent) was 32.8% in fiscal 2025. Their fiscal years end in different months (June and December)."
+      ]
+    },
+    {
+      "chat": [
+        "Which companies grew revenue more than 20% last fiscal year?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "```sql\nWITH latest AS (\n  SELECT cik, max(fiscal_year) AS fiscal_year\n  FROM annual_values\n  WHERE metric = 'revenue'\n  GROUP BY cik\n)\nSELECT c.short_name,\n       l.fiscal_year,\n       cur.period_end,\n       cur.value AS revenue,\n       prev.value AS revenue_prior_year,\n       CASE WHEN prev.value > 0 THEN (cur.value - prev.value) / prev.value END AS revenue_growth,\n       CASE WHEN prev.value > 0 THEN (cur.value - prev.value) / prev.value > 0.20 END AS grew_more_than_20_pct,\n       (SELECT string_agg(m.fiscal_year || ' ' || m.metric || ': ' || m.reason, '; ')\n        FROM missing_values m\n        WHERE m.cik = c.cik AND m.metric = 'revenue'\n          AND (m.fiscal_year IN (l.fiscal_year, l.fiscal_year - 1)\n               OR m.fiscal_year > l.fiscal_year)) AS missing\nFROM companies c\nLEFT JOIN latest l ON l.cik = c.cik\nLEFT JOIN annual_values cur ON cur.cik = c.cik AND cur.metric = 'revenue' AND cur.fiscal_year = l.fiscal_year\nLEFT JOIN annual_values prev ON prev.cik = c.cik AND prev.metric = 'revenue' AND prev.fiscal_year = l.fiscal_year - 1\nORDER BY revenue_growth DESC NULLS LAST",
+        "Only NVIDIA grew revenue more than 20% among the companies in our data, with growth of 65.5% in fiscal 2026, which ended Jan 25, 2026. Each company was checked on its latest fiscal year shown, either 2025 or 2026."
+      ]
+    },
+    {
+      "chat": [
+        "How much did Exxon make last quarter?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "```sql\nSELECT short_name, fiscal_year, quarter, period_end, net_income, revenue\nFROM quarterly_wide\nWHERE ticker = 'XOM' AND net_income IS NOT NULL\nORDER BY period_end DESC\nLIMIT 1",
+        "Exxon Mobil made a profit (net income) of $15,413 million in Q3 fiscal 2026, the quarter ended Sep 30, 2026. Its revenue, the money taken in before costs, was $113,164 million."
+      ]
+    },
+    {
+      "chat": [
+        "How much did Exxon make last quarter?",
+        "and the same quarter a year before?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "QUESTION: What were Exxon Mobil's net income and revenue in Q3 fiscal 2025, compared with Q3 fiscal 2026?\n```sql\nSELECT short_name, fiscal_year, quarter, period_end, net_income, revenue\nFROM quarterly_wide\nWHERE ticker = 'XOM' AND quarter = 3 AND fiscal_year IN (2025, 2026)\nORDER BY period_end",
+        "Exxon Mobil's net income in Q3 fiscal 2025 was $7,548 million on revenue of $85,294 million. In Q3 fiscal 2026, Exxon Mobil's net income was $15,413 million on revenue of $113,164 million."
+      ]
+    },
+    {
+      "chat": [
+        "Why did NVIDIA's revenue grow so much in fiscal 2024?"
+      ],
+      "model": "claude:claude-sonnet-5-6",
+      "recorded": "2026-12-28",
+      "replies": [
+        "NO_QUERY: The database holds no report text or product and segment figures, so it cannot show why NVIDIA's revenue grew in fiscal 2024, although it can show how much total revenue, costs and profit changed from fiscal 2023."
+      ]
+    }
+  ]
+}

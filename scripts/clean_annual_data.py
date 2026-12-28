@@ -6,12 +6,11 @@ Usage:
     python scripts/clean_annual_data.py 789019 --table 5     # last 5 years as a table
 
 Reads data/raw/sec/companyfacts/ (download first with download_sec_data.py).
-Nothing is written yet: loading into the database is task 2.5.
+Only prints: loading into the database is scripts/load_database.py.
 Thin entry point: the logic lives in finsight.ingestion.annual and annual_checks.
 """
 
 import argparse
-import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -19,7 +18,7 @@ from pathlib import Path
 from finsight.catalog import load_catalog
 from finsight.ingestion.annual import annual_facts, map_to_metrics, mark_defaults, wanted_tags
 from finsight.ingestion.annual_checks import check_annual
-from finsight.ingestion.sec import raw_company_facts_path
+from finsight.ingestion.raw import NotDownloaded, load_raw
 
 RAW_DIR = Path(__file__).resolve().parents[1] / "data" / "raw"
 SHOWN_PER_CHECK = 5
@@ -55,12 +54,11 @@ def main(argv: list[str] | None = None) -> int:
     catalog = load_catalog()
     wanted = wanted_tags(catalog)
     for cik in args.ciks:
-        path = raw_company_facts_path(cik, RAW_DIR)
-        if not path.exists():
-            print(f"{cik}: not downloaded ({path.name}); run download_sec_data.py first",
-                  file=sys.stderr)
+        try:
+            raw = load_raw(cik, RAW_DIR).raw
+        except NotDownloaded as err:
+            print(err, file=sys.stderr)
             return 1
-        raw = json.loads(path.read_text())
         facts = annual_facts(raw, wanted)
         values = mark_defaults(map_to_metrics(facts, catalog))
         defaults = [v for v in values if v.is_default]

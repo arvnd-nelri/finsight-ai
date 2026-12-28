@@ -35,6 +35,41 @@ CALCULATED = {"free cash flow": ["operating_cash_flow", "capex"], "net margin": 
               "days payable outstanding": ["accounts_payable", "cost_of_revenue"],
               "days sales outstanding": ["accounts_receivable", "revenue"]}
 
+# How people name the ratios of form_sql.CALCULATED (each is also known by its own name)
+CALCULATED_WORDS = {
+    "gross_margin": ["gross profit margin"],
+    "operating_margin": ["operating profit margin", "operating income margin"],
+    "net_margin": ["net profit margin", "net income margin", "profit margin"],
+    "free_cash_flow": ["fcf"],
+    "free_cash_flow_margin": ["fcf margin"],
+    "debt_to_equity": ["debt-to-equity", "debt/equity", "d/e ratio"],
+    "return_on_assets": ["roa"],
+    "return_on_equity": ["roe"],
+    "effective_tax_rate": ["tax rate"],
+    "dividend_payout_rate": ["payout ratio", "dividend payout ratio", "dividend payout"],
+    "quick_ratio": ["acid test"],
+    "asset_turnover": ["total asset turnover"],
+    "days_sales_outstanding": ["dso"],
+    "days_payable_outstanding": ["dpo", "days payables outstanding"],
+    "days_inventory_outstanding": ["dio", "days of inventory"],
+    "cash_returned_to_shareholders": ["returned to shareholders", "return to shareholders",
+                                      "returned to its shareholders"],
+    "interest_coverage": ["interest cover", "times interest earned"],
+}
+
+
+def calculated_in(question: str) -> list[str]:
+    """Calculated figures a question asks for by name, longest names first."""
+    from finsight.text_to_sql.form_sql import CALCULATED
+    phrases = {p: c for c in CALCULATED for p in (c.replace("_", " "), *CALCULATED_WORDS.get(c, []))}
+    text, found = question.lower(), []
+    for phrase in sorted(phrases, key=len, reverse=True):
+        pattern = rf"(?<!\w){re.escape(phrase)}s?(?!\w)"
+        if re.search(pattern, text):
+            found += [phrases[phrase]] if phrases[phrase] not in found else []
+            text = re.sub(pattern, " ", text)
+    return found
+
 
 def companies_in(question: str, companies) -> set[int]:
     """Companies the question names: names and aliases in any case, tickers in capitals."""

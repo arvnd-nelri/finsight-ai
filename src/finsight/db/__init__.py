@@ -137,12 +137,14 @@ def value_rows(c: CleanedCompany) -> list[Row]:
 
 def _filings(c: CleanedCompany, rows: list[Row]) -> list[tuple]:
     needed = {i.accn for r in rows for i in r.inputs}
+    filers = c.raw.get("filers", {})  # reports filed under a later SEC number (D049)
     found = {}
     for tag in c.raw.get("facts", {}).get("us-gaap", {}).values():
         for entries in tag["units"].values():
             for e in entries:
                 if e["accn"] in needed:
-                    found[e["accn"]] = (e["accn"], c.cik, e["form"], e["filed"], filing_index_url(c.cik, e["accn"]))
+                    found[e["accn"]] = (e["accn"], c.cik, e["form"], e["filed"], 
+                                        filing_index_url(filers.get(e["accn"], c.cik), e["accn"]))
     return list(found.values())
 
 

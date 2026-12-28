@@ -81,3 +81,11 @@ def test_answerable_questions_get_a_second_look(reader, question):
 ])
 def test_questions_outside_our_data_get_no_second_look(reader, question):
     assert second_look(question, reader) is None
+
+
+def test_a_why_question_gets_no_second_look():
+    class NoDatabase:
+        def execute(self, *_):
+            raise AssertionError("should stop before the database")
+
+    assert second_look("Why did Pfizer's revenue fall after fiscal 2022?", NoDatabase()) is None

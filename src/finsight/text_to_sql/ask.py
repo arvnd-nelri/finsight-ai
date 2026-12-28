@@ -13,6 +13,9 @@ cover, the model is told so and asked once more; other refusals stand.
 The bake-off (task 3.6) asks with `max_retries=0`, so every model is graded on
 its first try, as before; the app uses retries.
 
+In a chat (`chat`, the text of conversation.py, D046) the model sees the earlier
+turns, says how it reads the message, and may ask one question back.
+
 Nothing here formats the final answer (task 3.7, `answer.py`).
 """
 
@@ -20,6 +23,7 @@ from dataclasses import dataclass, replace
 
 import psycopg
 
+from finsight.text_to_sql.conversation import read_chat_reply
 from finsight.text_to_sql.guide import build_guide, load_examples
 from finsight.text_to_sql.models import Model, Reply
 from finsight.text_to_sql.prompt import read_reply, system_prompt
@@ -39,11 +43,19 @@ class Attempt:
     error: str | None               # unreadable reply, rejected or failed query
     earlier: tuple["Attempt", ...] = ()  # failed or wrongly refused tries before this one, oldest first
     covered: str | None = None            # for a refusal that got a second look: what our data has
+    form: dict | None = None              # the checked form, if the SQL was written from one (form.py, D041)
+    form_notes: tuple[str, ...] = ()      # what the form took for granted ("profit" = net income)
+    form_fixes: tuple[str, ...] = ()      # what code corrected in the model's form
+    form_skipped: str | None = None       # why the form was not used and the model wrote the SQL
+
+    asked_back: str | None = None         # the model's question to the user (conversation.py, D046)
 
     @property
     def outcome(self) -> str:
         if self.result is not None:
             return "rows"
+        if self.asked_back:
+            return "question"
         return "no query" if self.no_query_reason else "error"
 
     @property
@@ -72,33 +84,41 @@ def refusal_message(question: str, refused: Attempt) -> str:
 
 
 def ask(question: str, model: Model, conn: psycopg.Connection, system: str | None = None,
-        max_retries: int = 0, check_refusal=second_look) -> Attempt:
+        max_retries: int = 0, check_refusal=second_look, chat: str | None = None) -> Attempt:
     """Ask one question. `conn` should be the read-only user's connection.
     `max_retries` is the number of extra tries for failed queries; with any
-    retries, a refusal also gets one second look of its own (D040)."""
+    retries, a refusal also gets one second look of its own (D040). `chat` is
+    the chat so far with the question at its end (conversation.chat_prompt)."""
     system = system if system is not None else build_system(conn)
     earlier: list[Attempt] = []
-    prompt = question
+    message = prompt = chat or question
     fixes_left, look_left = max_retries, max_retries > 0
     while True:
-        attempt = _try(question, prompt, model, conn, system, tuple(earlier))
+        attempt = _try(question, prompt, model, conn, system, tuple(earlier), chat)
+        question = attempt.question  # in a chat: how the model read the message
         if attempt.outcome == "error" and fixes_left:
             fixes_left -= 1
-            prompt = retry_message(question, attempt)
+            prompt = retry_message(message, attempt)
         elif attempt.outcome == "no query" and look_left and check_refusal:
             look_left = False
-            covered = check_refusal(question, conn)
+            covered = check_refusal(attempt.question, conn)
             if covered is None:  # our data does not cover it: the refusal stands
                 return attempt
             attempt = replace(attempt, covered=covered)
-            prompt = refusal_message(question, attempt)
+            prompt = refusal_message(message, attempt)
         else:
             return attempt
         earlier.append(attempt)
 
 
-def _try(question: str, prompt: str, model: Model, conn, system: str, earlier: tuple) -> Attempt:
+def _try(question: str, prompt: str, model: Model, conn, system: str, earlier: tuple,
+         chat: str | None = None) -> Attempt:
     reply = model.reply(system, prompt)
+    if chat:
+        read = read_chat_reply(reply.text, chat)
+        if read.ask or read.problem:
+            return Attempt(question, reply, None, None, None, read.problem, earlier, asked_back=read.ask)
+        question = read.question or question
     draft = read_reply(reply.text)
     if draft.sql is None:
         error = None if draft.no_query_reason else "the reply had no SQL and no NO_QUERY line"
