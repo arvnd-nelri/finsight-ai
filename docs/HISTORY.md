@@ -1412,8 +1412,10 @@ Raw SEC values below are not yet validated against the filings (task 2.6).
   due in later years) and G37 ("the lines" in an answer). 933 tests pass (922 before).
 - The user approved the last 6 questions ($0.0182). All 75: 44 of 61 right, pass mark 45 missed by one.
   The 17 others sorted by cause (table in D064); new gaps G38 (points left out) and G39 (card not found).
-- Every file of the repo checked before the push: README, ARCHITECTURE, PROJECT, QUESTIONS, GAPS
-  and PROGRESS were behind and are updated. Free checks: 83 of 83 answers of the answer key
+- Repo check before the push: every file scanned for secrets, private data and broken links; the
+  docs that describe the current state were compared with the code. README, ARCHITECTURE, PROJECT,
+  QUESTIONS, GAPS and PROGRESS were behind and are updated. AUDIT and the old entries of
+  DECISIONS and HISTORY were not read line by line. Free checks: 83 of 83 answers of the answer key
   unchanged, the saved demo answers still work. Task 4.3 closed: 55 of 61 (90%), G28 and G34 fixed.
 - Agreed: the fixes for the 17 weak answers are in the plan (step 3c, tasks 4.5 and 4.6); the
   details are planned later.
