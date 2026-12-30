@@ -1,9 +1,20 @@
-<!-- DECISIONS.md — why we chose each technology -->
+<!-- DECISIONS.md — every choice: why, the alternatives, the trade-offs -->
 
 # FinSight AI — Technical Decisions
 
 This document records important
 project decisions and their reasons.
+
+## What Each Decision Records
+
+New decisions should include:
+
+- Date
+- Decision
+- Reason
+- Alternatives considered
+- Trade-offs
+- Status
 
 ## Decision Log
 
@@ -588,17 +599,6 @@ the gate. The statement reader is text-based and refuses to answer when
 places disagree.
 
 Status: Accepted
-
-## Future Decisions
-
-New decisions should include:
-
-- Date
-- Decision
-- Reason
-- Alternatives considered
-- Trade-offs
-- Status
 
 ## D021 — A Total Is Never Smaller Than Its Part (Tag Choice)
 
@@ -1829,3 +1829,689 @@ Trade-offs:
   gets a clear message.
 - If a figure changes, its old short answer is not shown, only the live
   figures. `record_demo.py --check` finds this for free.
+
+---
+
+## D052 — Close Milestone 3 With Its Open Points Moved to Later Milestones
+
+Date: December 28, 2026
+
+Decision:
+Milestone 3 is done. The unfinished parts of task 3.12 move to `GAPS.md`
+(G6, G9, G10 extended; G24, G25, G26 new).
+
+Reason:
+The definition of done is met: Claude Sonnet 72 of 83 (pass mark 80%), 7 of 7
+refusals, 45 of 48 real-user questions, 719 tests. None of the 11 misses, read
+by hand, showed a wrong stored figure. On Dec 27 the user wanted better answers
+before closing; that work has since been done in large part.
+
+Alternatives:
+A. Finish all of 3.12 first: better answers, but "why" questions wait and credit
+   would go on more test runs.
+B. Drop the open points: they would be forgotten.
+
+Trade-offs:
+- The pretend users' chats were not judged again after the fixes (G15).
+- One or two runs only; the score moves by chance (G13).
+
+---
+
+## D053 — Milestone 4 Approach: Any Question the Reports Can Answer
+
+Date: December 28, 2026; goals widened by the user December 29
+
+Decision (goals agreed; the technical choices stay proposed until each is tested):
+1. **Scope:** any question about the report text; numbers missing from the
+   database; math on them; the "why" behind a database number; comparing reports.
+2. **Math:** the AI finds the number, code calculates. Always with a disclaimer.
+   The database comes first; a report number never replaces a stored one.
+3. **Reports:** the whole 10-K, tables included. NVIDIA and Nike fiscal 2024
+   first, then all companies (14 fiscal 2024 10-Ks are on disk; not Microsoft's),
+   then a second year for the comparison questions.
+4. **Splitting:** by headings and paragraphs, about 300-500 words; a table stays
+   whole with its title, years and units.
+5. **Search:** keywords, then meaning (embeddings), then both, then reranking.
+   Each step must raise the score to stay.
+6. **Storage:** the PostgreSQL we have.
+7. **Writer:** Claude Haiku 5.5 from the passages; code checks each quote. With
+   no AI, the passages are shown. Switching as in D044, demo mode as in D051.
+8. **Who answers:** simple rules in code choose between database and reports.
+
+Reason:
+The first plan covered only "why" and risk questions from two sections. The user
+wants every text question answered, and an interview-level project. Our 40
+figures cover common number questions; the reports hold the rest. What makes it
+credible is the measured score of each step, not the number of tools.
+
+Alternatives:
+1. "Why" and risks only: smaller, but competitors, employees or R&D stay
+   unanswered.
+2. Let the AI calculate: less code, but language models make arithmetic mistakes.
+3. Items 7 and 1A only: less noise, but misses most tables and business facts.
+   10-Qs too: more period mistakes; later if needed.
+4. Fixed-length pieces: simplest, but cuts sentences and tables.
+5. Everything switched on from the start: nobody could say what helped.
+6. pgvector (needs an install; useful if search is slow); Chroma (a second
+   database to keep running).
+7. Claude Sonnet as the writer: about 20 times the price per token.
+
+Placed later, each as an experiment with a test that decides (asked by the user):
+- **Training our own search model:** Milestone 7, which is about fine-tuning. It
+  needs question-passage pairs, which Milestone 4 produces.
+- **Several agents:** Milestone 5, compared with one agent on the same questions.
+- **Knowledge graph:** after 4.8, if comparison questions fail because facts are
+  spread over many passages.
+
+Trade-offs:
+- Reading numbers from tables is the hardest part: a wrong year or unit looks
+  right. Hence the disclaimer, the passage, and a separate score.
+- Haiku was never tested by us (G19); ask before using Sonnet instead.
+- More work and more cost than the first plan: at most $0.50 (D054).
+
+---
+
+## D054 — 150 Report Questions, Chosen From What the Target Users Need
+
+Date: December 29, 2026
+
+Decision (asked for by the user: a robust model, tested the way our users ask):
+150 questions instead of 60: 90 open, 60 locked. The mix follows the target
+users, plus 30 rewordings of open questions. Results are shown by kind and by
+user group, not only as one score. Table in `PROGRESS.md`.
+
+Reason:
+- Size: a score of 80% on 24 locked questions could really be anywhere from
+  about 60% to 91%; on 60 it is about 68% to 88% (95% interval).
+- Kinds: the first 30 had only about 4 questions of each kind, too few to see
+  which kind is weak.
+- Users: in 29,242 real investor questions (D042), 47.5% asked to explain or
+  interpret, so "why" is the largest group here.
+
+Alternatives:
+A. 60 questions: quicker, but the score is too uncertain.
+B. 500 or more, generated: many copies of the same shapes, and the answers could
+   not all be checked in the report. Milestone 6 can grow the set.
+
+Trade-offs:
+- More hours of writing and checking; each answer must be found in a report.
+- All of it is still written by AI. Real people are better evidence (G15).
+- The investor study was mostly about market data, so its shares are a guide,
+  not a rule.
+
+How they are made (decided by the user on December 29: separate agents, no lower
+standards; prompts in `eval/report_question_prompts.md`):
+1. Writers get only a user description, never the report, the code or the plan.
+   Each user group has one Claude and one Gemini writer.
+2. Two finders answer every question separately, with word-for-word quotes.
+3. A judge settles differences and drops weak or repeated questions.
+4. Code checks every quote, calculation and figure, picks the set and locks part
+   of it. The text of locked questions is never printed.
+
+Result for Part A: 128 written, 95 kept by the judges, 15 repeats removed, 60
+picked from the 80 left. The finders gave the same answer on 125 of 128.
+- Only 9 different fact questions survived, so facts are 9 instead of 13, numbers
+  13 instead of 11, risks 8 instead of 6. Part B makes up for it. Rejected:
+  taking weaker fact questions to fill the number.
+- The locked set came out harder (8 of 20 hard, against 6 of 40 open). Fixed the
+  same day with new, unread questions (D055).
+
+---
+
+## D055 — Report Questions Start From What Real People Asked
+
+Date: December 29, 2026
+
+Decision (idea of the user): collect questions real people asked online, keep the
+link, reword them for NVIDIA and Nike, and answer them the same way as in D054.
+Added to the 60, so Part A has 113 questions, 38 of them locked.
+
+How:
+1. Four agents collected 213 questions from 100 pages on 33 sites: forums, earnings
+   calls, professional question sets, companies' own investor FAQs, and users of
+   similar apps. They also noted 15 complaints about such apps.
+2. Another agent opened 22 of the links at random: 18 confirmed, 2 were a tool
+   maker's own demo examples, 2 could not be checked. That demo page, adverts and
+   bank-only questions were removed: 175 left.
+3. 76 were chosen by code and given to two agents that reworded them without seeing
+   the reports: 67 written, 9 fitted neither company or were too vague.
+4. Two finders, a judge and the code checks, as in D054. 7 repeats removed, 7 more
+   dropped by the judges: 53 kept.
+5. The locked set was drawn again, only from questions nobody building the search
+   had read: 15 of 38 are hard, against 27 of 75 open.
+
+Reason:
+- Real people ask different things: only 7 of the 67 repeated another question.
+- Real questions are harder. The report fully answers 12 of the 53, partly 24, not
+  at all 17; of the AI-written 60 it fully answers 48. People build in wrong or old
+  assumptions and rarely name a year.
+- Of the 204 questions that were not adverts, 18% cannot be answered from a yearly
+  report (price, forecast, advice), so "I don't know" must be tested well.
+
+Alternatives:
+A. Keep only the AI-written 60: the score would look better than real use.
+B. Replace them all: real lenders and real "why" follow-ups are too few.
+C. Copy the posts word for word: other people's text, and mostly about other companies.
+
+Trade-offs:
+- They are real needs in our words, not people using our app (G15).
+- Reddit and Money Stack Exchange could not be opened. Quora is the largest single
+  source, often seen only as a title. The shares above depend on where we looked.
+- Few lender questions (2 of the 53).
+- One judge opened the checker's code and three older answers, against its
+  instructions. Kept: neither tells it anything about the search.
+
+---
+
+## D056 — How a Report Is Cut Into Pieces
+
+Date: December 29, 2026 (built and tested in task 4.2)
+
+Decision:
+1. **Size** (changed to 200 words in D057; the numbers below are for 450):
+   paragraphs under the same heading, at most 450 words. After 150 words
+   a new heading starts a new piece, so very short sections share one.
+2. **Tables** stay whole, with the short sentence before them and their footnotes.
+   A longer table or paragraph is its own, longer piece.
+3. **Never cut:** a paragraph, a table row, or from one Item of the 10-K to the next.
+4. **Left out:** page headers and footers, and the list of contents. A sentence cut
+   by a page break is joined again. Pictures cannot be read as text (G27).
+5. **Each piece knows** its report, Item, headings, printed page and link. If it holds
+   parts of two sections, it is named after what they share, not after one of them.
+6. **Headings** are found by their look (all bold, or larger type), because the two
+   companies write them differently.
+7. **Stored** in two PostgreSQL tables, `reports` and `report_pieces`, apart from the
+   number tables: loading a company's numbers again must not delete its report. The
+   read-only user can read them.
+
+Result: NVIDIA 180 pieces, Nike 190; half have under about 290 words. All 334 quotes
+of the answer key are inside one piece, and table rows keep their years and unit.
+
+Reason:
+A number without its year or unit is the mistake we fear most. Small pieces make the
+search exact and the AI cheaper; whole paragraphs and tables keep the meaning.
+
+Alternatives:
+A. Fixed length: simplest. We ran the same tests on pieces of 5 lines: they failed.
+B. One piece per section: some risk or tax sections are thousands of words.
+C. Pieces that overlap: the same sentence would be found twice. We can add it if the
+   search misses answers at the edges.
+
+Trade-offs:
+- 12 of the 370 pieces are longer than 450 words, the longest 860 (Nike's list of
+  executives). Many small search models read only about 350 words, so the length a
+  model can read is a condition when we choose one in 4.3.
+- The link opens the start of the section, not the sentence.
+- Tested on two reports. Other companies' files may be laid out differently, so the
+  same tests run again for each one in 4.7.
+
+---
+
+## D057 — Keyword Search First, With Pieces of 200 Words
+
+Date: December 29, 2026 (task 4.3, step 1)
+
+Decision:
+1. **Keyword search** with the BM25 formula, written as one SQL query. Rare words
+   count more, and long pieces get no advantage. No new library.
+2. **Pieces of up to 200 words** instead of 450. Tables and paragraphs still stay whole.
+3. The search also reads the company, year and section titles of each piece.
+4. A follow-up ("why?") is searched together with the question before it. Task 4.6
+   replaces this with a rewritten question.
+5. **How it is scored:** the 61 open questions that have an answer in the report. A
+   piece is right if it holds an expected quote, for a table row with its years.
+   Two measures: the first 5 pieces (the target of 80%), and the first 1,400 words.
+
+Result, same amount of text to read (1,400 words):
+
+| Pieces up to | Questions found | Proof found | Top 5 |
+| --- | --- | --- | --- |
+| **200 words** | **46 of 61** | 53% | 42 |
+| 450 words | 39 | 44% | 43 |
+| 800 words | 35 | 40% | 45 |
+
+Reason:
+- The rule was fixed before the test: change the size only if another one finds at
+  least 3 more questions for the same reading. Five large pieces hold more text than
+  five small ones, so the top 5 alone would favour large pieces.
+- 200 words was best at every amount tried, from 700 to 4,000 words.
+- BM25 against PostgreSQL's own ranking: 42 and 39 in the top 5 (46 and 45 for the
+  same reading). At 450 words, 43 and 37.
+
+Weak points found:
+- **Other words:** "How many people work at NVIDIA?" misses "29,600 employees".
+- **Typos and rewordings:** 2 of 12 found, against 8 of 12 as first asked.
+- Numbers (7 of 12) and "why" questions (10 of 16) are the weakest kinds in the top 5.
+
+Alternatives:
+A. PostgreSQL's own ranking: built in, but does not know which words are rare.
+B. A search engine such as Elasticsearch: made for millions of texts, one more
+   program to run.
+C. Keep 450 words: fewer pieces, but fewer answers for the same reading.
+
+Trade-offs:
+- 61 questions are few. 46 against 39 could still be luck (about 7%), and the titles
+  helped by only 2 questions. Checked again with meaning search: 200 words stays (D058).
+- 88 of the 651 pieces are longer than 200 words, because a table or paragraph stays
+  whole; 24 are longer than 350.
+
+---
+
+## D058 — Meaning Search With a Small Free Model on the Laptop
+
+Date: December 29, 2026 (task 4.3, step 2; download approved by the user)
+
+Decision:
+1. **Model:** `qwen3-embedding:0.6b` (639 MB, Apache 2.0 license), run by Ollama, which
+   was already installed. It turns each piece and each question into 1,024 numbers;
+   similar meanings get similar numbers. Nothing leaves the laptop, no cost.
+2. **Storage:** the numbers are in PostgreSQL (`report_vectors`, 3.7 MB for 651 pieces),
+   and one SQL query compares them. No pgvector: a question takes 80 ms.
+3. **It stays, together with keyword search**, not instead of it.
+4. A text too long for the model, a missing model, or a piece without its numbers is
+   an error with an instruction, never a silent gap.
+
+Result on the 61 open questions (12 of them also asked in other words):
+
+| | Keywords | Meaning |
+| --- | --- | --- |
+| Right piece in the top 5 | 42 (69%) | 44 (72%) |
+| First 1,400 words | 46 (75%) | 49 (80%) |
+| **Reworded questions, top 5** | **2 of 12** | **8 of 12** |
+| "Why" questions, top 5 | 10 of 16 | 13 of 16 |
+| Lender questions, top 5 | 6 of 9 | 2 of 9 |
+
+Reason:
+- The rule was fixed before the test: keep it if it finds at least 3 more of the 61, or
+  at least 3 more of the 12 reworded. The first failed (+2), the second passed (+6).
+- They miss different questions: 11 are found only by meaning, 9 only by keywords, 33 by
+  both. Used together, at most 53 of 61 (87%) can be reached from their top 5 lists.
+- Many misses are near: "How many people work at NVIDIA?" went from place 138 to 7.
+  Moving good pieces up from places 6-12 is what reranking is for.
+
+Alternatives:
+A. `nomic-embed-text` (274 MB): smaller, older. `embeddinggemma` (622 MB): similar size.
+   Neither was tested; the first model was enough to answer "does meaning help?".
+B. A paid embedding service: costs money and sends the text away.
+C. pgvector: worth an install only when search is slow, with many more reports.
+
+Trade-offs:
+- It needs Ollama running. Without it, keyword search still works (for 4.4).
+- It always returns something, also when the report has no answer, so a good place in the
+  list proves nothing. "I don't know" must come from reading the passages (4.4).
+- Weak on exact terms such as "covenants" and "credit agreements", which lenders use.
+- The instruction put in front of a question was written once and not tuned on the tests.
+
+**Checked afterwards (Dec 29, the user asked): is 5 the right number, and is 200 words
+also right for meaning search?** Neither had been tested. One-off measurement, same 61
+open questions, nothing stored.
+
+*How many pieces?* "The best 5" came from the first plan, when pieces had 450 words
+(about 1,500 words to read). With 200-word pieces, 5 is only about 870 words.
+
+| Pieces read | Keywords | Meaning | Reworded, meaning | Words to read |
+| --- | --- | --- | --- | --- |
+| 3 | 36 | 37 | 7 of 12 | 540 |
+| 5 | 42 | 44 | 8 | 870 |
+| **8** | **49** | **51 (84%)** | **10** | **1,400** |
+| 10 | 49 | 52 | 10 | 1,750 |
+| 15 | 50 | 58 | 12 | 2,600 |
+| 20 | 52 | 59 | 12 | 3,500 |
+
+- **Proposed, not decided:** the AI reads the best 8. That is the biggest step for the
+  extra reading, and the same 1,400 words the sizes were compared with. To be confirmed
+  with real answers in 4.4: more text costs more and can distract the AI.
+- **The target stays 80% in the top 5.** Counting 8 instead would reach it without any
+  better search. Both numbers are reported from now on.
+
+*Which size, with meaning search?* Same rule as D057 (at least 3 more questions for
+1,400 words, or no change):
+
+| Pieces up to | Reading 1,400 words | Top 5 | Reworded, 1,400 words |
+| --- | --- | --- | --- |
+| **200 words** | **49 of 61** | 44 | 10 of 12 |
+| 450 words | 46 | 49 | 12 |
+| 800 words | 40 | 47 | 10 |
+
+- 200 words stays. It was best for all 61 questions at every amount from 700 to 4,000
+  words. The lead over 450 is small (3 questions), and 450 did slightly better on the
+  reworded ones.
+- In the top 5, 450 wins only because five such pieces hold 1,520 words, not 860.
+
+---
+
+## D059 — Both Searches Together, Joined by Place
+
+Date: December 29, 2026 (task 4.3, step 3)
+
+Decision:
+1. Every question goes to both searches, and the two lists are joined by **place**:
+   each piece gets 1 / (60 + its place) from each list, added up. The method is called
+   reciprocal rank fusion (RRF). Scores are not used, because the two scales differ.
+2. The usual value 60 and the first 100 of each list were set before the test and are
+   not tuned on it.
+3. Without Ollama the joined search is an error with an instruction, never a keyword
+   result that looks like the full search. What the chat page does then: task 4.4.
+
+Result on the 61 open questions:
+
+| | Keywords | Meaning | Both |
+| --- | --- | --- | --- |
+| **Top 5** | 42 (69%) | 44 (72%) | **48 (79%)** |
+| Top 8 | 49 (80%) | 51 (84%) | 51 (84%) |
+| Reworded, top 5 (of 12) | 2 | 8 | 8 |
+| Lender questions, top 5 (of 9) | 6 | 2 | 5 |
+| Number questions, top 5 (of 12) | 7 | 7 | 7 |
+
+Reason:
+- The rule was fixed before the test: it stays if it finds at least 3 more than meaning
+  search alone in the top 5 or the top 8, and does not lose 3 or more on the other one
+  or on the reworded questions. Top 5: +4. Top 8 and reworded: the same.
+- It repairs the weak spot of meaning search: lender questions with exact terms.
+
+Not good enough yet:
+- **One question short of the target** (49 of 61 is 80%). Four of five other settings
+  give 49. They were tried only to see how stable the result is, so 48 stays: choosing
+  a setting because it passes this test would make the score worth less.
+- **Number questions stay at 58%**, under the floor of 70% per kind. Lenders, too, are
+  at 56%.
+- In the top 8 it is no better than meaning search alone: 5 questions gained, 5 lost.
+- The gain over meaning search alone could be luck (7 gained, 3 lost: about 34%).
+- **A bad keyword list pulls good pieces down.** "does nvidia make its own chips in its
+  own factorys": first place by meaning, place 46 together.
+
+For reranking (step 4): the best 20 by meaning already hold the right piece for 59 of 61.
+So the second model should read the best of each list, not only the top of the joined one.
+
+Alternatives:
+A. Add the scores after bringing them to one scale: needs a weight, tuned on 61 questions.
+B. Meaning search alone: simpler and as good in the top 8, but weak on exact terms.
+C. Pick one search per question: needs a rule that knows which one is right.
+
+Trade-off: 113 ms per question instead of 38 (keywords) or 80 (meaning).
+
+---
+
+## D060 — Reranking Tested and Dropped
+
+Date: December 29, 2026 (task 4.3, step 4; download approved by the user)
+
+Decision: **no reranking.** The search stays as in D059, both searches joined by place.
+
+What was tested: `Alibaba-NLP/gte-reranker-modernbert-base` (599 MB, Apache 2.0, revision
+`f7481e6`), run on the laptop with `onnxruntime`. It read the question together with each of
+the best 20 cards of both searches (24-40 cards) and put them in a new order.
+
+| | Joined search (D059) | With reranking | Reranking, card text without titles |
+| --- | --- | --- | --- |
+| **Top 5** (of 61) | **48** | 42 | 43 |
+| Top 8 (of 61) | 51 | 47 | 48 |
+| Reworded, top 5 (of 12) | 8 | 7 | 8 |
+| Time per question | 0.1 s | 4.1 s, slowest 8.1 s | not measured on its own |
+
+Reason:
+- The rule was fixed before the test: at least 51 in the top 5, no loss of 3 or more in
+  the top 8 or on the reworded questions, and about 3 seconds at most. It failed on the
+  top 5, the top 8 and the time.
+- It was not a mistake in our use of the model: it gives the scores its makers publish.
+  The section titles were not the cause either (last column, same rule).
+- The right card was among those it read for 59 of 61 questions, and it moved good ones
+  down. "What is the total amount available under Nike's revolving credit facilities?":
+  the right note went from place 1 to 16, behind a list of exhibits.
+- It helped number questions (8 of 12 instead of 7) and hurt risk questions (7 of 14
+  instead of 11).
+
+Looked at, not adopted: joining the reranker's order with the search's order gives 50 and
+53. That is below the 51 of the rule, thought of after seeing the result, and as slow.
+
+Alternatives:
+A. `ms-marco-MiniLM-L6-v2` (91 MB): smaller and probably faster. Not tested. Every further
+   try on the same 61 questions makes a lucky result more likely.
+B. `Qwen3-Reranker-0.6B`: larger, needs PyTorch, probably slower still.
+C. Train our own on our question and passage pairs: planned for Milestone 7.
+
+Correction: the estimate of 51 cards longer than 512 tokens was too high; it is 30 of 651.
+
+The code and the two libraries were removed. The result per question is kept in
+`eval/runs/search_reranked.json`. The model file is still in `~/finsight-models/`.
+
+---
+
+## D061 — One Natural Answer From the Database, the Report, or Both
+
+Date: December 29, 2026; changed December 30 at the user's request, then approved step by
+step (task 4.4). Step 1, the writer and its checks (points 1 and 3 to 6), is built; no AI has
+written an answer with it yet. The rest is planned. (Later that day: step 2, the first ten
+real answers, D062.)
+
+Wanted by the user: FinSight is one product. Every question gets one short, natural answer,
+whether the facts come from the database, the report or both. No separate parts and no
+"Proof" heading; the sources are mixed into the text.
+
+The design:
+1. **One answer:** two to four plain sentences. A table only when the user asks for a list.
+2. **Who supplies the facts:** Haiku sorts each NVIDIA or Nike question: database, report or
+   both. All other questions go to the database as today. This changes point 8 of D053
+   (simple rules in code).
+3. **Sources stay, but quiet:** a small number after a sentence, only one when the next
+   sentence has the same source. One closed "Sources" line under the answer opens to the
+   filing, the page and the exact sentence. All database figures share one number.
+4. **How a source is tied to a fact:** code numbers every report sentence, table row and
+   database figure it gives to the AI. The AI returns the numbers used for each sentence and
+   code shows those lines, so a shown quote is always the report's own text.
+5. **A fixed form for the reply:** the sentences, each with its line numbers, and one sentence
+   on what is missing. Code reads "fully", "partly" or "not found" from that. The user sees a
+   normal sentence, such as "The report doesn't say why".
+6. **A check on figures:** every figure must be in a line its own sentence names, with the
+   same unit, year and sign; a table figure takes unit and year from the table's header.
+   Rounding only as in D062; no calculation, also not in words ("doubled"), until 4.5. The AI is told that
+   the database wins if both have a figure. If the check fails, one retry with the reason;
+   after that the best passages are shown without a written answer.
+7. **Writer:** Claude Haiku 5.5 for every answer that uses the report, reading 8 pieces (D058),
+   5 as the comparison. Database-only answers keep Sonnet's tested short answer (D047); a
+   single figure becomes a sentence written by code, which is free.
+8. **When something is off:** without Ollama, keyword search alone, with a note. Without a
+   paid AI, the best passages and no written answer.
+
+Measured for this plan (free: Claude's token counter, 25 of the 75 open questions):
+
+| Way of proving | Reads per question (average) | Works with |
+| --- | --- | --- |
+| **Numbered sentences, 8 pieces** | 4,382 tokens | every AI we use |
+| Numbered sentences, 5 pieces | 2,993 | every AI we use |
+| Claude's built-in citations, 8 pieces | 5,826 | Claude only |
+
+- Price per question with Haiku: about $0.001 (4,382 tokens read, $0.10 a million; 1,000
+  written, $0.50 a million). The 1,000 is an estimate until 10 questions are measured.
+  Sonnet would be about 20 times that, more than the credit left for a full run.
+- Sorting by simple word rules sends 52 of the 75 open report questions to the right place
+  (69%). "does nike sell more thru other retailers or straight to shoppers" goes to the
+  database, because "sell" sounds like revenue.
+
+The check itself, measured (free) on the 61 answers of our own key, with copies that hold a
+mistake on purpose:
+
+| | Result |
+| --- | --- |
+| Right sentences accepted | 142 of 152. The other 10: 9 hold a calculation, 1 a year with "nothing due" |
+| Wrong unit (million, billion) | caught 70 of 70 |
+| Wrong digit | caught 111 of 118; the 7 others are, by chance, another figure of the same lines |
+| Wrong year | caught 16 of 20; the 4 others are in text that names no year, or two |
+
+Alternatives:
+A. Claude's built-in citations: the quote is also exact by design, and Anthropic reports
+   better quotes than with prompts alone. But it reads a third more, works only with Claude,
+   and cannot be combined with a fixed form for the reply.
+B. The AI copies the sentence itself: simple, but it can change a word, and it writes more.
+C. Two parts on the page, figures and then "Proof" (the first plan, December 29): easier to
+   build and to check, but it reads like two tools. The user turned it down.
+D. A switch on the page (numbers or report): free and never wrong, but the user must know
+   where an answer is. Kept in mind if sorting fails.
+
+Trade-offs:
+- An exact quote can still be the wrong proof, and code cannot check a sentence without a
+  figure ("because of higher prices"). So the answers are also read by hand (G29).
+- Other words are no problem, other numbers are (tested December 30): "Chinese shoppers brought
+  in $7,545 million" passes for the row "Greater China | 7,545", "$7.5 billion" was stopped until D062.
+- What others do (looked up December 30): a second model scores whether the passages support
+  the answer, with a threshold (AWS Bedrock's contextual grounding check); numbers are checked
+  by a solver, not by an AI (VeriFin, arXiv 2608.10213: on its own test 304 right answers
+  accepted and 0 wrong ones, against 166 and 87 with an AI as judge). We have the check on
+  numbers, not the one on meaning. Whether to add it is decided from the answers read in 4.4.
+- In one flowing text the reader sees less easily what is checked data and what the AI read
+  in the report. The small numbers and the disclaimer for report numbers keep that visible.
+- Sorting adds one short AI call (about $0.0002) for NVIDIA and Nike questions.
+
+## D062 — The Check Accepts Correctly Rounded Amounts
+
+Date: December 30, 2026. Approved by the user and built (task 4.4). Changes point 6 of D061.
+
+Problem: the check wanted every figure exactly as the source has it. "$7.5 billion" for 7,545
+in millions was stopped, although it is right and easier to read (G31).
+
+Rule: code converts or rounds the source's figure itself and compares.
+- Only amounts of money, shares and counts from 1,000 up. Percentages, points and amounts per
+  share stay exact, because there a small change is often the whole story.
+- Correct to the last digit shown, and at most 5% off: "$7.6 billion" and "about $8 billion"
+  are stopped for 7,545 million.
+- A whole number needs a word such as "about". "Almost" and "over" must point the right way.
+- Unit, year and sign are checked as before.
+- Haiku is told to write amounts of a billion or more in billions with one decimal.
+
+Measured (free) on our own answer key: 61 of 61 correctly rounded amounts pass. One tenth too
+high or too low: 116 of 122 stopped; the other 6 are the rounding of another figure in the same
+lines. The results of D061 did not change.
+
+Alternatives: exact copies only (safe, stiff to read); a second AI as judge (costs money and can
+make the same mistake); code rewrites the figures after the AI (cannot fix the words around
+them).
+
+Trade-off: answers from the database alone keep "$51,362 million" (D047), so the two kinds of
+answer look slightly different. The sources always show the exact figure.
+
+## D063 — How the Written Answers Are Graded, and How Many Cards the AI Reads
+
+Date: December 30, 2026. The rules were written down before the run (task 4.4, step 3).
+
+Runs: Claude Haiku 5.5 answers all 75 open questions with 12 cards and with 8 cards, and the 13
+rewordings with 12 cards. Hard stop at $0.22 in all.
+
+Grades, by reading, against the "must have" list of the answer key:
+- **Right:** every must-have is in the answer, in any words, and nothing in it is false or
+  misleading.
+- **Partly:** a must-have is missing or unclear, but what is there is true.
+- **Wrong:** something false, or "the report doesn't say" about something it does say, or no
+  answer.
+- For the 14 questions without an answer in the report, right means that it says so and makes
+  up nothing.
+
+The two runs are graded mixed together, without showing which answer had 8 or 12 cards.
+
+Number of cards: 12 only if it gives at least 3 more right answers of the 61 than 8. Otherwise 8,
+because it is cheaper and faster.
+
+Pass marks (D061): at least 45 of 61 right; "I don't know" for all 14; the source supports the
+answer in 90%.
+
+### Result (December 30): 12 cards, and the pass mark for right answers is missed
+
+| | 8 cards | 12 cards | Pass mark |
+| --- | --- | --- | --- |
+| Right, of the 61 the report answers | 24 | **31** | 45: **missed** |
+| Partly | 18 | 15 | |
+| Wrong | 19 | 15 | |
+| Says it does not know, of the 14 it does not answer | 14 | 14 | 14: passed |
+| Answers whose sources support every sentence | not checked | 59 of 65 (91%) | 90%: passed |
+| Cost per question | $0.0010 | $0.0015 | |
+| Time per question (the middle one) | 5.2 s | 5.7 s | |
+
+**12 cards** win by 7, more than the 3 the rule asked for. Paid: $0.2055 in all.
+
+- **All 15 wrong answers have the same fault:** "the report doesn't say", about something it does
+  say. In 2 of them the answer is right and only the closing sentence is false. No wrong number
+  and no invented reason was found.
+- **Why:** 22 of the 30 answers that are not right were written without all the cards needed. When
+  all were there, 27 of 35 answers are right (77%).
+- 5 of the 15 "partly" answers only lack a calculation, which is task 4.5.
+- By kind: why 12 of 16, numbers 7 of 12, facts 6 of 13, risks and debt 5 of 14, math 1 of 6.
+  By user: analysts 14 of 20, everyday investors 8 of 17, people who study a company 6 of 15,
+  lenders 3 of 9.
+- Rewordings: 5 of 13 right; the same 13 in their first wording: 8. The grade changed for 4.
+- Of 185 sentences, 179 are backed by the lines they name. The others: 4 times "the report
+  doesn't say", one true claim with the wrong line, one link the AI made itself.
+- Even 24 cards would hold all the proof for only 40 of the 61. A second search for what the AI
+  calls missing would complete 6 of the 22 (measured for free). So neither is enough alone.
+
+Limits: one grader, the assistant that builds the app; the user can check every verdict in
+`eval/runs/answers_12_cards.md`. The search was tuned on the same questions, and 10 of them were
+read before the instructions were changed. The locked questions decide in 4.9.
+
+## D064 — Search in the Report's Words, and a Second Time for What Is Missing
+
+Date: December 30, 2026. Approved by the user (task 4.4, step 3b). Rules written before the paid run.
+
+What changes:
+1. Before the search, Claude Haiku writes up to three search texts in the words a report uses. The
+   question itself is always searched too; all lists are joined with equal weight (D059's method).
+2. The AI reads the best 12 cards (D063) and answers. If something is missing, it gives search words
+   for that part; the code searches again, and the AI answers once more from the cards it used plus
+   up to 8 new ones. A worse second answer never replaces the first.
+3. The answer says "I didn't find it", never "the report doesn't say": the AI reads about 12 of more
+   than 300 cards, so it cannot speak for the whole report.
+
+Alternatives: only read more cards (all the proof is in 24 cards for 40 of 61, in 12 for 35: dearer
+and still short); a bigger search model (a new download, all cards again); only change the wording
+(honest, but no answer gets better).
+
+Grading: the rules of D063, unchanged where it matters. "I didn't find it" for something the report
+does say still counts as **wrong** if it is the whole answer, and as **partly** if a must-have is
+missing. So the new wording alone cannot raise the score. Pass marks unchanged: 45 of 61 right, 14 of
+14 "not in the report", sources support 90%.
+
+### Result (December 30): much better; the pass mark is not decided yet
+
+The run stopped at its money limit after 69 of the 75 questions, so all counts are for those 69.
+
+| | Before (D063) | With the second look |
+| --- | --- | --- |
+| Right, of the same 58 questions the report answers | 29 | **42** |
+| Partly / wrong | 14 / 15 | 14 / 2 |
+| Says it does not know, when the report has no answer | 11 of 11 | 11 of 11 |
+| Answers whose sources support every sentence | 91% (59 of 65) | 98% (58 of 59) |
+| A right card in the top 5 (all 61) | 48 | 55 |
+| All the proof in the first 12 cards (all 61) | 35 | 43 |
+| Cost per question | $0.0015 | $0.0022 |
+| Time per question (the middle one) | 5.7 s | 10.7 s |
+
+- To pass, all 3 answerable questions not asked yet (NV83, NV92, NV95) must be right.
+- No answer claims any more that the report "doesn't say" something it does say.
+- The 2 wrong ones have no answer: our own check stopped a right amount (G36).
+- By kind: facts 12 of 12, numbers 10 of 12, why 13 of 16, risks 7 of 12, math 0 of 6 (task 4.5).
+- 3 answers got worse, from right to partly: NK61, NK93, NV06.
+- Limits of this test: graded by the assistant that built it, and not blind, because the new wording
+  shows which run an answer is from. The search was built knowing which open questions had failed. The
+  locked questions (4.9) are the fair test.
+- Paid: $0.1569 (search words alone $0.0062, answers $0.1507).
+
+### All 75 asked (December 30): 44 of 61, the pass mark is missed by one
+
+The last 6 questions cost $0.0182: 2 of the 3 answerable ones are right, NV92 partly. In all **44 of 61
+right**, 15 partly, 2 wrong; 14 of 14 "not in the report"; sources support 63 of 64 answers. Paid for
+step 3b: $0.1751.
+
+NV92 decides it. "Does nvidia have a monopoly on AI chips?" is answered well, but it does not say that
+the report calls the market very competitive, which is a must-have (both earlier answers had it). The
+rule was written before the run, so it stays "partly".
+
+The 17 that are not right, by cause:
+
+| Cause | Questions | Fix |
+| --- | --- | --- |
+| A calculation is missing | 5: NK29, NK50, NK60, NK61, NV41 | Task 4.5: code does the math |
+| Our own check stopped a right amount | 2: NV22, NV62 (NV62 also needs a calculation) | G36, free |
+| The AI had the card and left a point out | 6: NK93, NV06, NV10, NV14, NV78, NV92 | G38 |
+| A needed card was not found | 4: NK04, NK64, NV17, NV73 | G39 |
+
+Search score with the AI's words, per kind (top 5, measured free on December 30): why 15 of 16, facts
+12 of 13, risks 13 of 14, numbers 9 of 12, math 6 of 6; 55 of 61 in all. Task 4.3 reaches both its
+targets (80% overall, no kind under 70%).

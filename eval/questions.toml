@@ -1208,7 +1208,7 @@ level = "M"
 type = "text"
 question = "How much does Pfizer expect to pay to spin off Upjohn (USD millions)?"
 expert = "77.78"
-behavior = "10-Q text. The expert answer looks doubtful (the spin-off completed in 2020): check in Milestone 4."
+behavior = "10-Q text. The spin-off was completed on November 16, 2020 (checked Dec 29, 2026), so the premise is doubtful; the 77.78 needs the Q2 2023 10-Q. Not used for scoring until checked."
 
 [[q]]
 id = "FB-02419"
@@ -1216,7 +1216,7 @@ level = "M"
 type = "text"
 question = "As of Q2 2023, is Pfizer spinning off any large business segments?"
 expert = "Yes, it's spinning off Upjohn."
-behavior = "10-Q text. The expert answer looks doubtful (the Upjohn spin-off completed in 2020): check in Milestone 4."
+behavior = "10-Q text. The expert answer is wrong: Pfizer's 2024 10-K says Upjohn was spun off on November 16, 2020 (checked Dec 29, 2026). Not used for scoring."
 
 [[q]]
 id = "FB-01488"

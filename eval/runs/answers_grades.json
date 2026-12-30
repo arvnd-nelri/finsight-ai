@@ -1,0 +1,820 @@
+{
+ "rules": "D063 in docs/DECISIONS.md",
+ "questions": {
+  "NK04": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says no big lawsuit is named; the report names the Belgian customs claim and the class actions",
+   "why_12": "says no big lawsuit is named; the report names the Belgian customs claim and the class actions"
+  },
+  "NK05": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK08": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK101": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK102": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK103": {
+   "answerable": "partly",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says the exceptions / specific lawsuits are not described; they are",
+   "why_12": "says the exceptions / specific lawsuits are not described; they are"
+  },
+  "NK11": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says no sales by channel are given; they are",
+   "why_12": "says no sales by channel are given; they are"
+  },
+  "NK25": {
+   "answerable": "yes",
+   "8_cards": "wrong (only the closing sentence)",
+   "12_cards": "right",
+   "why_8": "right, but its closing sentence is false (the exception is described: Belgian customs)"
+  },
+  "NK26": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK29": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "gives the parts, not the worldwide totals (needs a sum)",
+   "why_12": "gives the parts, not the worldwide totals (needs a sum)"
+  },
+  "NK30": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK32": {
+   "answerable": "partly",
+   "8_cards": "partly",
+   "12_cards": "right",
+   "why_8": "does not say that the reason for weaker Men's and Women's sales is missing"
+  },
+  "NK34": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says the longest hedge is not given; it is (24 months)",
+   "why_12": "says the longest hedge is not given; it is (24 months)"
+  },
+  "NK35": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "right",
+   "why_8": "says wholesale dollars are not given; they are"
+  },
+  "NK37": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK38": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK42": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK43": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong (only the closing sentence)",
+   "why_8": "says there is no company total",
+   "why_12": "right, but its closing sentence is false (changes by category are explained)"
+  },
+  "NK45": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK48": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says total sales growth is not given; it is",
+   "why_12": "says total sales growth is not given; it is"
+  },
+  "NK50": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "no percentage (needs a division)",
+   "why_12": "no percentage (needs a division)"
+  },
+  "NK51": {
+   "answerable": "partly",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK54": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK57": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK58": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "right",
+   "why_8": "says reported growth is not given; it is"
+  },
+  "NK60": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "gives the parts, not the $3 billion total (needs a sum)",
+   "why_12": "gives the parts, not the $3 billion total (needs a sum)"
+  },
+  "NK61": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK62": {
+   "answerable": "partly",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK64": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "cost savings, the other half of the aim, is missing",
+   "why_12": "cost savings, the other half of the aim, is missing"
+  },
+  "NK71": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK72": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK77": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "no answer",
+   "why_12": "says the term is not explained; it is"
+  },
+  "NK78": {
+   "answerable": "partly",
+   "8_cards": "partly",
+   "12_cards": "right",
+   "why_8": "wholesale growth of 1% is missing"
+  },
+  "NK89": {
+   "answerable": "partly",
+   "8_cards": "wrong",
+   "12_cards": "partly",
+   "why_8": "says no cash flow figure is given; it is",
+   "why_12": "liquidity missing"
+  },
+  "NK92": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NK93": {
+   "answerable": "partly",
+   "8_cards": "wrong",
+   "12_cards": "right",
+   "why_8": "says it is not stated whether it takes several years; it is (multi-year)"
+  },
+  "NK94": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "effect on growth (1 point) missing, and says no reason for Converse is given; one is",
+   "why_12": "effect on growth (1 point) missing, and says no reason for Converse is given; one is"
+  },
+  "NK99": {
+   "answerable": "partly",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV01": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV03": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV05": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says the covenants are not described; they are (non-financial)",
+   "why_12": "says the covenants are not described; they are (non-financial)"
+  },
+  "NV06": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "right",
+   "why_8": "half-false remark on the prior year"
+  },
+  "NV07": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "right",
+   "why_8": "Hopper and InfiniBand, the products behind it, are missing"
+  },
+  "NV10": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "partly",
+   "why_12": "lower share of operating expenses missing"
+  },
+  "NV100": {
+   "answerable": "partly",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says no capital spending is given; it is",
+   "why_12": "says no capital spending is given; it is"
+  },
+  "NV101": {
+   "answerable": "partly",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "networking sales and their growth are missing",
+   "why_12": "networking sales and their growth are missing"
+  },
+  "NV13": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "wrong (only the closing sentence)",
+   "why_12": "right, but its closing sentence is false (Data Center revenue is given)"
+  },
+  "NV14": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "harmed competitive position missing",
+   "why_12": "harmed competitive position missing"
+  },
+  "NV17": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "China's questions about Mellanox missing",
+   "why_12": "China's questions about Mellanox missing"
+  },
+  "NV22": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says no split by year is given; the notes and their years are listed",
+   "why_12": "says no split by year is given; the notes and their years are listed"
+  },
+  "NV30": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV32": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV36": {
+   "answerable": "partly",
+   "8_cards": "partly",
+   "12_cards": "right",
+   "why_8": "does not say that the maker of the advanced GPUs is not given"
+  },
+  "NV38": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "two of four groups of competitors missing",
+   "why_12": "two of four groups of competitors missing"
+  },
+  "NV40": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV41": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "no result per employee (needs a division)",
+   "why_12": "no result per employee (needs a division)"
+  },
+  "NV42": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV44": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV46": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV50": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV57": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says no headcount is given; it is",
+   "why_12": "says no headcount is given; it is"
+  },
+  "NV58": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV60": {
+   "answerable": "yes",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says the makers are not named; they are (TSMC, Samsung)",
+   "why_12": "says the makers are not named; they are (TSMC, Samsung)"
+  },
+  "NV62": {
+   "answerable": "partly",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "no percentage (needs a division)",
+   "why_12": "no percentage (needs a division)"
+  },
+  "NV71": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV73": {
+   "answerable": "partly",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "free cancelling by customers and lost revenue missing",
+   "why_12": "free cancelling by customers and lost revenue missing"
+  },
+  "NV76": {
+   "answerable": "partly",
+   "8_cards": "wrong",
+   "12_cards": "wrong",
+   "why_8": "says no amounts are given; they are",
+   "why_12": "says no amounts are given; they are"
+  },
+  "NV78": {
+   "answerable": "partly",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "harmed competitive position missing",
+   "why_12": "harmed competitive position missing"
+  },
+  "NV81": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV83": {
+   "answerable": "yes",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV87": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV89": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV92": {
+   "answerable": "partly",
+   "8_cards": "right",
+   "12_cards": "right"
+  },
+  "NV95": {
+   "answerable": "yes",
+   "8_cards": "partly",
+   "12_cards": "partly",
+   "why_8": "no accrual, because a loss is possible but not probable, is missing",
+   "why_12": "no accrual, because a loss is possible but not probable, is missing"
+  },
+  "NV97": {
+   "answerable": "no",
+   "8_cards": "right",
+   "12_cards": "right"
+  }
+ },
+ "rewordings_12_cards": {
+  "NK05r": {
+   "grade": "partly",
+   "why": "the years in the role are missing for four of the seven"
+  },
+  "NK08r": {
+   "grade": "right",
+   "why": ""
+  },
+  "NK25r": {
+   "grade": "right",
+   "why": ""
+  },
+  "NK26r": {
+   "grade": "right",
+   "why": ""
+  },
+  "NK29r": {
+   "grade": "partly",
+   "why": "gives the parts, not the worldwide totals (needs a sum)"
+  },
+  "NK42r": {
+   "grade": "right",
+   "why": ""
+  },
+  "NK48r": {
+   "grade": "wrong",
+   "why": "says total sales growth is not given; it is"
+  },
+  "NK50r": {
+   "grade": "partly",
+   "why": "no percentage (needs a division)"
+  },
+  "NV01r": {
+   "grade": "right",
+   "why": ""
+  },
+  "NV06r": {
+   "grade": "partly",
+   "why": "half-false remark on earlier years"
+  },
+  "NV07r": {
+   "grade": "partly",
+   "why": "Hopper and InfiniBand, the products behind it, are missing"
+  },
+  "NV22r": {
+   "grade": "wrong",
+   "why": "no answer: the check stopped two tries because of a sum of amounts due in later years"
+  },
+  "NV38r": {
+   "grade": "wrong",
+   "why": "says no competitors are named; they are"
+  }
+ },
+ "second_look": {
+  "NK04": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "the class action lawsuits are missing"
+  },
+  "NK05": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK08": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK101": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK102": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NK103": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NK11": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK25": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK26": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NK29": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "gives the parts, not the worldwide totals (needs a sum)"
+  },
+  "NK30": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK32": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NK34": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK35": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK37": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK38": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NK42": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK43": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK45": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK48": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK50": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "no percentage (needs a division)"
+  },
+  "NK51": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NK54": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK57": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NK58": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK60": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "gives the parts, not the $3 billion total (needs a sum)"
+  },
+  "NK61": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "gives the counts, then says it found no worldwide total"
+  },
+  "NK62": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NK64": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "cost savings, the other half of the aim, is missing"
+  },
+  "NK71": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK72": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NK77": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK78": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NK89": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NK92": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NK93": {
+   "answerable": "partly",
+   "grade": "partly",
+   "why": "does not say that the report has no $2 billion figure"
+  },
+  "NK94": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NK99": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NV01": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV03": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV05": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV06": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "ordering ahead because of long lead times is missing"
+  },
+  "NV07": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV10": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "the lower share of operating expenses is missing"
+  },
+  "NV100": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NV101": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NV13": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV14": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "the harmed competitive position is missing"
+  },
+  "NV17": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "China's questions about Mellanox are missing"
+  },
+  "NV22": {
+   "answerable": "yes",
+   "grade": "wrong",
+   "why": "no answer: the check stopped a right amount (year)"
+  },
+  "NV30": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV32": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV36": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NV38": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV40": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV41": {
+   "answerable": "yes",
+   "grade": "partly",
+   "why": "no result per employee (needs a division)"
+  },
+  "NV42": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV44": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV46": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV50": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV57": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV58": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV60": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV62": {
+   "answerable": "partly",
+   "grade": "wrong",
+   "why": "no answer: the check stopped a right amount (year)"
+  },
+  "NV71": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV73": {
+   "answerable": "partly",
+   "grade": "partly",
+   "why": "free cancelling by customers is missing"
+  },
+  "NV76": {
+   "answerable": "partly",
+   "grade": "right"
+  },
+  "NV78": {
+   "answerable": "partly",
+   "grade": "partly",
+   "why": "the harmed competitive position is missing"
+  },
+  "NV81": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV87": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV92": {
+   "answerable": "partly",
+   "grade": "partly",
+   "why": "does not say that the report calls the market very competitive"
+  },
+  "NV97": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV83": {
+   "answerable": "yes",
+   "grade": "right"
+  },
+  "NV89": {
+   "answerable": "no",
+   "grade": "right"
+  },
+  "NV95": {
+   "answerable": "yes",
+   "grade": "right"
+  }
+ }
+}

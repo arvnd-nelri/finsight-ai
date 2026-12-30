@@ -4,13 +4,14 @@
 
 ## Current Status
 
-Updated December 28, 2026. Milestones 1 and 2 are done; Milestone 3
-(Text-to-SQL) works and is close to being closed. Built: SEC download, metric
+Updated December 30, 2026. Milestones 1 to 3 are done; Milestone 4 (RAG) is
+in progress. Built: SEC download, metric
 catalog, cleaning, validation gate, the PostgreSQL database for 15 companies
 (D030), and the SQL tool: a chat page where Claude Sonnet writes the query
 (D045, D050), code runs it safely, adds the sources and checks the short answer
-(D047). A demo mode works with no AI (D051). Not built yet: filing search (RAG),
-the agent and its evidence checks. Known weak spots: `GAPS.md`.
+(D047). A demo mode works with no AI (D051). For two reports (NVIDIA, Nike): storage, search and
+checked answers from the text (D056-D064), run from a script. Not built yet: these answers
+on the chat page, and the agent with its evidence checks. Known weak spots: `GAPS.md`.
 
 ## Planned High-Level System
 
@@ -44,12 +45,14 @@ Chosen so far (each with its decision):
 | httpx | SEC EDGAR downloads | D007 |
 | TOML files in the package | Metric catalog, wrong tags, golden values | D010, D029 |
 | PostgreSQL 18 + psycopg 3 | Financial database | D015 |
-| Claude Sonnet 5.6 via the Anthropic API | The default model: writes the SQL, reads the chat, writes the short answer. Paid; can be switched off. Haiku 5.5 can be chosen but was never scored | D044, D045, D050 |
+| Claude Sonnet 5.6 via the Anthropic API | The default model: writes the SQL, reads the chat, writes the short answer. Paid; can be switched off. Haiku 5.5 can be chosen but was never scored on SQL | D044, D045, D050 |
+| Claude Haiku 5.5 | Writes search words and the answers from report text; about $0.002 a question | D061, D064 |
+| PostgreSQL full-text words with the BM25 formula, and qwen3-embedding:0.6b in Ollama (639 MB, free, local) | Report search: by words and by meaning, joined by place | D057-D059 |
 | Ollama 0.40 with Arctic-Text2SQL-R1-7B (Q4_K_M, 4.4 GB) | Free backup model on this laptop; converted from Snowflake's official files with llama.cpp | D034, D035 |
 | Gemini API free tier | Another free choice; its daily limit is too low for full tests | D036 |
 | Streamlit | The chat page; a custom front end is planned for Milestone 8 | task 3.9 |
 
-Retrieval and the agent framework are not chosen yet.
+The agent framework is not chosen yet.
 
 ## Repository Layout
 
@@ -74,8 +77,9 @@ finsight-ai/
 │                        pipeline.py: clean_company(), every cleaning step for one company
 │   ├── validation/      data quality gate before the database (D016)
 │   ├── db/              schema.sql (7 tables, 8 views) and the loader (D024, D028);
-│   │                    reader.sql: the read-only user finsight_reader (D032)
-│   └── text_to_sql/     runner.py: run one AI-written query safely (task 3.1, D032);
+│   │                    reader.sql: the read-only user finsight_reader (D032);
+│   │                    reports.sql: the report text, 3 tables (D056, D058)
+│   ├── text_to_sql/     runner.py: run one AI-written query safely (task 3.1, D032);
 │                        guide.md + guide.py: schema guide for the AI; examples.toml:
 │                        20 teaching examples (task 3.4, D031); ask.py, models.py,
 │                        prompt.py: question to rows (task 3.5); grade.py (task 3.6);
@@ -85,10 +89,28 @@ finsight-ai/
 │                        summary.py: the short answer on top, checked by code (D047);
 │                        answer.py also reads the query to find a percentage's unit (D048);
 │                        chat.py: one chat turn, start to finish (task 3.9)
+│   └── reports/         text.py: a report's HTML to lines, one per paragraph or table row,
+│                        with headings, tables, pages and link targets;
+│                        pieces.py: lines to pieces of up to 200 words (D056, D057);
+│                        store.py: one report into the database;
+│                        search.py: keyword search over the pieces (D057);
+│                        meaning.py: meaning search with a local model (D058);
+│                        both.py: the two joined by place (D059), for one or several search texts;
+│                        search_score.py: is the right piece found?
+│                        lines.py: numbers sentences, table rows and database figures (D061);
+│                        writer.py: one short answer from both, checked by code (D061;
+│                        not on the chat page yet);
+│                        second_look.py: search words by the AI, and a second search for what is missing (D064);
+│                        answer_run.py: many test questions within a money limit;
+│                        questions.py: checks the report answer key (task 4.1, D054)
 ├── tests/               pytest tests, mirroring src/finsight/
 ├── eval/                test questions: questions.toml (question, reference SQL, answer),
 │                        answer_key.json (frozen results; scripts/answer_key.py, D027);
 │                        real_questions.toml, practice.toml, pretend_users.json;
+│                        report_questions_open.json, report_questions_locked.json (D054, D055),
+│                        real_people_needs.json: what real people asked, for Part B (D055),
+│                        mixed_questions.json: 10 that need database and report,
+│                        report_question_prompts.md: how they were made;
 │                        runs/: saved test results (see runs/README.md)
 ├── demo/                replay.json: saved AI replies for the demo with no AI (D051)
 ├── data/                local data; raw/ and processed/ are git-ignored
@@ -105,7 +127,7 @@ finsight-ai/
 
 | Path | Milestone | Purpose |
 | --- | --- | --- |
-| `src/finsight/rag/` | 4 | Filing text chunking, indexing, retrieval |
+| more of `src/finsight/reports/` | 4 | Sorting questions (database, report or both); report numbers and math |
 | `src/finsight/agent/` | 5 | Tool orchestration and evidence checks |
 | a custom front end | 8 | Replaces the Streamlit page (`scripts/app.py`) |
 | `notebooks/` | as needed | Exploration only; real logic moves into `src/` |
@@ -289,6 +311,57 @@ views           annual_values, quarterly_values (used values only, with
                 missing_values (every gap, with its reason or "not checked")
 
 scripts/load_database.py CIK ... | --downloaded [--rebuild]
+```
+
+### Report text (Milestone 4, task 4.2, D056)
+
+```text
+data/raw/sec/filings/CIK.../<report number>/*.htm + .meta.json
+        |
+        v
+finsight.reports.store.load_report(conn, folder)     one transaction per report
+  checksum and company checked           -> ReportError, nothing stored
+  text.about()        company, year, year end, as tagged on the cover
+  text.read_lines()   lines with heading, table, page, link target
+  pieces.cut()        pieces of up to 200 words; tables whole
+        |
+        v
+reports         one row per report (accn); cik as in companies, no foreign key
+report_pieces   piece number, item, headings, page, url, words, has_table, content
+
+scripts/load_reports.py <report number> ...
+
+question + report number
+        |
+        v
+finsight.reports.search.search(conn, question, accn, limit=5)   BM25 in one SQL query
+  -> Found(piece, score, item, headings, page, url, content), best first
+
+finsight.reports.meaning (needs Ollama with qwen3-embedding:0.6b)
+  add_vectors(conn)                                pieces -> report_vectors (scripts/embed_reports.py)
+  search_meaning(conn, question, accn, limit=5)    -> Found, closest meaning first; MeaningError
+                                                      if Ollama, the model or a vector is missing
+
+finsight.reports.both.search_both(conn, question, accn, limit=5)
+  -> Found, both lists joined by place; score is the joined one; same MeaningError
+
+finsight.reports.lines                            from_pieces(pieces), from_figures(answer)
+  -> SourceLine(id "2.5" or "D1", text, cells, context, ...); a table figure's cell has the unit
+     and year of its header
+finsight.reports.writer.write(question, model, figures, pieces, report, typed="")
+  figures: text_to_sql Answer or None; pieces: Found; model: any of models.py (Haiku in the tests)
+  -> Written(text with [1] marks, found fully|partly|no, sources, problem, passages, missing, search, read, seconds, cost)
+     figures checked with text_to_sql.summary.match, large amounts may be rounded (D062);
+     one retry; then problem and passages, no text
+finsight.reports.answer_run.run(questions, model, material, limit, path, workers=1, look_again=False, pieces=12)
+  -> one saved row per question, `workers` at a time; stops before `limit` dollars could be passed
+finsight.reports.second_look.answer(question, model, figures, find, report, typed="")   (D064)
+  -> Looked(written, searches, pieces): AI search words -> both.search_many -> write -> search for what is missing -> write
+
+scripts/answer_reports.py --ids NV07 ... | --all [--reworded] [--look-again] --limit DOLLARS [--pieces 12] [--at-once 6] [--save FILE] [--prompt]
+  paid; open questions only; never overwrites a saved run
+
+scripts/score_search.py [--by keywords|meaning|both] [--sizes 200 450 800] [--save FILE]   open questions only
 ```
 
 ### Safe query runner (Milestone 3, task 3.1, D032)

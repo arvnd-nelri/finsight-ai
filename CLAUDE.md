@@ -57,6 +57,8 @@ Update docs as part of finishing a task, not later:
 | What happened | Update |
 | --- | --- |
 | Task completed, started, or blocked | `docs/PROGRESS.md` (task table, next step; keep it short) and a dated entry at the end of `docs/HISTORY.md` |
+| Milestone planned | Its goal, tasks and tests in `docs/PROGRESS.md`; its choices in `docs/DECISIONS.md`, marked proposed until approved. No separate plan files |
+| Milestone closed | Move its section from `docs/PROGRESS.md` to "Finished milestones" in `docs/HISTORY.md`, so `PROGRESS.md` holds only the current milestone |
 | Technology or approach chosen | `docs/DECISIONS.md` (new D-number entry) |
 | Component added or connections changed | `docs/ARCHITECTURE.md` |
 | Project vision, scope, or milestones changed | `docs/PROJECT.md` |

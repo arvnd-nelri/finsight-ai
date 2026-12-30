@@ -8,6 +8,22 @@ correct answers are in `eval/questions.toml`; the frozen query results are in
 `eval/answer_key.json` (83 queries; first frozen on code version 33eb84a, re-frozen Dec 17 after D029 changed 3 answers: Q14, Q55, Q56). 21
 questions have no SQL: report text (Milestone 4) or "not in our data".
 
+## All Test Sets at a Glance (counted December 30, 2026)
+
+| Set | Questions | Tests | Used when |
+| --- | --- | --- | --- |
+| Main exam, `questions.toml` | 83, plus 7 to refuse | Numbers from the database | Milestone 3, done: 72 of 83 |
+| Real-user questions, `real_questions.toml` | 48 (24 open, 24 locked) | The same, asked as real users ask | Milestone 3, done: 45 of 48 |
+| Report questions, `report_questions_*.json` | 113 (75 open, 38 locked), and 13 open ones reworded | Answers from the report text | Milestone 4. Open: now. Locked: once, in 4.9 |
+| Mixed questions, `mixed_questions.json` | 10 | One answer from database and report | Milestone 4: 4.4, step 4 |
+| Planned | 90 (40 locked) | All 15 companies; comparing reports | 4.7 and 4.8 |
+
+- Of the 75 open report questions, 61 have an answer in the report (they score the search and
+  the answers) and 14 have none (the right reply is "I didn't find it"). Result Dec 30: 44 of 61 right, 14 of 14 (D064).
+- Helpers, not exams: 48 practice questions for the laptop AI (`practice.toml`) and 68 chats by
+  pretend users (`pretend_users.json`), both used in Milestone 3.
+- The automatic tests (`tests/`) are not questions: they check that the code still works.
+
 ## What Running the Questions Showed (design drawbacks)
 
 | # | Drawback | Questions | Fix (D028, December 17) |
@@ -221,8 +237,8 @@ The AI must say which one it uses (D008 keeps both).
 | 02416 | Three companies Pfizer acquired (2021 10-K) | 📄 10-K text |
 | 00724 | Pfizer region with the biggest Q2 2023 revenue drop | 📄 10-Q table (regions not stored) |
 | 01484 | J&J US vs international sales growth FY2022 | 📄 report table (regions not stored) |
-| 00283 | Pfizer's expected cost of the Upjohn spin-off | 📄 10-Q text; expert answer looks doubtful, check |
-| 02419 | Is Pfizer spinning off a large segment as of Q2 2023? | 📄 10-Q text; expert answer (Upjohn) looks doubtful: that spin-off completed in 2020, check |
+| 00283 | Pfizer's expected cost of the Upjohn spin-off | 📄 10-Q text; the spin-off was already done in 2020 (checked Dec 29), so the question's premise is doubtful. The 77.78 needs Pfizer's Q2 2023 10-Q, which we do not have. Not used for scoring until checked |
+| 02419 | Is Pfizer spinning off a large segment as of Q2 2023? | 📄 10-Q text; **expert answer (Upjohn) is wrong**, checked Dec 29: Pfizer's 2024 10-K says Upjohn was spun off on November 16, 2020. Not used for scoring |
 | 01488 | Which J&J segment became a discontinued operation (Aug 2023)? | 📄 8-K: not in our planned documents |
 | 01490 | J&J's gain from the Kenvue separation | 📄 8-K: not in our planned documents |
 | 01491 | J&J's cash from the Kenvue separation | 📄 8-K: not in our planned documents |
@@ -272,6 +288,27 @@ conditions were added (D043, Dec 27). Claude Sonnet writing the SQL: 44, then
 
     python scripts/answer_key.py --real
     python scripts/bake_off.py run --design form --real --model ollama:arctic-text2sql
+
+## Third Set: Questions About Report Text (December 29, D054, D055)
+
+113 questions on the fiscal 2024 10-Ks of NVIDIA (56) and Nike (57): 75 in
+`eval/report_questions_open.json`, 38 in `eval/report_questions_locked.json`.
+Do not read or print the locked file. 13 open questions also have a rewording.
+
+| Kind | Open | Locked |
+| --- | --- | --- |
+| Why, explain | 16 | 7 |
+| Not in the report | 14 | 9 |
+| Risks, debt, lawsuits | 14 | 4 |
+| Facts about the business | 13 | 9 |
+| Numbers not in our database | 12 | 6 |
+| Math on report numbers | 6 | 3 |
+
+User groups: analysts 36, everyday investors 30, company researchers 30, lenders 17.
+Source: 53 from real people's questions (link in `asked_at`), 34 written by Claude,
+26 by Gemini. Every quote, calculation and figure is checked against the report by
+`tests/reports/test_report_questions.py`. How they were made:
+`eval/report_question_prompts.md`.
 
 ## Not covered: segments and products
 

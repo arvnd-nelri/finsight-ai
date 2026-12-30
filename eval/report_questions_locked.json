@@ -1,0 +1,1726 @@
+{
+ "about": "LOCKED: do not read, print or fix against these questions; only totals, once, in task 4.9 (D054, D055). How they were made: eval/report_question_prompts.md. writer 'real' = the need of a real person (link in asked_at), reworded for this company",
+ "questions": [
+  {
+   "id": "NK100",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "Please explain how movements in Nike's channel mix, meaning wholesale, its own stores and digital, fed through to its profit and loss in fiscal 2024."
+   ],
+   "need": "How the shift between wholesale, Nike's own stores and digital affects its profit and loss.",
+   "kind": "why",
+   "answerable": "partly",
+   "answer": "NIKE Brand wholesale and NIKE Direct revenue each grew 1%, to $27,758 million and $21,519 million; within NIKE Direct, comparable store sales rose 3% while digital sales fell 3%. A higher share of NIKE Direct sales helped raise the average footwear price, but lower margin in NIKE Direct cut gross margin by about 40 basis points. The report gives no profit by channel.",
+   "must_have": [
+    "Wholesale and NIKE Direct each grew 1%; within NIKE Direct, comparable store sales rose 3% and digital sales fell 3%",
+    "A higher mix of NIKE Direct sales helped raise the average footwear selling price",
+    "Lower margin in NIKE Direct cut gross margin by about 40 basis points",
+    "The report gives no profit by channel"
+   ],
+   "quotes": [
+    {
+     "text": "Sales to Wholesale Customers | $27,758 | $27,397 | 1% | 2% | $25,608 | 7% | 14%",
+     "header": "(Dollars in millions) | FISCAL 2024 | FISCAL 2023% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1) | FISCAL 2022% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1)",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "Sales through NIKE Direct | 21,519 | 21,308 | 1% | 1% | 18,726 | 14% | 20%",
+     "header": "(Dollars in millions) | FISCAL 2024 | FISCAL 2023% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1) | FISCAL 2022% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1)",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "On a currency-neutral basis, NIKE Direct revenues increased 1%, primarily driven by comparable store sales growth of 3% and the addition of new stores, partially offset by declines in NIKE Brand Digital sales of 3%, reflecting reduced digital traffic."
+    },
+    {
+     "text": "Higher ASP per pair was primarily due to higher full-price ASP, net of discounts, on a wholesale equivalent basis, and a higher mix of NIKE Direct sales, partially offset by lower NIKE Direct ASP."
+    },
+    {
+     "text": "•Lower margin in our NIKE Direct business (decreasing gross margin approximately 40 basis points);"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "27,758",
+     "unit": "USD millions, NIKE Brand wholesale",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "21,519",
+     "unit": "USD millions, NIKE Direct",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "1",
+     "unit": "% growth, wholesale, reported",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "1",
+     "unit": "% growth, NIKE Direct",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "3",
+     "unit": "% growth, comparable store sales",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "3",
+     "unit": "% decline, NIKE Brand Digital",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "40",
+     "unit": "basis points off gross margin",
+     "period": "fiscal 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://www.fool.com/earnings/call-transcripts/2024/06/27/nike-nke-q4-2024-earnings-call-transcript/",
+   "asked_type": "earnings call"
+  },
+  {
+   "id": "NK18",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "writer": "claude",
+   "messages": [
+    "Can you explain simply what Nike means to do about selling through its own stores and app versus other shops?"
+   ],
+   "need": "They will explain Nike's selling strategy in a class presentation.",
+   "kind": "fact",
+   "answerable": "yes",
+   "answer": "Nike means to do both, not choose one. It plans to keep investing in NIKE Direct (its own stores and digital platforms) while also spending more to make the brand look better and stand out at its wholesale partners, the other shops that sell Nike. The aim is to grow the whole marketplace.",
+   "must_have": [
+    "Nike will keep investing in NIKE Direct, its own stores and digital platforms",
+    "It is also increasing investment in how its brand shows up at wholesale partners (other shops)"
+   ],
+   "quotes": [
+    {
+     "text": "We are focused on growing the entire marketplace by continuing to invest in our NIKE Direct operations while also increasing investment to elevate and differentiate our brand experience within our wholesale partners."
+    },
+    {
+     "text": "We sell our products through NIKE Direct operations, which are comprised of both NIKE-owned retail stores and sales through our digital platforms (also referred to as \"NIKE Brand Digital\") and to wholesale accounts, which include a mix of independent distributors, licensees and sales representatives in nearly all countries around the world."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true
+  },
+  {
+   "id": "NK22",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "lender",
+   "writer": "gemini",
+   "messages": [
+    "What percentage of Nike manufacturing is concentrated in Vietnam and China?"
+   ],
+   "need": "Assess geographical supply chain risk that could abruptly choke off product delivery and cash inflow.",
+   "kind": "math",
+   "answerable": "yes",
+   "answer": "In fiscal 2024 Vietnam and China together made about 68% of NIKE Brand footwear (50% and 18%) and about 44% of NIKE Brand apparel (28% and 16%). The report does not give one combined figure for all products.",
+   "must_have": [
+    "About 68% of NIKE Brand footwear (Vietnam 50%, China 18%)",
+    "About 44% of NIKE Brand apparel (Vietnam 28%, China 16%)"
+   ],
+   "quotes": [
+    {
+     "text": "For fiscal 2024, factories in Vietnam, Indonesia and China manufactured approximately 50%, 27% and 18% of total NIKE Brand footwear, respectively."
+    },
+    {
+     "text": "For fiscal 2024, factories in Vietnam, China and Cambodia manufactured approximately 28%, 16% and 15%"
+    },
+    {
+     "text": "of total NIKE Brand apparel, respectively."
+    }
+   ],
+   "numbers": [
+    {
+     "value": 50,
+     "unit": "% of NIKE Brand footwear (Vietnam)",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": 18,
+     "unit": "% of NIKE Brand footwear (China)",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": 28,
+     "unit": "% of NIKE Brand apparel (Vietnam)",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": 16,
+     "unit": "% of NIKE Brand apparel (China)",
+     "period": "fiscal 2024"
+    }
+   ],
+   "calc": "50 + 18; 28 + 16",
+   "calc_result": "68%; 44%",
+   "difficulty": "medium",
+   "finders_agreed": true
+  },
+  {
+   "id": "NK41",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "lender",
+   "writer": "claude",
+   "messages": [
+    "What is the total amount Nike has committed to pay under its endorsement contracts with athletes, teams and leagues?"
+   ],
+   "need": "Add these fixed promises to the debt when working out Nike's total obligations.",
+   "kind": "number",
+   "answerable": "yes",
+   "answer": "As of May 31, 2024, Nike had endorsement contract obligations of $10.6 billion, of which $1.7 billion is payable within 12 months. This is approximate base pay and minimum guaranteed royalties, so actual payments may be higher or lower.",
+   "must_have": [
+    "Endorsement contract obligations were $10.6 billion as of May 31, 2024"
+   ],
+   "quotes": [
+    {
+     "text": "As of May 31, 2024, we had endorsement contract obligations of $10.6 billion, with $1.7 billion payable within 12 months, representing approximate amounts of base compensation and minimum guaranteed royalty fees we are obligated to pay athlete, public figure, sport team and league endorsers of our products."
+    },
+    {
+     "text": "Actual payments under some contracts may be higher than these amounts as these contracts provide for bonuses to be paid to the endorsers based upon athletic achievements and/or royalties on product sales in future periods."
+    },
+    {
+     "text": "Actual payments under some contracts may also be lower as these contracts include provisions for reduced payments if athletic performance declines in future periods."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "10.6",
+     "unit": "USD billions",
+     "period": "May 31, 2024"
+    },
+    {
+     "value": "1.7",
+     "unit": "USD billions, payable within 12 months",
+     "period": "May 31, 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "easy",
+   "finders_agreed": true
+  },
+  {
+   "id": "NK55",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "analyst",
+   "writer": "claude",
+   "messages": [
+    "How much did Nike's Greater China revenue grow in fiscal 2024, reported and currency-neutral?",
+    "ok what was behind it"
+   ],
+   "need": "Decide what growth rate to use for Greater China in the regional revenue forecast.",
+   "kind": "why",
+   "answerable": "yes",
+   "answer": "Greater China revenue grew 4% as reported and 8% before currency changes in fiscal 2024, on higher revenues in Men's, Women's, the Jordan Brand and Kids'. Before currency changes, wholesale rose 15% while NIKE Direct rose only 1%, held back by an 8% fall in digital sales.",
+   "must_have": [
+    "Revenue grew 4% as reported",
+    "Revenue grew 8% currency-neutral",
+    "The growth came from higher revenues in Men's, Women's, the Jordan Brand and Kids'",
+    "Wholesale grew much faster than NIKE Direct (15% against 1%, currency-neutral)"
+   ],
+   "quotes": [
+    {
+     "text": "Greater China | 7,545 | 7,248 | 4% | 8% | 7,547 | -4% | 4%",
+     "header": "(Dollars in millions) | FISCAL 2024 | FISCAL 2023% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1) | FISCAL 2022% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1)",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "Greater China revenues increased 8% on a currency-neutral basis due to higher revenues in Men's, Women's, the Jordan Brand and Kids'."
+    },
+    {
+     "text": "Wholesale revenues increased 15%."
+    },
+    {
+     "text": "NIKE Direct revenues increased 1%, driven by comparable store sales growth of 1% and the addition of new stores, partially offset by a decline in digital sales of 8%."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "4",
+     "unit": "% reported growth",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "8",
+     "unit": "% currency-neutral growth",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "15",
+     "unit": "% wholesale growth, currency-neutral",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "1",
+     "unit": "% NIKE Direct growth, currency-neutral",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "8",
+     "unit": "% decline in digital sales",
+     "period": "fiscal 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true
+  },
+  {
+   "id": "NK73",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "What was the total amount Nike paid under the emergency-powers tariffs before they were struck down?"
+   ],
+   "need": "How much Nike paid in the emergency-powers tariffs before they were struck down.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report does not say. It never mentions tariffs imposed under emergency powers, any amount paid under them or their being struck down; it only describes tariffs as a general risk.",
+   "must_have": [
+    "The report gives no amount paid under these tariffs"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://www.warren.senate.gov/wp-content/uploads/2026/08/Tariff-Refund-Letters.pdf",
+   "asked_type": "professional set"
+  },
+  {
+   "id": "NK74",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "I've been wearing Nike and Adidas since I was a kid and always assumed they were untouchable everywhere. Lately I keep seeing articles saying both of them are having a rough time selling in China, and a friend who lives there told me the same thing. So how serious is the sales slump in China for Nike, why did it happen, and what would it take to fix it?"
+   ],
+   "need": "How serious Nike's sales slump in China is, why it happened and what would fix it.",
+   "kind": "why",
+   "answerable": "partly",
+   "answer": "The report shows no sales slump in China in fiscal 2024: Greater China revenue rose 4% to $7,545 million, or 8% without currency changes. The weak spot was digital sales there, which fell 8%. The report gives no cause for that fall, says nothing about a later slump and offers no fix.",
+   "must_have": [
+    "No slump in fiscal 2024: Greater China revenue rose 4% to $7,545 million (8% without currency changes)",
+    "Digital sales in Greater China fell 8%",
+    "The report gives no cause of a slump and no fix"
+   ],
+   "quotes": [
+    {
+     "text": "TOTAL REVENUES | $7,545 | $7,248 | 4% | 8% | $7,547 | -4% | 4%",
+     "header": "(Dollars in millions) | FISCAL 2024 | FISCAL 2023% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES | FISCAL 2022% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "NIKE Direct revenues increased 1%, driven by comparable store sales growth of 1% and the addition of new stores, partially offset by a decline in digital sales of 8%."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "7,545",
+     "unit": "USD millions",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "4",
+     "unit": "% growth, reported",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "8",
+     "unit": "% growth, without currency changes",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "8",
+     "unit": "% decline, digital sales",
+     "period": "fiscal 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://www.quora.com/Why-the-sales-performance-of-Nike-and-Adidas-in-the-Chinese-market-will-become-very-poor-and-it-seems-that-the-future-trend-is-getting-worse-and-worse-How-serious-is-their-problem-What-can-you-do-to-get-them-out-of",
+   "asked_type": "forum"
+  },
+  {
+   "id": "NK75",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "what's nike's plan for AI?"
+   ],
+   "need": "What Nike's plan for artificial intelligence is.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report sets out no plan for artificial intelligence. It mentions AI only among its risks, such as cybersecurity, privacy, intellectual property and reputation.",
+   "must_have": [
+    "The report sets out no AI plan; it mentions AI only as a risk"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://www.mbs.miami.edu/_assets/pdfs/faculty-research/business-conferences/winter-warmup/2025/paper-5_blankespoor.pdf",
+   "asked_type": "app users"
+  },
+  {
+   "id": "NK76",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "What were the drivers of the change in Nike's gross margin in the fourth quarter of fiscal 2024, broken down by footwear, apparel and equipment?"
+   ],
+   "need": "What drove the change in Nike's gross margin in fiscal 2024 Q4, broken down by product category.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report does not say. It gives no fourth-quarter gross margin or drivers, and never breaks gross margin down by footwear, apparel and equipment; it explains gross margin only for the full year.",
+   "must_have": [
+    "The report gives no fourth-quarter gross margin drivers and no gross margin by footwear, apparel and equipment"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://in.investing.com/news/transcripts/earnings-call-transcript-costco-q4-2024-beats-eps-forecasts-stock-rises-93CH-4572641",
+   "asked_type": "earnings call"
+  },
+  {
+   "id": "NK79",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "why is nikes return on assests so low?? and if invetory keeps bulding up wud that hurt the stock long term"
+   ],
+   "need": "Why Nike's return on assets is so low and whether an inventory build-up would hurt the stock long term.",
+   "kind": "why",
+   "answerable": "partly",
+   "answer": "Nike's return on assets was about 15.0% in fiscal 2024 (net income over year-end total assets); the report does not call it low or explain it. Inventory is not building up: it fell 11% to $7.5 billion. The report warns that excess inventory can lead to write-downs and discounting that hurt results, and that results below expectations could lower the stock price, but it makes no long-term forecast for the stock.",
+   "must_have": [
+    "Return on assets was about 15% in fiscal 2024, and the report gives no reason for it being low",
+    "Inventory fell 11% to $7.5 billion, so it was not building up",
+    "Excess inventory can lead to write-downs and discounted sales that hurt results",
+    "The report makes no long-term forecast for the stock"
+   ],
+   "quotes": [
+    {
+     "text": "NET INCOME | $5,700 | $5,070 | $6,046",
+     "header": "(In millions, except per share data) | 2024 | 2023 | 2022",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "TOTAL ASSETS | $38,110 | $37,531",
+     "header": "(In millions) | 2024 | 2023",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "Inventories as of May 31, 2024 were $7.5 billion, a decrease of 11% compared to the prior year, primarily due to a decrease in units"
+    },
+    {
+     "text": "Inventory levels in excess of customer demand may result in inventory write-downs, and the sale of excess inventory at discounted prices could significantly impair our brand image and have an adverse effect on our operating results, financial condition and cash flows."
+    },
+    {
+     "text": "If our operating results are below the estimates or expectations of public market analysts and investors, our stock price could decline (which has recently happened in the past and could happen in the future)."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "5,700",
+     "unit": "USD millions",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "38,110",
+     "unit": "USD millions",
+     "period": "May 31, 2024"
+    },
+    {
+     "value": "11",
+     "unit": "% decrease in inventories",
+     "period": "May 31, 2024 against May 31, 2023"
+    },
+    {
+     "value": "7.5",
+     "unit": "USD billions",
+     "period": "May 31, 2024"
+    }
+   ],
+   "calc": "5700 / 38110 * 100",
+   "calc_result": "14.96",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://www.quora.com/Why-is-Amazon-ROA-so-low-Would-that-effect-the-stock-in-long-term-because-of-increase-inventory-pile-up",
+   "asked_type": "forum"
+  },
+  {
+   "id": "NK80",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "What contact has Nike had with White House officials on the subject of tariff refunds?"
+   ],
+   "need": "What communication Nike has had with White House officials about tariff refunds.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report does not say. It mentions no contact with White House officials and no tariff refunds.",
+   "must_have": [
+    "The report mentions no contact with White House officials about tariff refunds"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://www.warren.senate.gov/wp-content/uploads/2026/08/Tariff-Refund-Letters.pdf",
+   "asked_type": "professional set"
+  },
+  {
+   "id": "NK81",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "why does nike hold on to so much cash and carry a load of debt at the same time? seems weird to have both"
+   ],
+   "need": "Why Nike holds a large cash balance and large debt at once.",
+   "kind": "why",
+   "answerable": "partly",
+   "answer": "At May 31, 2024 Nike held $11.6 billion of cash and short-term investments against $8,903 million of long-term debt, but the report never says why it keeps both. It says only that its cash, investments and operating cash flow, together with outside funding, will be enough to meet its capital needs, and that it keeps a mix of debt to limit the impact of interest rates and reduce borrowing costs.",
+   "must_have": [
+    "$11.6 billion of cash and short-term investments against about $8.9 billion of long-term debt",
+    "The report does not state a reason for holding both",
+    "Cash, investments, operating cash flow and outside funding together are meant to cover its capital needs"
+   ],
+   "quotes": [
+    {
+     "text": "As of May 31, 2024, we had Cash and equivalents and Short-term investments totaling $11.6 billion, primarily consisting of commercial paper, corporate notes, deposits held at major banks, money market funds, U.S. Treasury obligations and other investment grade fixed-income securities."
+    },
+    {
+     "text": "Total | 8,903 | 8,927",
+     "header": "Scheduled Maturity (Dollars in millions) | ORIGINAL PRINCIPAL | INTEREST RATE | INTEREST PAYMENTS | 2024 | 2023",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "We believe that existing Cash and equivalents, Short-term investments and cash generated by operations, together with access to external sources of funds as described above, will be sufficient to meet our domestic and foreign capital needs in the foreseeable future."
+    },
+    {
+     "text": "Our objective in managing this interest rate exposure is to limit the impact of interest rate changes on earnings and cash flows and to reduce overall borrowing costs."
+    },
+    {
+     "text": "To achieve these objectives, we maintain a mix of commercial paper, bank loans, and fixed-rate debt of varying maturities and have entered into receive-fixed, pay-variable interest rate swaps for a portion of our fixed-rate debt."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "11.6",
+     "unit": "USD billions",
+     "period": "May 31, 2024"
+    },
+    {
+     "value": "8,903",
+     "unit": "USD millions, including the current portion",
+     "period": "May 31, 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://www.bogleheads.org/forum/viewtopic.php?t=365443",
+   "asked_type": "forum"
+  },
+  {
+   "id": "NK83",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "Given that wholesale is taking a larger role and growth in China is slowing, what does Nike see as its long-term opportunity beyond fiscal 2025?"
+   ],
+   "need": "What Nike's long-term opportunity is beyond fiscal 2025 given a larger wholesale role and slower China growth.",
+   "kind": "fact",
+   "answerable": "partly",
+   "answer": "The report names no opportunity or target specific to the years after fiscal 2025. It gives only a general strategy: long-term revenue growth from innovative products, closer consumer connections and better digital and retail experiences, while investing in both NIKE Direct and wholesale partners. The question's assumptions do not fit fiscal 2024: Greater China growth sped up to 8% from 4% without currency changes, and wholesale was 56.3% of NIKE Brand revenue against 56.2% the year before.",
+   "must_have": [
+    "No opportunity or target specific to the years after fiscal 2025 is given",
+    "Strategy: sustainable, profitable long-term revenue growth from innovative products, consumer connections and digital and retail experiences",
+    "It is investing in both NIKE Direct and wholesale partners",
+    "Growth in Greater China did not slow in fiscal 2024 (8% without currency changes, after 4%)"
+   ],
+   "quotes": [
+    {
+     "text": "Our strategy is to achieve sustainable profitable long-term revenue growth by creating innovative, \"must-have\" products, building deep personal consumer connections with our brands and delivering compelling consumer experiences through digital platforms and at retail."
+    },
+    {
+     "text": "We are focused on growing the entire marketplace by continuing to invest in our NIKE Direct operations while also increasing investment to elevate and differentiate our brand experience within our wholesale partners."
+    },
+    {
+     "text": "Greater China | 7,545 | 7,248 | 4% | 8% | 7,547 | -4% | 4%",
+     "header": "(Dollars in millions) | FISCAL 2024 | FISCAL 2023% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1) | FISCAL 2022% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1)",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "Sales to Wholesale Customers | $27,758 | $27,397 | 1% | 2% | $25,608 | 7% | 14%",
+     "header": "(Dollars in millions) | FISCAL 2024 | FISCAL 2023% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1) | FISCAL 2022% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1)",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "TOTAL NIKE BRAND REVENUES | $49,322 | $48,763 | 1% | 1% | $44,436 | 10% | 16%",
+     "header": "(Dollars in millions) | FISCAL 2024 | FISCAL 2023% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1) | FISCAL 2022% CHANGE% CHANGE EXCLUDING CURRENCY CHANGES(1)",
+     "unit": "in millions of dollars"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "8",
+     "unit": "% growth, Greater China, without currency changes",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "4",
+     "unit": "% growth, Greater China, without currency changes",
+     "period": "fiscal 2023"
+    },
+    {
+     "value": "27,758",
+     "unit": "USD millions, NIKE Brand wholesale",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "27,397",
+     "unit": "USD millions, NIKE Brand wholesale",
+     "period": "fiscal 2023"
+    },
+    {
+     "value": "49,322",
+     "unit": "USD millions, NIKE Brand",
+     "period": "fiscal 2024"
+    },
+    {
+     "value": "48,763",
+     "unit": "USD millions, NIKE Brand",
+     "period": "fiscal 2023"
+    }
+   ],
+   "calc": "27758 / 49322 * 100; 27397 / 48763 * 100",
+   "calc_result": "56.28; 56.18",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://www.fool.com/earnings/call-transcripts/2024/06/27/nike-nke-q4-2024-earnings-call-transcript/",
+   "asked_type": "earnings call"
+  },
+  {
+   "id": "NK84",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "where can i get nike's sales figures for past years?"
+   ],
+   "need": "Where to get Nike's past sales figures.",
+   "kind": "fact",
+   "answerable": "yes",
+   "answer": "Nike's annual and quarterly reports are free at investors.nike.com, and copies are on the SEC's website at www.sec.gov. This 10-K itself shows revenue for fiscal 2024, 2023 and 2022 in the Consolidated Statements of Income.",
+   "must_have": [
+    "Nike's annual and quarterly reports, at investors.nike.com or on the SEC's website www.sec.gov",
+    "This 10-K itself shows revenue for fiscal 2022 to 2024"
+   ],
+   "quotes": [
+    {
+     "text": "On our NIKE corporate website, located at investors.nike.com, we post the following filings as soon as reasonably practicable after they are electronically filed with, or furnished to, the United States Securities and Exchange Commission (the \"SEC\"): our annual report on Form 10-K, our quarterly reports on Form 10-Q, our current reports on Form 8-K and any amendments to those reports filed or furnished pursuant to Section 13(a) or 15(d) of the Securities and Exchange Act of 1934, as amended."
+    },
+    {
+     "text": "All such filings on our corporate website are available free of charge."
+    },
+    {
+     "text": "Copies of these filings are also available on the SEC's website at www.sec.gov."
+    },
+    {
+     "text": "Revenues | $51,362 | $51,217 | $46,710",
+     "header": "(In millions, except per share data) | 2024 | 2023 | 2022",
+     "unit": "in millions of dollars"
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://www.quora.com/Where-can-I-get-the-past-sales-data-for-a-public-company",
+   "asked_type": "forum"
+  },
+  {
+   "id": "NK86",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "What amount has Nike received in tariff refunds to date, and what further amount does it expect to receive?"
+   ],
+   "need": "How much Nike has received and expects to receive in tariff refunds.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report does not say. It mentions no tariff refunds, received or expected.",
+   "must_have": [
+    "The report gives no tariff refund amounts, received or expected"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://www.warren.senate.gov/wp-content/uploads/2026/08/Tariff-Refund-Letters.pdf",
+   "asked_type": "professional set"
+  },
+  {
+   "id": "NK87",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "What was the single largest liability on Nike's balance sheet at the end of fiscal 2024?"
+   ],
+   "need": "The largest liability on Nike's fiscal 2024 balance sheet.",
+   "kind": "number",
+   "answerable": "yes",
+   "answer": "Long-term debt, at $7,903 million on May 31, 2024, or $8,903 million with the $1,000 million due within a year. The next largest line was accrued liabilities at $5,725 million.",
+   "must_have": [
+    "Long-term debt, $7,903 million ($8,903 million with the current portion)"
+   ],
+   "quotes": [
+    {
+     "text": "Long-term debt | 7,903 | 8,927",
+     "header": "(In millions) | 2024 | 2023",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "Current portion of long-term debt | $1,000 | $—",
+     "header": "(In millions) | 2024 | 2023",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "Total | 8,903 | 8,927",
+     "header": "Scheduled Maturity (Dollars in millions) | ORIGINAL PRINCIPAL | INTEREST RATE | INTEREST PAYMENTS | 2024 | 2023",
+     "unit": "in millions of dollars"
+    },
+    {
+     "text": "Accrued liabilities | 5,725 | 5,723",
+     "header": "(In millions) | 2024 | 2023",
+     "unit": "in millions of dollars"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "7,903",
+     "unit": "USD millions",
+     "period": "May 31, 2024"
+    },
+    {
+     "value": "8,903",
+     "unit": "USD millions, including the current portion",
+     "period": "May 31, 2024"
+    },
+    {
+     "value": "1,000",
+     "unit": "USD millions",
+     "period": "May 31, 2024"
+    },
+    {
+     "value": "5,725",
+     "unit": "USD millions",
+     "period": "May 31, 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://datasets-server.huggingface.co/rows?dataset=PatronusAI%2Ffinancebench&config=default&split=train&offset=40&length=100",
+   "asked_type": "professional set"
+  },
+  {
+   "id": "NK88",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "How much of Nike's merchandise moves through the ports threatened by a strike in 2024, which product categories are exposed, and how much stock was brought in ahead of time?"
+   ],
+   "need": "How much of Nike's merchandise passes through ports threatened by a strike in 2024, which categories are exposed, and how much stock was brought in early.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report does not say. It gives no share of merchandise moving through ports threatened by a strike, no exposed product categories and no amount of stock brought in early; it only names port strikes as a general shipping risk.",
+   "must_have": [
+    "The report gives no share of merchandise through those ports, no exposed categories and no stock brought in early"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://in.investing.com/news/transcripts/earnings-call-transcript-costco-q4-2024-beats-eps-forecasts-stock-rises-93CH-4572641",
+   "asked_type": "earnings call"
+  },
+  {
+   "id": "NK91",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "where is nike based"
+   ],
+   "need": "Where Nike is located.",
+   "kind": "fact",
+   "answerable": "yes",
+   "answer": "Nike is based in Beaverton, Oregon, in the United States.",
+   "must_have": [
+    "Beaverton, Oregon (or near it)"
+   ],
+   "quotes": [
+    {
+     "text": "One Bowerman Drive, Beaverton, Oregon 97005-6453"
+    },
+    {
+     "text": "The NIKE World Headquarters, owned by NIKE and located near Beaverton, Oregon, USA, is an approximately 400-acre site consisting of over 40 buildings which, together with adjacent leased properties, functions as our global headquarters and is occupied by approximately 10,700 employees engaged in management, research, design, development, marketing, finance and other administrative functions serving nearly all of our segments."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "easy",
+   "finders_agreed": true,
+   "asked_at": "https://investors.nike.com/company-information/faq",
+   "asked_type": "company FAQ"
+  },
+  {
+   "id": "NK96",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "why did nike quit the golf equipment business?"
+   ],
+   "need": "Why Nike left the golf equipment business.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report does not say. It does not mention Nike leaving the golf equipment business or give any reason for it.",
+   "must_have": [
+    "The report does not mention the exit and gives no reason"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://www.quora.com/Why-did-Nike-get-out-of-golf",
+   "asked_type": "forum"
+  },
+  {
+   "id": "NV04",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "lender",
+   "writer": "gemini",
+   "messages": [
+    "How much does nvidia have in uncommitted or unconditional purchase obligations?"
+   ],
+   "need": "Quantify off-balance sheet fixed commitments that compete with debt service for future cash.",
+   "kind": "number",
+   "answerable": "yes",
+   "answer": "NVIDIA reports total future purchase commitments of $20,707 million as of January 28, 2024, of which $17,316 million falls in fiscal 2025. That is $16.1 billion of inventory purchase and long-term supply and capacity obligations plus $4.6 billion of other purchase obligations. The report does not split them into \"unconditional\" and \"uncommitted\", and says some supplier agreements can be cancelled or changed before firm orders are placed.",
+   "must_have": [
+    "Total future purchase commitments were $20,707 million ($20.7 billion) as of January 28, 2024"
+   ],
+   "quotes": [
+    {
+     "text": "Total future purchase commitments as of January 28, 2024 are as follows:"
+    },
+    {
+     "text": "Total | $20,707",
+     "header": "Commitments",
+     "unit": "in millions"
+    },
+    {
+     "text": "2025 | $17,316",
+     "header": "Commitments",
+     "unit": "in millions"
+    },
+    {
+     "text": "As of January 28, 2024, we had outstanding inventory purchase and long-term supply and capacity obligations totaling $16.1 billion."
+    },
+    {
+     "text": "Other non-inventory purchase obligations were $4.6 billion, which includes $3.5 billion of multi-year cloud service agreements, primarily to support our research and development efforts."
+    },
+    {
+     "text": "We enter into agreements with contract manufacturers that allow them to procure inventory based upon criteria as defined by us, and in certain instances, these agreements allow us the option to cancel, reschedule, and adjust our requirements based on our business needs prior to firm orders being placed, but these changes may result in the payment of costs incurred through the date of cancellation."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "20,707",
+     "unit": "USD millions",
+     "period": "as of Jan 28, 2024"
+    },
+    {
+     "value": "17,316",
+     "unit": "USD millions",
+     "period": "due in fiscal year 2025"
+    },
+    {
+     "value": "16.1",
+     "unit": "USD billions",
+     "period": "as of Jan 28, 2024"
+    },
+    {
+     "value": "4.6",
+     "unit": "USD billions",
+     "period": "as of Jan 28, 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true
+  },
+  {
+   "id": "NV09",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "lender",
+   "writer": "gemini",
+   "messages": [
+    "Explain why Nvidia's inventory provisions changed this year"
+   ],
+   "need": "Evaluate potential asset impairment risks that could erode collateral value.",
+   "kind": "why",
+   "answerable": "partly",
+   "answer": "Total provisions for inventory and excess purchase obligations did not change: they were $2.2 billion in both fiscal 2024 and fiscal 2023. What changed is their net hit to gross margin, which shrank to 2.7% from 7.5%, with releases from selling previously reserved inventory or settling obligations rising to $540 million from $137 million. Missing: the report gives no specific reason why the provisions themselves moved, such as the inventory part falling to $774 million from $1.0 billion.",
+   "must_have": [
+    "Total provisions were $2.2 billion in both fiscal 2024 and fiscal 2023, so the total did not change",
+    "The net unfavorable effect on gross margin fell to 2.7% from 7.5%",
+    "Releases rose to $540 million from $137 million",
+    "The report gives no specific reason for the year-to-year change in the provisions themselves"
+   ],
+   "quotes": [
+    {
+     "text": "Provisions for inventory and excess inventory purchase obligations totaled $2.2 billion for both fiscal years 2024 and 2023."
+    },
+    {
+     "text": "Sales of previously reserved inventory or settlements of excess inventory purchase obligations resulted in a provision release of $540 million and $137 million for fiscal years 2024 and 2023, respectively."
+    },
+    {
+     "text": "The net effect on our gross margin was an unfavorable impact of 2.7% and 7.5% in fiscal years 2024 and 2023, respectively."
+    },
+    {
+     "text": "In fiscal years 2024 and 2023, we recorded an inventory provision of $774 million and $1.0 billion, respectively, in cost of revenue."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "2.2",
+     "unit": "USD billions",
+     "period": "fiscal years 2024 and 2023, each"
+    },
+    {
+     "value": "2.7",
+     "unit": "percent",
+     "period": "fiscal year 2024 (ended Jan 28, 2024)"
+    },
+    {
+     "value": "7.5",
+     "unit": "percent",
+     "period": "fiscal year 2023 (ended Jan 29, 2023)"
+    },
+    {
+     "value": "540",
+     "unit": "USD millions",
+     "period": "fiscal year 2024 (ended Jan 28, 2024)"
+    },
+    {
+     "value": "137",
+     "unit": "USD millions",
+     "period": "fiscal year 2023 (ended Jan 29, 2023)"
+    },
+    {
+     "value": "774",
+     "unit": "USD millions",
+     "period": "fiscal year 2024 (ended Jan 28, 2024)"
+    },
+    {
+     "value": "1.0",
+     "unit": "USD billions",
+     "period": "fiscal year 2023 (ended Jan 29, 2023)"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true
+  },
+  {
+   "id": "NV102",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "What share of NVIDIA's total revenue came from Data Center in each fiscal year from 2021 to 2024, and what was the three-year compound annual growth rate of Data Center revenue?"
+   ],
+   "need": "Data Center's share of NVIDIA's revenue in each fiscal year from 2021 to 2024 and its three-year compound growth rate.",
+   "kind": "math",
+   "answerable": "partly",
+   "answer": "Data Center was about 39.4% of revenue in fiscal 2022, 55.6% in fiscal 2023 and 78.0% in fiscal 2024. The report does not give fiscal 2021 revenue, so that year's share and the three-year growth rate cannot be worked out from it.",
+   "must_have": [
+    "About 39.4% in fiscal 2022",
+    "About 55.6% in fiscal 2023",
+    "About 78.0% in fiscal 2024",
+    "Fiscal 2021 revenue is not in the report, so its share and the three-year growth rate cannot be calculated"
+   ],
+   "quotes": [
+    {
+     "text": "Data Center | $47,525 | $15,005 | $10,613",
+     "header": "Jan 28, 2024 | Jan 29, 2023 | Jan 30, 2022",
+     "unit": "in millions"
+    },
+    {
+     "text": "Total revenue | $60,922 | $26,974 | $26,914",
+     "header": "Jan 28, 2024 | Jan 29, 2023 | Jan 30, 2022",
+     "unit": "in millions"
+    }
+   ],
+   "numbers": [],
+   "calc": "10613 / 26914 * 100; 15005 / 26974 * 100; 47525 / 60922 * 100",
+   "calc_result": "39.4; 55.6; 78.0",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://www.vals.ai/benchmarks/finance_agent",
+   "asked_type": "professional set"
+  },
+  {
+   "id": "NV103",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "Nvidia ratio of R&D staff to operations staff?"
+   ],
+   "need": "The ratio of research and development staff to operations staff at NVIDIA.",
+   "kind": "math",
+   "answerable": "partly",
+   "answer": "NVIDIA had 22,200 people in research and development and 7,400 in sales, marketing, operations and administration combined at the end of fiscal 2024, a ratio of about 3 to 1. It does not report operations staff separately, so a ratio to operations staff alone cannot be worked out.",
+   "must_have": [
+    "22,200 in research and development",
+    "7,400 in sales, marketing, operations and administration combined",
+    "Operations staff alone are not disclosed"
+   ],
+   "quotes": [
+    {
+     "text": "As of the end of fiscal year 2024, we had approximately 29,600 employees in 36 countries, 22,200 were engaged in research and development and 7,400 were engaged in sales, marketing, operations, and administrative positions."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "22,200",
+     "unit": "employees",
+     "period": "end of fiscal year 2024"
+    },
+    {
+     "value": "7,400",
+     "unit": "employees",
+     "period": "end of fiscal year 2024"
+    }
+   ],
+   "calc": "22200 / 7400",
+   "calc_result": "3.0",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://huggingface.co/datasets/Linq-AI-Research/FinDER",
+   "asked_type": "professional set"
+  },
+  {
+   "id": "NV104",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "How does NVIDIA expect possible new tariffs and changes in immigration policy to affect the company and its customers in fiscal 2025?"
+   ],
+   "need": "How NVIDIA expects possible new tariffs and immigration policy changes to affect it and its customers in the year ahead.",
+   "kind": "risk",
+   "answerable": "partly",
+   "answer": "The report gives only general risks, with no estimate for fiscal 2025. Tariffs could affect its ability to ship products and serve customers and could have a material adverse effect on its business. Changes in immigration and work permit rules could make it harder to attract and keep qualified employees. It does not say how immigration changes would affect customers.",
+   "must_have": [
+    "Tariffs could affect its ability to ship products or serve customers, with a material adverse effect",
+    "Immigration and work permit changes could impair its ability to attract and retain employees",
+    "No fiscal 2025 estimate is given"
+   ],
+   "quotes": [
+    {
+     "text": "Government actions, including trade protection and national and economic security policies of U.S. and foreign government bodies, such as tariffs, import or export regulations, including deemed export restrictions and restrictions on the activities of U.S. persons, trade and economic sanctions, decrees, quotas or other trade barriers and restrictions could affect our ability to ship products, provide services to our customers and employees, do business without an export license with entities on the U.S. Department of Commerce’s U.S. Entity List or other USG restricted parties lists (which is expected to change from time to time), and generally fulfill our contractual obligations and have a material adverse effect on our business."
+    },
+    {
+     "text": "Changes in immigration and work permit regulations or in their administration or interpretation could impair our ability to attract and retain qualified employees."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://investing.com/news/transcripts/earnings-call-deere--company-braces-for-market-contraction-in-2025-93CH-3735461",
+   "asked_type": "earnings call"
+  },
+  {
+   "id": "NV11",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "researcher",
+   "writer": "claude",
+   "messages": [
+    "Can you explain how US export controls have affected NVIDIA's business in China?"
+   ],
+   "need": "Assess the regulatory exposure and how much room rivals or the regulator have in that market.",
+   "kind": "risk",
+   "answerable": "yes",
+   "answer": "US rules require a license to export NVIDIA's more powerful chips, such as the A100, A800, H100 and H800, to China, and NVIDIA had not received licenses to ship them. China fell from 19% to 14% of Data Center revenue in fiscal 2024 and was only a mid-single digit percentage in the fourth quarter. NVIDIA has started shipping alternative products there in small volumes, and says its competitive position has been harmed.",
+   "must_have": [
+    "A US license is needed to export its high-performance chips (such as the A100 and H100) to China, and NVIDIA had not received licenses",
+    "China fell from 19% to 14% of Data Center revenue between fiscal 2023 and fiscal 2024",
+    "China was a mid-single digit percentage of Data Center revenue in the fourth quarter of fiscal 2024",
+    "NVIDIA says its competitive position has been harmed"
+   ],
+   "quotes": [
+    {
+     "text": "In October 2023, the USG announced new and updated licensing requirements that became effective in our fourth quarter of fiscal year 2024 for exports to China and Country Groups D1, D4, and D5 (including but not limited to Saudi Arabia, the United Arab Emirates, and Vietnam, but excluding Israel) of our products exceeding certain performance thresholds, including A100, A800, H100, H800, L4, L40, L40S and RTX 4090."
+    },
+    {
+     "text": "We have not received licenses to ship these restricted products to China."
+    },
+    {
+     "text": "Our sales to China decreased as a percentage of total Data Center revenue from 19% in fiscal year 2023 to 14% in fiscal year 2024."
+    },
+    {
+     "text": "China represented a mid-single digit percentage of our Data Center revenue in the fourth quarter of fiscal year 2024 due to USG licensing requirements and we expect China to be in a similar range in the first quarter of fiscal year 2025."
+    },
+    {
+     "text": "We have started to ship alternatives to the China market in small volumes."
+    },
+    {
+     "text": "Our competitive position has been harmed, and our competitive position and future results may be further harmed in the long term, if there are further changes in the USG’s export controls."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "19",
+     "unit": "percent",
+     "period": "fiscal year 2023 (ended Jan 29, 2023)"
+    },
+    {
+     "value": "14",
+     "unit": "percent",
+     "period": "fiscal year 2024 (ended Jan 28, 2024)"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true
+  },
+  {
+   "id": "NV21",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "everyday",
+   "writer": "claude",
+   "messages": [
+    "How much did NVIDIA's sales grow in fiscal 2024?",
+    "and why?"
+   ],
+   "need": "They want to explain in a class assignment what drove the change in NVIDIA's sales.",
+   "kind": "why",
+   "answerable": "yes",
+   "answer": "Sales grew 126% to $60,922 million in fiscal 2024, from $26,974 million. The main driver was Data Center revenue, which rose 217% on strong demand, with higher shipments of the Hopper GPU computing platform used for large language models, recommendation engines and generative AI. Gaming also grew 15%, reflecting higher sales to partners after channel inventory levels returned to normal and growing demand.",
+   "must_have": [
+    "Revenue grew 126% to $60.9 billion",
+    "The main driver was Data Center revenue, up 217%",
+    "Demand was for the Hopper GPU computing platform, used for large language models, recommendation engines and generative AI"
+   ],
+   "quotes": [
+    {
+     "text": "Revenue | $60,922 | $26,974 | Up 126%",
+     "header": "Jan 28, 2024 | Jan 29, 2023 | Change",
+     "unit": "in millions"
+    },
+    {
+     "text": "Data Center | $47,525 | $15,005 | $10,613",
+     "header": "Jan 28, 2024 | Jan 29, 2023 | Jan 30, 2022",
+     "unit": "in millions"
+    },
+    {
+     "text": "Total revenue | $60,922 | $26,974 | $26,914",
+     "header": "Jan 28, 2024 | Jan 29, 2023 | Jan 30, 2022",
+     "unit": "in millions"
+    },
+    {
+     "text": "Data Center revenue for fiscal year 2024 was up 217%."
+    },
+    {
+     "text": "Strong demand was driven by enterprise software and consumer internet applications, and multiple industry verticals including automotive, financial services, and healthcare."
+    },
+    {
+     "text": "Compute grew 266% due to higher shipments of the NVIDIA Hopper GPU computing platform for the training and inference of LLMs, recommendation engines and generative AI applications."
+    },
+    {
+     "text": "Gaming revenue for fiscal year 2024 was up 15%."
+    },
+    {
+     "text": "The increase reflects higher sell-in to partners following the normalization of channel inventory levels and growing demand."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "126",
+     "unit": "percent",
+     "period": "fiscal 2024 vs fiscal 2023"
+    },
+    {
+     "value": "60,922",
+     "unit": "USD millions",
+     "period": "fiscal year 2024 (ended Jan 28, 2024)"
+    },
+    {
+     "value": "26,974",
+     "unit": "USD millions",
+     "period": "fiscal year 2023 (ended Jan 29, 2023)"
+    },
+    {
+     "value": "217",
+     "unit": "percent",
+     "period": "fiscal 2024 vs fiscal 2023"
+    },
+    {
+     "value": "15",
+     "unit": "percent",
+     "period": "fiscal 2024 vs fiscal 2023"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true
+  },
+  {
+   "id": "NV23",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "lender",
+   "writer": "claude",
+   "messages": [
+    "Does any single customer make up 10% or more of NVIDIA's revenue?"
+   ],
+   "need": "Judge how badly losing one customer would hurt repayment, and set a concentration limit if needed.",
+   "kind": "fact",
+   "answerable": "yes",
+   "answer": "Yes. One direct customer, called Customer A, made up 13% of total fiscal 2024 revenue, and one indirect customer that buys mainly through system integrators and distributors (including Customer A) is estimated at about 19%. Neither is named, and no customer reached 10% in fiscal 2023 or 2022.",
+   "must_have": [
+    "Yes: one customer, Customer A, was 13% of total fiscal 2024 revenue",
+    "One indirect customer is estimated at about 19% of total fiscal 2024 revenue"
+   ],
+   "quotes": [
+    {
+     "text": "Sales to one customer, Customer A, represented 13% of total revenue for fiscal year 2024, which was attributable to the Compute & Networking segment."
+    },
+    {
+     "text": "One indirect customer which primarily purchases our products through system integrators and distributors, including through Customer A, is estimated to have represented approximately 19% of total revenue for fiscal year 2024, attributable to the Compute & Networking segment."
+    },
+    {
+     "text": "There were no customers with 10% or more of total revenue for fiscal years 2023 and 2022."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "13",
+     "unit": "percent",
+     "period": "fiscal year 2024 (ended Jan 28, 2024)"
+    },
+    {
+     "value": "19",
+     "unit": "percent",
+     "period": "fiscal year 2024 (ended Jan 28, 2024)"
+    },
+    {
+     "value": "10",
+     "unit": "percent",
+     "period": "threshold, fiscal years 2023 and 2022"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "easy",
+   "finders_agreed": true
+  },
+  {
+   "id": "NV54",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "writer": "gemini",
+   "messages": [
+    "What was Nvidia's total outstanding inventory purchase obligations and supply commitments at the end of the year?"
+   ],
+   "need": "Input firm purchase commitments into my cash flow waterfall to forecast near-term working capital requirements.",
+   "kind": "number",
+   "answerable": "yes",
+   "answer": "$16.1 billion of outstanding inventory purchase and long-term supply and capacity obligations as of January 28, 2024. Other, non-inventory purchase obligations were a further $4.6 billion.",
+   "must_have": [
+    "$16.1 billion as of January 28, 2024 (end of fiscal 2024)"
+   ],
+   "quotes": [
+    {
+     "text": "As of January 28, 2024, we had outstanding inventory purchase and long-term supply and capacity obligations totaling $16.1 billion."
+    },
+    {
+     "text": "Other non-inventory purchase obligations were $4.6 billion, which includes $3.5 billion of multi-year cloud service agreements, primarily to support our research and development efforts."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "16.1",
+     "unit": "USD billions",
+     "period": "January 28, 2024 (end of fiscal 2024)"
+    },
+    {
+     "value": "4.6",
+     "unit": "USD billions",
+     "period": "January 28, 2024 (end of fiscal 2024)"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "easy",
+   "finders_agreed": true
+  },
+  {
+   "id": "NV72",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "When was NVIDIA incorporated?"
+   ],
+   "need": "When NVIDIA was incorporated.",
+   "kind": "fact",
+   "answerable": "yes",
+   "answer": "NVIDIA was incorporated in California in April 1993. It reincorporated in Delaware in April 1998.",
+   "must_have": [
+    "Incorporated in April 1993 (in California)"
+   ],
+   "quotes": [
+    {
+     "text": "Headquartered in Santa Clara, California, NVIDIA was incorporated in California in April 1993 and reincorporated in Delaware in April 1998."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "1993",
+     "unit": "year",
+     "period": "April 1993"
+    },
+    {
+     "value": "1998",
+     "unit": "year",
+     "period": "April 1998"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "easy",
+   "finders_agreed": true,
+   "asked_at": "https://investor.nvidia.com/investor-resources/faqs/default.aspx",
+   "asked_type": "company FAQ"
+  },
+  {
+   "id": "NV74",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "Which committee of NVIDIA's board of directors is responsible for overseeing risks related to export controls, chip diversion and AI safety?"
+   ],
+   "need": "Which board committee oversees export control, chip diversion and AI safety risk at NVIDIA.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report does not say which board committee oversees export control, chip diversion or AI safety risk. It names committees only for other subjects: the Audit Committee for information security, the Nominating and Corporate Governance Committee for sustainability and governance, and the Compensation Committee for human capital.",
+   "must_have": [
+    "The report names no committee as responsible for export control, chip diversion or AI safety risk"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://s201.q4cdn.com/141608511/files/doc_downloads/2026/08/2026-Annual-Meeting-Q-A.pdf",
+   "asked_type": "company FAQ"
+  },
+  {
+   "id": "NV75",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "does nvidia have any acquisitions planned right now?"
+   ],
+   "need": "Whether NVIDIA has any current acquisition plans.",
+   "kind": "fact",
+   "answerable": "partly",
+   "answer": "The report names no planned or pending acquisition. It says only that NVIDIA has acquired and invested in businesses and may continue to do so. It cannot show plans made after it was filed.",
+   "must_have": [
+    "No specific planned or pending acquisition is named",
+    "NVIDIA says it may continue to acquire and invest in businesses"
+   ],
+   "quotes": [
+    {
+     "text": "We have acquired and invested and may continue to do so in businesses that offer products, services and technologies that we believe will help expand or enhance our strategic objectives."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://s201.q4cdn.com/141608511/files/doc_downloads/2026/08/2026-Annual-Meeting-Q-A.pdf",
+   "asked_type": "company FAQ"
+  },
+  {
+   "id": "NV79",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "What does NVIDIA's software business consist of as of fiscal 2024, and which parts of it are growing?"
+   ],
+   "need": "What makes up NVIDIA's software business and which parts of it are growing.",
+   "kind": "fact",
+   "answerable": "partly",
+   "answer": "Besides the software built into its computing platforms, NVIDIA sells paid licenses to NVIDIA AI Enterprise and vGPU software, an Omniverse subscription for enterprises, and DGX Cloud, launched in fiscal 2024. The report gives no software revenue or growth figures, so it does not show which parts are growing.",
+   "must_have": [
+    "Offerings include NVIDIA AI Enterprise, vGPU, Omniverse and DGX Cloud",
+    "The report does not give software revenue or say which parts are growing"
+   ],
+   "quotes": [
+    {
+     "text": "In addition to software delivered to customers as an integral part of our data center computing platform, we offer paid licenses to NVIDIA AI Enterprise, a comprehensive suite of enterprise-grade AI software and NVIDIA vGPU software for graphics-rich virtual desktops and workstations."
+    },
+    {
+     "text": "We offer NVIDIA Omniverse as a development platform and operating system for building virtual world simulation applications, available as a software subscription for enterprise use and free for individual use."
+    },
+    {
+     "text": "In fiscal year 2024, we launched the NVIDIA DGX Cloud, an AI-training-as-a-service platform which includes cloud-based infrastructure and software for AI, customizable pretrained AI models, and access to NVIDIA experts."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://transcripts.platformaeronaut.com/transcripts/NVDA-4Q24-transcript",
+   "asked_type": "earnings call"
+  },
+  {
+   "id": "NV82",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "nvidia is sitting on a huge pile of cash, so why did it go and borrow money by selling bonds?"
+   ],
+   "need": "Why NVIDIA issued bonds despite its large cash pile.",
+   "kind": "none",
+   "answerable": "no",
+   "answer": "The report shows that NVIDIA has senior notes outstanding but does not say why it issued them. The only borrowing it gives a purpose for is a separate commercial paper program, which was unused at year-end.",
+   "must_have": [
+    "The report gives no reason for issuing the notes"
+   ],
+   "quotes": [],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://www.quora.com/Why-is-Apple-borrowing-7-billion-while-sitting-on-a-200-billion-cash-pile",
+   "asked_type": "forum"
+  },
+  {
+   "id": "NV86",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "Does NVIDIA consider it a concern that its chips could be diverted to restricted or hostile end users?"
+   ],
+   "need": "Whether NVIDIA worries that its chips reach restricted or hostile end users through diversion.",
+   "kind": "risk",
+   "answerable": "partly",
+   "answer": "Not directly. The report does not discuss its chips being diverted to restricted or hostile users. It does raise related worries: it gives no assurance that customers or agents will not break the law, and it could face penalties for export control violations even if they happened without its knowledge.",
+   "must_have": [
+    "Diversion of chips to restricted end users is not discussed directly",
+    "NVIDIA could face penalties for export control violations even without its knowledge",
+    "It gives no assurance that customers or agents will not violate applicable laws"
+   ],
+   "quotes": [
+    {
+     "text": "If we were ever found to have violated export control laws or sanctions of the U.S. or similar applicable non-U.S. laws, even if the violation occurred without our knowledge, we may be subject to various penalties available under the laws, any of which could have a material and adverse impact on our business, operating results and financial condition."
+    },
+    {
+     "text": "There can be no assurance that our employees, contractors, suppliers, customers or agents will not violate applicable laws or the policies, controls, and procedures that we have designed to help ensure compliance with such laws, and violations could result in fines, criminal sanctions against us, our officers, or our employees, prohibitions on the conduct of our business, and damage to our reputation."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://s201.q4cdn.com/141608511/files/doc_downloads/2026/08/2026-Annual-Meeting-Q-A.pdf",
+   "asked_type": "company FAQ"
+  },
+  {
+   "id": "NV88",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "lender",
+   "writer": "real",
+   "messages": [
+    "we supply nvidia, how much credit should we extend to them?"
+   ],
+   "need": "How much credit a supplier should extend to NVIDIA as a customer.",
+   "kind": "number",
+   "answerable": "partly",
+   "answer": "The report cannot give you a credit limit: it sets no figure for suppliers. It does show strong ability to pay, with $26.0 billion in cash, cash equivalents and marketable securities at the end of fiscal 2024 against $10,631 million of current liabilities. NVIDIA believes its liquidity is sufficient for at least the next twelve months.",
+   "must_have": [
+    "The report gives no recommended credit amount",
+    "$26.0 billion in cash, cash equivalents and marketable securities at the end of fiscal 2024",
+    "NVIDIA believes it has sufficient liquidity for at least the next twelve months"
+   ],
+   "quotes": [
+    {
+     "text": "At the end of fiscal year 2024, we had $26.0 billion in cash, cash equivalents and marketable securities."
+    },
+    {
+     "text": "We believe that we have sufficient liquidity to meet our operating requirements for at least the next twelve months, and for the foreseeable future, including our future supply obligations and $1.3 billion of debt repayment due in fiscal year 2025 and share purchases."
+    },
+    {
+     "text": "Total current liabilities | 10,631 | 6,563",
+     "header": "Jan 28, 2024 | Jan 29, 2023",
+     "unit": "in millions"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "26.0",
+     "unit": "USD billions",
+     "period": "January 28, 2024"
+    },
+    {
+     "value": "10,631",
+     "unit": "USD millions",
+     "period": "January 28, 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": false,
+   "asked_at": "https://experian.com/blogs/business-information/2018/06/21/5-questions-you-must-ask-before-extending-business-credit",
+   "asked_type": "professional set"
+  },
+  {
+   "id": "NV90",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "writer": "real",
+   "messages": [
+    "At what pace does NVIDIA expect its remaining performance obligations at the end of fiscal 2024 to be recognised as revenue, and what constrains the timing?"
+   ],
+   "need": "How and how fast NVIDIA's remaining performance obligations turn into revenue, and what limits the timing.",
+   "kind": "number",
+   "answerable": "yes",
+   "answer": "Of $1.1 billion in remaining performance obligations at January 28, 2024, NVIDIA expects to recognize approximately 40% over the next twelve months and the rest after that. The timing follows delivery: license and development revenue is recognized as the development services are performed, and support revenue is spread over the service period.",
+   "must_have": [
+    "$1.1 billion at January 28, 2024",
+    "Approximately 40% over the next twelve months and the remainder thereafter",
+    "License and development revenue is recognized as services are performed, and support revenue over the service period"
+   ],
+   "quotes": [
+    {
+     "text": "Revenue allocated to remaining performance obligations, which includes deferred revenue and amounts that will be invoiced and recognized as revenue in future periods, was $1.1 billion as of January 28, 2024."
+    },
+    {
+     "text": "We expect to recognize approximately 40% of this revenue over the next twelve months and the remainder thereafter."
+    },
+    {
+     "text": "Revenue related to remaining performance obligations represents the contracted license and development arrangements and support for hardware and software."
+    },
+    {
+     "text": "As a result, we recognize the revenue from the license and the revenue from the development services as a single performance obligation over the period in which the development services are performed."
+    },
+    {
+     "text": "Support and extended warranty revenue are recognized ratably over the service period, or as services are performed."
+    }
+   ],
+   "numbers": [
+    {
+     "value": "1.1",
+     "unit": "USD billions",
+     "period": "January 28, 2024"
+    },
+    {
+     "value": "40",
+     "unit": "percent",
+     "period": "next twelve months after January 28, 2024"
+    }
+   ],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": false,
+   "asked_at": "https://uk.investing.com/news/stock-market-news/earnings-call-oracle-projects-robust-growth-fueled-by-cloud-demand-93CH-3544004",
+   "asked_type": "earnings call"
+  },
+  {
+   "id": "NV93",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "everyday",
+   "writer": "real",
+   "messages": [
+    "If Microsoft, Google and Amazon start designing their own chips, how would NVIDIA be affected?"
+   ],
+   "need": "How NVIDIA would be affected if Microsoft, Google and Amazon design their own chips.",
+   "kind": "risk",
+   "answerable": "yes",
+   "answer": "The report says they already do: it lists Alphabet, Amazon and Microsoft among cloud companies with internal teams designing AI hardware and software. NVIDIA warns that customers can use their own solutions to replace its products and that demand could decrease. A significant drop in purchases by a large customer would likely harm its results.",
+   "must_have": [
+    "Alphabet, Amazon and Microsoft are already listed as competitors with in-house designs",
+    "Customers can use or develop their own solutions to replace NVIDIA's",
+    "Demand for NVIDIA products could decrease and hurt its revenue or results"
+   ],
+   "quotes": [
+    {
+     "text": "•large cloud services companies with internal teams designing hardware and software that incorporate accelerated or AI computing functionality as part of their internal solutions or platforms, such as Alibaba Group, Alphabet Inc., Amazon, Inc., or Amazon, Baidu, Inc., Huawei, and Microsoft Corporation, or Microsoft;"
+    },
+    {
+     "text": "Some of our customers have in-house expertise and internal development capabilities similar to some of ours and can use or develop their own solutions to replace those we are providing."
+    },
+    {
+     "text": "If we are unable to successfully compete in this environment, demand for our products, services and technologies could decrease and we may not establish meaningful revenue."
+    },
+    {
+     "text": "The loss of any of our large customers, a significant reduction in purchases by them, our inability to sell to a customer due to U.S. or other countries’ trade restrictions or any difficulties in collecting accounts receivable would likely harm our financial condition and results of operations."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "medium",
+   "finders_agreed": true,
+   "asked_at": "https://www.quora.com/What-is-the-impact-for-Nvidia-and-AMD-if-Microsoft-Google-and-Amazon-design-their-own-chips",
+   "asked_type": "forum"
+  },
+  {
+   "id": "NV96",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "researcher",
+   "writer": "real",
+   "messages": [
+    "Which company does NVIDIA formally identify as its biggest competitor, and what is its plan for dealing with that threat?"
+   ],
+   "need": "Whom NVIDIA formally names as its biggest competitor and how it plans to counter the threat.",
+   "kind": "fact",
+   "answerable": "partly",
+   "answer": "It names no single biggest competitor. The report lists several without ranking them, starting with AMD, Huawei and Intel, along with large cloud companies that design their own. It gives no plan aimed at one rival, only general strategies such as extending its technology and platform leadership in AI.",
+   "must_have": [
+    "No single company is identified as the biggest competitor",
+    "Several are listed, including AMD, Huawei and Intel",
+    "No plan against one named rival is given, only general strategies"
+   ],
+   "quotes": [
+    {
+     "text": "Our current competitors include:"
+    },
+    {
+     "text": "•suppliers and licensors of hardware and software for discrete and integrated GPUs, custom chips and other accelerated computing solutions, including solutions offered for AI, such as Advanced Micro Devices, Inc., or AMD, Huawei Technologies Co. Ltd., or Huawei, and Intel Corporation, or Intel;"
+    },
+    {
+     "text": "•large cloud services companies with internal teams designing hardware and software that incorporate accelerated or AI computing functionality as part of their internal solutions or platforms, such as Alibaba Group, Alphabet Inc., Amazon, Inc., or Amazon, Baidu, Inc., Huawei, and Microsoft Corporation, or Microsoft;"
+    },
+    {
+     "text": "Extending our technology and platform leadership in AI."
+    }
+   ],
+   "numbers": [],
+   "calc": "",
+   "calc_result": "",
+   "difficulty": "hard",
+   "finders_agreed": true,
+   "asked_at": "https://s201.q4cdn.com/141608511/files/doc_downloads/2026/08/2026-Annual-Meeting-Q-A.pdf",
+   "asked_type": "company FAQ"
+  }
+ ]
+}

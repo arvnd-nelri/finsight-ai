@@ -1,0 +1,305 @@
+{
+ "about": "Ten questions that need our database and a report in one answer (task 4.4, D061). For daily testing, none is locked. Written by the assistant that builds the app, so they are easier for it than real people's questions; each answer is checked by code against the database and the report (tests/reports/test_mixed_questions.py). sql: the correct query, so that the writer can be tested without paying for the SQL. trap: what makes the question difficult",
+ "questions": [
+  {
+   "id": "MX01",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "researcher",
+   "message": "I'm writing a case study on Nike's costs. How did its selling and administrative expense change in fiscal 2024, and what drove it?",
+   "sql": "select short_name, fiscal_year, period_end, sga from annual_wide where ticker = 'NKE' and fiscal_year in (2023, 2024) order by fiscal_year",
+   "found": "fully",
+   "trap": "Two parts moved differently: advertising rose, overhead stayed flat.",
+   "must_have": [
+    "$16,377 million to $16,576 million",
+    "Advertising and marketing (demand creation) rose 6%",
+    "Overhead was flat: lower wage and technology costs, offset by restructuring charges"
+   ],
+   "answer": [
+    {
+     "text": "Nike's selling and administrative expense rose slightly, from $16,377 million in fiscal 2023 to $16,576 million in fiscal 2024.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "Advertising and marketing costs went up 6%, while other overhead stayed flat because lower wage and technology costs were offset by restructuring charges.",
+     "database": false,
+     "quotes": [
+      "Demand creation expense increased 6% for fiscal 2024, primarily due to higher advertising and marketing expense, digital marketing and sports marketing expense.",
+      "Operating overhead expense was flat, as lower wage-related expenses and lower technology spend were offset by restructuring charges."
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX02",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "message": "did nike get its inventory down in fiscal 2024 and how",
+   "sql": "select short_name, fiscal_year, period_end, inventory from annual_wide where ticker = 'NKE' and fiscal_year in (2023, 2024) order by fiscal_year",
+   "found": "fully",
+   "trap": "Casual wording, no question mark.",
+   "must_have": [
+    "Yes: $8,454 million to $7,519 million",
+    "Mainly fewer units"
+   ],
+   "answer": [
+    {
+     "text": "Yes, Nike's inventory fell from $8,454 million at the end of fiscal 2023 to $7,519 million at the end of fiscal 2024.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "That was mainly because it held fewer units.",
+     "database": false,
+     "quotes": [
+      "Inventories as of May 31, 2024 were $7.5 billion, a decrease of 11% compared to the prior year, primarily due to a decrease in units"
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX03",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "everyday",
+   "message": "How much did Nike spend on buying back its own shares in fiscal 2024, and how much of the buyback program has it used?",
+   "sql": "select short_name, fiscal_year, period_end, share_buybacks from annual_wide where ticker = 'NKE' and fiscal_year = 2024",
+   "found": "fully",
+   "trap": "The report rounds the same spending to $4.3 billion; the database figure is used.",
+   "must_have": [
+    "$4,250 million",
+    "About $9.1 billion of the $18 billion program"
+   ],
+   "answer": [
+    {
+     "text": "Nike spent $4,250 million on buying back its own shares in fiscal 2024.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "By May 31, 2024, it had used about $9.1 billion of the $18 billion program approved in June 2022.",
+     "database": false,
+     "quotes": [
+      "In June 2022, the Board of Directors approved a four-year, $18 billion share repurchase program.",
+      "As of May 31, 2024, the Company had repurchased 84.9 million shares at an average price of $106.65 per share for a total approximate cost of $9.1 billion under this program."
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX04",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "lender",
+   "message": "What long-term debt did Nike carry at the end of fiscal 2024, and what happens to its borrowing if its credit rating is cut?",
+   "sql": "select short_name, fiscal_year, period_end, long_term_debt from annual_wide where ticker = 'NKE' and fiscal_year = 2024",
+   "found": "fully",
+   "trap": "A cut makes the credit lines dearer but does not make loans due early; both halves matter to a lender.",
+   "must_have": [
+    "$7,903 million",
+    "Facility fees and interest rates on the credit facilities would rise",
+    "It would not trigger early repayment"
+   ],
+   "answer": [
+    {
+     "text": "Nike had $7,903 million of long-term debt at the end of fiscal 2024.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "Its ratings were AA- from Standard and Poor's and A1 from Moody's.",
+     "database": false,
+     "quotes": [
+      "We currently have long-term debt ratings of AA- and A1 from Standard and Poor's Corporation and Moody's Investor Services, respectively."
+     ]
+    },
+    {
+     "text": "If they were cut, the fees and interest rates on its credit facilities would rise, but its borrowings would not become due early because of it.",
+     "database": false,
+     "quotes": [
+      "if our long-term debt ratings were to decline, the facility fees and interest rates would increase.",
+      "Changes in our long-term debt ratings would not trigger acceleration of maturity of any then-outstanding borrowings"
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX05",
+   "company": "nike",
+   "report": "0000320187-24-000044",
+   "group": "lender",
+   "message": "Why did Nike's operating cash flow shrink in fiscal 2024?",
+   "sql": "select short_name, fiscal_year, period_end, operating_cash_flow from annual_wide where ticker = 'NKE' and fiscal_year in (2023, 2024) order by fiscal_year",
+   "found": "fully",
+   "trap": "Wrong assumption: it rose.",
+   "must_have": [
+    "It did not shrink: $5,841 million to $7,429 million",
+    "Working capital helped, mainly through lower inventory purchases and better lead times"
+   ],
+   "answer": [
+    {
+     "text": "It didn't shrink: Nike's operating cash flow rose from $5,841 million in fiscal 2023 to $7,429 million in fiscal 2024.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "Working capital helped, mainly because Nike bought less inventory and lead times improved, partly offset by the timing of wholesale shipments.",
+     "database": false,
+     "quotes": [
+      "For fiscal 2024, the favorable net change in working capital compared to the prior year was primarily impacted by favorable changes to Inventories due to reduced inventory purchases and improved lead times, partially offset by unfavorable changes to Accounts receivable due to the timing of wholesale shipments."
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX06",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "everyday",
+   "message": "how much of its own stock did nvidia buy back in fiscal 2024, and can it still buy more?",
+   "sql": "select short_name, fiscal_year, period_end, share_buybacks from annual_wide where ticker = 'NVDA' and fiscal_year = 2024",
+   "found": "fully",
+   "trap": "The report's text says $9.7 billion, its cash flow statement $9,533 million, like our database. The answer uses the database figure and does not mix the two.",
+   "must_have": [
+    "$9,533 million",
+    "Up to $22.5 billion more, as of January 28, 2024"
+   ],
+   "answer": [
+    {
+     "text": "NVIDIA spent $9,533 million on buying back its own shares in fiscal 2024.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "Yes, as of January 28, 2024, it was allowed to buy up to $22.5 billion more.",
+     "database": false,
+     "quotes": [
+      "As of January 28, 2024, we were authorized, subject to certain specifications, to repurchase additional shares of our common stock up to $22.5 billion."
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX07",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "everyday",
+   "message": "What dividend per share did NVIDIA pay in fiscal 2024, and can I count on it continuing?",
+   "sql": "select short_name, fiscal_year, period_end, dividends_per_share from annual_wide where ticker = 'NVDA' and fiscal_year = 2024",
+   "found": "fully",
+   "trap": "The report prints $0.16, from before the 10-for-1 stock split of June 2024; our database has $0.016, adjusted for it.",
+   "must_have": [
+    "$0.016 per share",
+    "Not guaranteed: the Board of Directors keeps deciding"
+   ],
+   "answer": [
+    {
+     "text": "NVIDIA paid $0.016 per share in dividends in fiscal 2024.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "It is not guaranteed: future dividends depend on the Board of Directors continuing to find them in the shareholders' best interests.",
+     "database": false,
+     "quotes": [
+      "Our cash dividend program and the payment of future cash dividends under that program are subject to our Board of Directors' continuing determination that the dividend program and the declaration of dividends thereunder are in the best interests of our shareholders."
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX08",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "message": "NVIDIA bought back fewer shares in FY24, yet its financing cash outflow went up. Why?",
+   "sql": "select short_name, fiscal_year, period_end, financing_cash_flow, share_buybacks from annual_wide where ticker = 'NVDA' and fiscal_year in (2023, 2024) order by fiscal_year",
+   "found": "fully",
+   "trap": "The database stores the outflow with a minus sign.",
+   "must_have": [
+    "$11,617 million to $13,633 million used",
+    "A debt repayment and higher tax payments related to RSUs"
+   ],
+   "answer": [
+    {
+     "text": "NVIDIA used $13,633 million of cash for financing in fiscal 2024, up from $11,617 million in fiscal 2023, although its share buybacks fell from $10,039 million to $9,533 million.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "The increase came from a debt repayment and higher tax payments related to employee stock awards (RSUs).",
+     "database": false,
+     "quotes": [
+      "Cash used in financing activities increased in fiscal year 2024 compared to fiscal year 2023, due to a debt repayment and higher tax payments related to RSUs, partially offset by lower share repurchases."
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX09",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "everyday",
+   "message": "how come nvidia had such a big tax bill in fiscal 2024 when it got money back the year before?",
+   "sql": "select short_name, fiscal_year, period_end, income_tax, pretax_income from annual_wide where ticker = 'NVDA' and fiscal_year in (2023, 2024) order by fiscal_year",
+   "found": "fully",
+   "trap": "The year before was a tax benefit, stored with a minus sign.",
+   "must_have": [
+    "A benefit of $187 million, then $4,058 million of tax",
+    "Much higher income before tax, against which its tax breaks counted for less"
+   ],
+   "answer": [
+    {
+     "text": "NVIDIA's income tax was $4,058 million in fiscal 2024, after a tax benefit of $187 million in fiscal 2023.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "Its income before tax rose from $4,181 million to $33,818 million.",
+     "database": true,
+     "quotes": []
+    },
+    {
+     "text": "Its tax breaks counted for less against that higher income, so its tax rate went up.",
+     "database": false,
+     "quotes": [
+      "The effective tax rate increased due to a decreased impact of tax benefits from the FDII deduction, stock-based compensation, and the U.S. federal research tax credit, relative to the increase in income before income tax."
+     ]
+    }
+   ],
+   "missing": ""
+  },
+  {
+   "id": "MX10",
+   "company": "nvidia",
+   "report": "0001045810-24-000029",
+   "group": "analyst",
+   "message": "NVIDIA's capital expenditure dropped in fiscal 2024. By how much, and why?",
+   "sql": "select a.short_name, a.fiscal_year, a.period_end, a.capex, p.capex as capex_prior_year, (a.capex - p.capex) / p.capex as capex_growth from annual_wide a join annual_wide p on p.ticker = a.ticker and p.fiscal_year = a.fiscal_year - 1 where a.ticker = 'NVDA' and a.fiscal_year = 2024",
+   "found": "partly",
+   "trap": "The report gives no reason. It only says that it expects to invest $3.5 to $4.0 billion in fiscal 2025.",
+   "must_have": [
+    "$1,833 million to $1,069 million, or 41.7% less",
+    "Says that the report gives no reason"
+   ],
+   "answer": [
+    {
+     "text": "NVIDIA's capital expenditure fell 41.7%, from $1,833 million in fiscal 2023 to $1,069 million in fiscal 2024.",
+     "database": true,
+     "quotes": []
+    }
+   ],
+   "missing": "NVIDIA's fiscal 2024 report doesn't say why."
+  }
+ ]
+}

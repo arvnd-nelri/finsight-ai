@@ -44,11 +44,11 @@ SYSTEM = """You write the short answer shown above a table of financial figures.
 - Follow the way the user asks for it: "just yes or no" gets one short sentence.
 - Reply with the sentences only: no heading, list, table or source marks."""
 
-_MARKS = re.compile(r"\s*(?:\[\d+\])+")
+MARKS = re.compile(r"\s*(?:\[\d+\])+")
 _NUMBER = re.compile(r"(?P<sign>(?<![\w.,)])[-\u2212])?(?P<usd>\$)?(?P<sign2>-)?(?P<n>(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)"
                      r"(?:\s?(?P<unit>million shares|million|billion|trillion|%|percentage points|percent|points|(?:per|a) share|shares))?(?!\w)",
                      re.I)
-_YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
+YEAR = re.compile(r"(?<!\d)(?:19|20)\d\d(?!\d)")
 _DOWN = r"fell|fall\w*|declin\w*|drop\w*|decreas\w*|shr[aiu]nk\w*|down|loss\w*|lost|losing|negative|lower|minus|below"
 _UP = r"rose|ris\w*|grew|grow\w*|increas\w*|up|gain\w*|climb\w*|jump\w*|higher"
 _DIRECTION = re.compile(rf"(?<!\w)(?:(?P<down>{_DOWN})|(?P<up>{_UP}))(?!\w)", re.I)
@@ -90,7 +90,7 @@ class Summary:
     cost: float = 0.0
 
 
-def _numbers(text: str) -> list[Number]:
+def numbers(text: str) -> list[Number]:
     found = []
     for m in _NUMBER.finditer(text):
         unit = (m["unit"] or "").lower().replace("a share", "per share")
@@ -100,33 +100,33 @@ def _numbers(text: str) -> list[Number]:
     return found
 
 
-def _cells(answer: Answer) -> list[Cell]:
+def cells_of(answer: Answer) -> list[Cell]:
     if not answer.table:  # one row, shown as "label: figure" lines
-        return [Cell(n, None, frozenset(), _is_change(line.partition(":")[0]), _marks(line))
-                for line in answer.lines for n in _numbers(_MARKS.sub("", line.partition(":")[2]))]
+        return [Cell(n, None, frozenset(), is_change_label(line.partition(":")[0]), _marks(line))
+                for line in answer.lines for n in numbers(MARKS.sub("", line.partition(":")[2]))]
     head, *rows = answer.table
     names = [i for i, h in enumerate(head) if h.lower() in _COMPANY_COLUMNS]
     periods = [i for i, h in enumerate(head) if h.lower() in _PERIOD_COLUMNS]
     cells = []
     for row in rows:
-        row_years = {y for i in periods for y in _YEAR.findall(row[i])}
+        row_years = {y for i in periods for y in YEAR.findall(row[i])}
         for i, text in enumerate(row):
             if i in names or i in periods:
                 continue
-            years = set(_YEAR.findall(head[i])) or row_years
+            years = set(YEAR.findall(head[i])) or row_years
             if re.search(r"prior|previous|earlier", head[i], re.I):  # another year than the row's
                 years = set()
-            cells += [Cell(n, row[names[0]] if names else None, frozenset(years), _is_change(head[i]), _marks(text))
-                      for n in _numbers(_MARKS.sub("", text))]
+            cells += [Cell(n, row[names[0]] if names else None, frozenset(years), is_change_label(head[i]), _marks(text))
+                      for n in numbers(MARKS.sub("", text))]
     return cells
 
 
 def _marks(text: str) -> str:
-    found = _MARKS.search(text)
+    found = MARKS.search(text)
     return found.group().strip() if found else ""
 
 
-def _is_change(label: str) -> bool:
+def is_change_label(label: str) -> bool:
     return bool(re.search(r"growth|change|increase", label, re.I))
 
 
@@ -142,42 +142,52 @@ def _mentions(text: str, companies: set[str]) -> list[tuple[int, str]]:
 
 def check(text: str, answer: Answer, question: str) -> tuple[str, str | None]:
     """The summary with source marks, and what is wrong with it (None: nothing)."""
-    text = _MARKS.sub("", text).strip()
+    text = MARKS.sub("", text).strip()
     if not text or len(text) > MAX_LENGTH or "```" in text or "|" in text:
         return "", "it was not a short text"
-    cells = _cells(answer)
-    shown = _MARKS.sub("", " ".join([answer.title, *answer.lines, *(c for r in answer.table for c in r), *answer.notes,
+    cells = cells_of(answer)
+    shown = MARKS.sub("", " ".join([answer.title, *answer.lines, *(c for r in answer.table for c in r), *answer.notes,
                                  answer.as_of]))
-    labels = {n.value for n in _numbers(f"{shown} {question}")} | {Decimal(len(answer.table) - 1)}
+    labels = {n.value for n in numbers(f"{shown} {question}")} | {Decimal(len(answer.table) - 1)}
     if re.search(r"prior|previous", " ".join([*answer.lines, *(answer.table[0] if answer.table else [])]), re.I):
-        labels |= {Decimal(y) - 1 for y in _YEAR.findall(shown)}  # "prior year" figures: their year is not printed
-    asked = [(n.value, n.unit) for n in _numbers(question)]
+        labels |= {Decimal(y) - 1 for y in YEAR.findall(shown)}  # "prior year" figures: their year is not printed
+    asked = [(n.value, n.unit) for n in numbers(question)]
     named = _mentions(text, {c.company for c in cells if c.company})
     out, last, start = [], 0, 0
     for sentence in re.split(r"(?<=[.!?])(?=\s+[A-Z])", text):
-        years = set(_YEAR.findall(sentence))
-        for n in _numbers(sentence):
+        years = set(YEAR.findall(sentence))
+        for n in numbers(sentence):
             if n.is_label and n.value in labels or (n.value, n.unit) in asked:
                 continue
-            same = [c for c in cells if (c.number.value, c.number.unit) == (n.value, n.unit)]
-            if not same:
-                return "", f"{n.text} is not in the figures"
             before = [name for at, name in named if at < start + n.start]
-            if before and not any(c.company in (None, before[-1]) for c in same):
-                return "", f"{n.text} is the figure of {same[0].company}, not of {before[-1]}"
-            same = [c for c in same if not before or c.company in (None, before[-1])]
-            if years and not any(not c.years or c.years & years for c in same):
-                return "", f"{n.text} belongs to {', '.join(sorted(same[0].years))}, not to {', '.join(sorted(years))}"
-            same = [c for c in same if not years or not c.years or c.years & years]
-            down = _goes_down(sentence, n.start)
-            right = [c for c in same if (n.negative == c.number.negative and not (down and c.is_change and not n.negative))
-                     or (c.number.negative and not n.negative and down)]
-            if not right:
-                return "", f"{n.text} has the wrong sign or direction (the figure is {same[0].number.text})"
-            out += [text[last:start + n.end], f" {right[0].marks}" if right[0].marks else ""]
+            cell, problem = match(n, sentence, cells, years, before[-1] if before else None)
+            if problem:
+                return "", problem
+            out += [text[last:start + n.end], f" {cell.marks}" if cell.marks else ""]
             last = start + n.end
         start += len(sentence)
     return "".join(out) + text[last:], None
+
+
+def match(n: Number, sentence: str, cells: list[Cell], years: set[str], company: str | None = None,
+          ) -> tuple[Cell | None, str | None]:
+    """The figure that a number in a sentence repeats, or what is wrong with the number.
+    `years` and `company` are what the sentence says it belongs to."""
+    same = [c for c in cells if (c.number.value, c.number.unit) == (n.value, n.unit)]
+    if not same:
+        return None, f"{n.text} is not in the figures"
+    if company and not any(c.company in (None, company) for c in same):
+        return None, f"{n.text} is the figure of {same[0].company}, not of {company}"
+    same = [c for c in same if not company or c.company in (None, company)]
+    if years and not any(not c.years or c.years & years for c in same):
+        return None, f"{n.text} belongs to {', '.join(sorted(same[0].years))}, not to {', '.join(sorted(years))}"
+    same = [c for c in same if not years or not c.years or c.years & years]
+    down = _goes_down(sentence, n.start)
+    right = [c for c in same if (n.negative == c.number.negative and not (down and c.is_change and not n.negative))
+             or (c.number.negative and not n.negative and down)]
+    if not right:
+        return None, f"{n.text} has the wrong sign or direction (the figure is {same[0].number.text})"
+    return right[0], None
 
 
 def _goes_down(sentence: str, at: int) -> bool:
@@ -213,7 +223,7 @@ def prompt(answer: Answer, question: str, typed: str = "") -> str:
         parts.append("Notes:\n" + "\n".join(f"- {n}" for n in answer.notes))
     if answer.as_of:
         parts.append(answer.as_of)
-    return _MARKS.sub("", "\n\n".join(parts)) + "\n\nShort answer:"
+    return MARKS.sub("", "\n\n".join(parts)) + "\n\nShort answer:"
 
 
 def add_summary(answer: Answer, question: str, model: Model, typed: str = "") -> Summary | None:

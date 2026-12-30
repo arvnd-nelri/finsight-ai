@@ -9,10 +9,13 @@ Master's-level AI Engineering capstone.
 
 > **Status:** Milestone 2 (data collection and database) is done: a
 > PostgreSQL database of verified figures for 15 companies, each linked to
-> its source filing. Milestone 3 (Text-to-SQL) is in progress: a chat page
+> its source filing. Milestone 3 (Text-to-SQL) is done: a chat page
 > answers number questions in plain English with sources (72 of 83 test
-> questions right with Claude Sonnet, Dec 28, 2026). Filing search (RAG) and
-> the agent are not built yet. Known weak spots: [`docs/GAPS.md`](docs/GAPS.md).
+> questions right with Claude Sonnet, Dec 28, 2026). Milestone 4 (RAG) is
+> in progress: two reports (NVIDIA and Nike, fiscal 2024) are stored, searched
+> and answered from, with every figure checked by code (44 of 61 test questions
+> fully right, Dec 30, 2026; the goal is 45). These answers are not on the chat
+> page yet, and the agent is not built. Known weak spots: [`docs/GAPS.md`](docs/GAPS.md).
 > See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## Capabilities
@@ -21,10 +24,11 @@ Working now:
 
 - SEC EDGAR data ingestion into a financial database
 - Text-to-SQL for numerical questions, with a chat page
+- Search and cited answers over two 10-K reports, from the command line only
 
 Planned:
 
-- RAG over 10-K / 10-Q filings for explanations
+- Report answers on the chat page, for all 15 companies
 - A tool-using agent with evidence checks
 - Evaluation of accuracy, grounding, latency, and cost
 
@@ -47,8 +51,8 @@ finsight-ai/
 | File | Contents |
 | --- | --- |
 | [`docs/PROJECT.md`](docs/PROJECT.md) | Vision, design, and 8-milestone roadmap |
-| [`docs/PROGRESS.md`](docs/PROGRESS.md) | Current milestone and next steps |
-| [`docs/HISTORY.md`](docs/HISTORY.md) | What was done, day by day |
+| [`docs/PROGRESS.md`](docs/PROGRESS.md) | The current milestone: tasks and next step |
+| [`docs/HISTORY.md`](docs/HISTORY.md) | Closed milestones and the daily log |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Components and repository layout |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Technical decisions and trade-offs |
 | [`docs/AUDIT.md`](docs/AUDIT.md) | Data consistency audit: verified results and open issues |
@@ -96,6 +100,32 @@ python scripts/download_sec_data.py 789019    # Microsoft
 
 ```bash
 python scripts/load_database.py 789019
+```
+
+Store the text of downloaded reports, cut into pieces (here NVIDIA and Nike,
+fiscal 2024):
+
+```bash
+python scripts/load_reports.py 0001045810-24-000029 0000320187-24-000044
+```
+
+Optional, for meaning search: with Ollama running (see below), get the free
+model (639 MB), then give each piece its numbers (about 80 seconds, once):
+
+```bash
+ollama pull qwen3-embedding:0.6b
+```
+
+```bash
+python scripts/embed_reports.py
+```
+
+Let Claude Haiku answer test questions from the reports (paid, about $0.002 each;
+needs Ollama and a Claude key, see below). `--prompt` only shows what the AI would
+read, for free:
+
+```bash
+python scripts/answer_reports.py --ids NV57 --look-again --limit 0.01 --save eval/runs/my_try.jsonl
 ```
 
 Create the read-only user that runs AI-written SQL (safe to run again):

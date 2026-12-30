@@ -8,9 +8,9 @@
 | **Project type** | Master's-level AI Engineering capstone |
 | **Working description** | An evidence-grounded financial research and analytics agent for public companies |
 | **Primary domain** | Company financial performance and SEC filings |
-| **Status** | Milestones 1-2 done; Milestone 3 (Text-to-SQL) works, about to be closed. See `docs/PROGRESS.md` for the latest verified state |
+| **Status** | Milestones 1-2 done; Milestone 3 (Text-to-SQL) done; Milestone 4 (RAG) in progress. See `docs/PROGRESS.md` for the latest verified state |
 | **Target** | A demonstrable, rigorously evaluated project by the end of winter break, with advanced extensions as time and resources allow |
-| **Last updated** | December 28, 2026 |
+| **Last updated** | December 30, 2026 |
 
 > **How to read this document:** This is the project's comprehensive context and current direction, not a fixed specification or a second set of coding rules. It records the problem, motivation, intended capabilities, likely architecture, development sequence, and important uncertainties. Some components, tools, milestones, and priorities may change based on experiments, feasibility, and new information. Treat proposals as proposals, not as completed implementations or irrevocable decisions. `CLAUDE.md` describes how the coding assistant should work; this document explains what the project is and why it exists.
 
@@ -212,8 +212,8 @@ All choices below are **candidates unless explicitly recorded as selected in `do
 | LLM | Claude Sonnet 5.6 (selected, D050); the free local Arctic-Text2SQL-R1-7B as the backup (D035) | The only model tested that passed the 80% mark; can be switched off or swapped with one word (D044) | Free models were tried first (D036); OpenAI models in Milestone 7 |
 | User interface | Streamlit (in use) | Quick interactive prototype | A custom front end in Milestone 8 |
 | Agent orchestration | LangGraph, when needed | Explicit multi-step tool workflows | Simple function-based flow is also valid early |
-| Document search | RAG with embeddings and/or keyword search | Ground explanations in filings | Start simple; evaluate hybrid search and reranking if needed |
-| Vector/index storage | Chroma or another small local index | Convenient initial passage search | Choice should follow retrieval tests |
+| Document search | Keywords and embeddings together (selected, D057-D059, D064) | Ground explanations in filings | Reranking was tested and dropped (D060) |
+| Vector/index storage | The same PostgreSQL (selected, D056, D058) | One database for figures, text and vectors | Chroma was the earlier candidate |
 | Tracing | Langfuse or OpenTelemetry | Inspect tool calls, latency, costs, and failures | Introduce when measurement becomes useful |
 | Model adaptation | Hugging Face, PyTorch, PEFT / LoRA | Experiment with smaller specialized models | Advanced, depends on curated data and GPU access |
 | Serving / packaging | FastAPI and Docker | APIs and reproducible execution | Add near final delivery if justified |
@@ -296,7 +296,7 @@ Carried forward from Milestone 2 (recommendations, not decided):
 
 ### Milestone 4 - Retrieval over financial filings (RAG)
 
-**Goal:** Answer questions requiring explanations from written SEC reports.
+**Goal (widened Dec 29, 2026):** Answer any question the written SEC reports can answer: facts, explanations and risks; numbers that are not in the database, and calculations with them (by code, with a disclaimer); the "why" behind a database number; comparisons between reports.
 
 Likely work:
 - Download selected 10-K/10-Q filing text and retain source locations.
@@ -309,7 +309,7 @@ Carried forward from Milestone 2 (recommendations, not decided):
 - Decided Dec 27, 2026: questions that ask for an explanation ("Why did Nike's margin fall?") are answered here from the filing text, not in Text-to-SQL. Until then the SQL path answers only the number part and says so.
 - Test retrieval on numbers that exist only in report text or tables (AT&T R&D 955M, Deere long-term borrowings 43,229M): tables need care when chunking.
 
-**Definition of done:** The system answers representative management-discussion and risk questions with passages that actually support its claims.
+**Definition of done:** The system answers representative questions of each of these kinds with passages that actually support its claims, says "I don't know" when the report has no answer, and has a measured scorecard.
 
 **Interview learning:** Document ingestion, embeddings, semantic and keyword search, chunking, retrieval evaluation, grounding and citations.
 
@@ -324,8 +324,10 @@ Likely work:
 - Handle ambiguous requests and missing evidence gracefully.
 
 Carried forward from Milestone 2 (recommendations, not decided):
-- RAG as a backup for missing numbers: only when `missing_values` says "reported, not in our data" or "not checked", never "not reported"; label the number "from the 10-K, not checked" and cite the passage; keep it out of calculations unless the answer says so; measure it in Milestone 6.
+- (Moved to Milestone 4 on Dec 29, 2026; these rules still apply.) RAG as a backup for missing numbers: only when `missing_values` says "reported, not in our data" or "not checked", never "not reported"; label the number "from the 10-K, not checked" and cite the passage; keep it out of calculations unless the answer says so; measure it in Milestone 6.
 - The agent must say when periods do not line up: Costco's 12/12/12/16-week quarters (use calendar years), Microsoft's July-June year (add up quarters for a calendar year), restated vs first-reported values.
+
+Planned Dec 29, 2026: compare one agent with several specialized agents on the same questions; keep several only if they score better.
 
 **Definition of done:** One system can select the needed tools and produce coherent, appropriately sourced financial answers across question types.
 
@@ -369,6 +371,7 @@ Possible work:
 Carried forward from Milestone 3 (planned, agreed Dec 20, 2026):
 - Add other providers to the model comparison: at least one OpenAI model (a small, cheap tier), run on the same 83-question test set as the Milestone 3 bake-off. Check official prices first: in December 2026 the sources found disagreed on OpenAI model names and prices. (Gemini moved into Milestone 3, D036; Claude joins if the free models are not accurate enough.)
 - Each new provider needs its own account, API key (stored outside the repo) and SDK; the model layer from Milestone 3 is provider-neutral, so adding one should be a small change.
+- Planned Dec 29, 2026: train our own search model (embeddings) on the question-passage pairs from Milestone 4, and compare it with the untrained one.
 - The local Text-to-SQL model from the bake-off (e.g. Arctic-Text2SQL-R1-7B) is the natural starting point for fine-tuning.
 
 **Definition of done if undertaken:** A reproducible experiment with defensible conclusions, including negative results if applicable. If compute, cost, or time is insufficient, document the constraint and continue to final delivery.
@@ -468,8 +471,8 @@ Current local documentation roles:
 | --- | --- |
 | `CLAUDE.md` | Persistent coding-assistant working instructions |
 | `docs/PROJECT.md` | This comprehensive, flexible project vision and development context |
-| `docs/PROGRESS.md` | Current milestone, actual completed tasks, blockers, and next task |
-| `docs/HISTORY.md` | What was done, day by day, and old working notes |
+| `docs/PROGRESS.md` | The current milestone only: its tasks, status, blockers and next step |
+| `docs/HISTORY.md` | Closed milestones with their task tables, the daily log, and old working notes |
 | `docs/ARCHITECTURE.md` | Current implemented architecture, plus clearly labeled proposals |
 | `docs/DECISIONS.md` | Decisions made, reasons, alternatives, and trade-offs |
 | `docs/AUDIT.md` | Data audit: what was checked, found and fixed |
@@ -483,26 +486,12 @@ Technical terms should be explained in plain English using examples from this pr
 
 ## 13. Known project state
 
-This is a snapshot as of December 28, 2026. `docs/PROGRESS.md` is the source of truth for current state.
+Kept in one place only, so it cannot go out of date here:
 
-**Confirmed:**
-
-- The `finsight-ai` folder exists, with a project-level `CLAUDE.md`.
-- Local docs live in `docs/`: `PROJECT.md`, `PROGRESS.md`, `HISTORY.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `AUDIT.md`, `QUESTIONS.md`, `GAPS.md` and `NOTION.md`.
-- Claude Code is in use (VS Code extension, later the desktop app).
-- The Notion MCP connection works: Claude Code has read the `finsight-ai` Notion page and created and edited child pages under it (November 21, 2026).
-- The Python environment works: `.venv` (Python 3.14.0) with the project installed from `pyproject.toml`; `pytest` passes 719 tests.
-- Git is set up on `main` with a GitHub remote.
-- The Notion knowledge base uses the milestone-based layout described in `docs/NOTION.md`.
-
-- Milestone 2 is done: SEC ingestion, cleaning, a validation gate and a PostgreSQL database for 15 non-financial companies (D030), with 2,180 values checked against filed 10-K and 10-Q tables and an answer key of 83 reference SQL queries.
-- Milestone 3 works: a chat page answers number questions with sources, corrections in the user's own words, a checked short answer, and a demo mode with no AI. Claude Sonnet: 72 of 83 on the final test (D050).
-
-**Not yet built:**
-
-- The RAG pipeline, the agent with evidence checks, the wider evaluation and the deployed service (Milestones 4-8).
-
-Milestones 1 and 2 are complete. Milestone 3 is about to be closed; next is **Milestone 4: Retrieval over financial filings (RAG)**.
+- Current milestone, tasks and next step: `docs/PROGRESS.md`
+- What is built and how it connects: `docs/ARCHITECTURE.md`
+- What was done in closed milestones: `docs/HISTORY.md`
+- What is still weak: `docs/GAPS.md`
 
 ## 14. Open choices and likely future evolution
 

@@ -1,4 +1,4 @@
-<!-- PROGRESS.md — current milestone and next tasks -->
+<!-- PROGRESS.md — the current milestone only: tasks, status, next step. Closed milestones move to HISTORY.md -->
 
 # FinSight AI — Progress Tracker
 
@@ -6,117 +6,149 @@
 
 | | |
 | --- | --- |
-| **Current milestone** | 3 of 8 — Text-to-SQL |
-| **Status** | In progress: tasks 3.1–3.11 done; 3.12 (fixing found mistakes) open |
-| **Next step** | Proposed: close Milestone 3, keep its open points in `GAPS.md`, and plan Milestone 4 (RAG, "why" questions) |
-| **Known gaps** | `docs/GAPS.md`: 22 open drawbacks, sorted by the milestone that should fix them. Read the matching section when a milestone starts and before it closes |
-| **Blockers** | None. Claude key and $5 credit in place since Dec 27 |
-| **Last updated** | December 28, 2026 |
+| **Current milestone** | 4 of 8 — RAG over SEC filings (questions answered from the report text) |
+| **Status** | Tasks 4.1 and 4.2 done; 4.3 done: right piece in the top 5 for 55 of 61 (90%, target 80%) since step 3b. Task 4.4, step 3b run Dec 30 (D064): search in the report's words, and a second time for what is missing. **44 of 61 right (31 before); the pass mark is 45: missed by one.** All 14 "not in the report" right |
+| **Next step** | Plan with the user first. Proposed: step 3c, fix the figure check (G36, free); then step 4, the chat page (about $0.13, ask before paying). Answers to read: `eval/runs/answers_second_look.md` |
+| **Gaps due** | In this milestone: G4, G5. Before the next demo: G2 (`GAPS.md`) |
+| **Blockers** | None. About $0.50 of Claude credit left (the user saw $0.52 before the last 6 questions) |
+| **Last updated** | December 30, 2026 |
 
-## Milestone Overview
+## Milestone 4 — RAG over SEC Filings
+
+RAG = find the right pieces of a report, then let the AI answer only from them.
+
+**Goals (agreed Dec 29):**
+1. Answer any question about the text of the reports, not only "why" and risks.
+   *"Who are NVIDIA's competitors?"*
+2. Find numbers that are in a report but not in our database, with a disclaimer.
+   *"What was AT&T's R&D spending in 2024?"*
+3. Calculate with those numbers, with the same disclaimer. The AI finds the
+   number; our code does the math. *"What share of AT&T's revenue went to R&D?"*
+4. Explain the "why" behind any database number or calculation, also as a
+   follow-up. *"How much did NVIDIA's revenue grow?" then "Why?"*
+5. Compare reports, between years or companies.
+   *"How did NVIDIA's risks change from fiscal 2023 to 2024?"*
+
+**Definition of done:** all five kinds of question work on the chat page, every
+answer shows its passage, missing answers get "I don't know", and the scorecard
+is measured on locked questions.
+
+### Tasks (planned)
+
+| # | Task | Status | Done when |
+| --- | --- | --- | --- |
+| | **Part A: NVIDIA and Nike, fiscal 2024** | | |
+| 4.1 | Test questions first: 113 on NVIDIA and Nike (38 locked), built from what our target users ask (mix below). Check the two doubtful Pfizer answers | **Done** (Dec 29) | Every kind and every user group covered; each answer's sentence or table row is found in the report; Pfizer: one answer proven wrong, the other set aside (needs a 10-Q we do not have) |
+| 4.2 | Read the whole reports, tables included, cut them into pieces and store them (D056) | **Done** (Dec 29): NVIDIA 314 pieces, Nike 337 (size changed in 4.3); all 334 answer quotes are inside one piece | Every expected sentence or table row is inside one piece; each piece knows its report, section and link; table numbers keep their year and unit |
+| 4.3 | Search, one step at a time: keywords, then meaning, then both, then reranking. Also compare piece sizes (about 200, 450, 800 words), and let the search read each piece's company, year and section titles (agreed Dec 29) | **Done** (Dec 30): keywords 69% (D057), meaning 72% (D058), both together 79% (D059). Reranking tested and dropped: 42 of 61 (D060). With search words by the AI (step 3b of 4.4, D064): **90%** (55 of 61), number questions 75% (9 of 12), no kind under 70%. Those words need the paid AI (under $0.0001 a question); without it, 79% | A score for each step; right piece in the top 5 for at least 80% of open questions; only steps that help are kept |
+| 4.4 | One short, natural answer on the chat page, from the database, the report or both, with quiet source numbers; or a plain sentence that the report does not say it | In progress (D061-D064): steps 1 to 3b run, below; the pass mark for right answers is missed by one (44, needs 45). Not on the chat page yet | Every shown quote is the report's own text, and every figure is in a source. The source opens to the exact sentence and page. For a number shown only in a chart, the answer says so and gives the link (G27) |
+| 4.5 | Numbers from the report, and math on them by code, with the disclaimer. Must fix the 6 open questions that lack a calculation: NK29, NK50, NK60, NK61, NV41, NV62 | Not started | Year, unit and passage shown each time; never replaces a number we have; those 6 are right |
+| 4.6 | "Why?" as a follow-up to an earlier answer (both in one question is in 4.4) | Not started | The company, metric and year carry over; if only the parts are explained, the answer says so. Then the user, and 2-3 other people if possible, type their own questions (G15). With those, decide what to do about points the AI leaves out (G38, 6 answers) and cards not found (G39, 4 answers): clearer instructions, a stronger AI, or a better search |
+| | **Part B: all companies** | | |
+| 4.7 | The other companies, 80 more questions (36 locked), including AT&T R&D and Deere borrowings (G5), and at least 8 lender questions. Pfizer's Q2 2023 10-Q for the last doubtful answer (ask before downloading) | Not started | All 15 in, or a stated reason; results by kind of question and by user group |
+| 4.8 | Compare reports, the last 10 questions (4 locked) | Not started | Each side of the comparison has its own passage |
+| 4.9 | Scorecard, safety test, AI-off and demo modes | Not started | Locked questions run once; a planted fake instruction is not obeyed; old tests pass |
+
+If time runs short, Part A alone is a complete demo.
+
+Choices and their alternatives: D053 in `DECISIONS.md`.
+
+### Task 4.4 in steps (D061)
+
+| Step | What | Expected cost |
+| --- | --- | --- |
+| 1 | **Done** (Dec 30). The answer writer and its checks, tests first, with scripted replies instead of an AI. 10 mixed questions (`eval/mixed_questions.json`); the search has the right card in the top 5 for all 9 that need one | $0 |
+| 2 | **Done** (Dec 30). 10 questions drawn by chance, answered by Claude Haiku: 4 good, 5 with something missing or confusing, 1 wrong; no wrong number. About $0.0011 and 5 seconds each | $0.0109 (paid) |
+| 3 | **Run** (Dec 30). All 75 open questions with 12 and with 8 cards, and the 13 rewordings: 31 of 61 right with 12 cards, 24 with 8; rewordings 5 of 13 | $0.2055 (paid) |
+| 3b | **Run** (Dec 30, D064): the AI also writes search words in the report's language, the code searches a second time for what is missing, and an answer says "I didn't find it". All 75: 44 of 61 right, 15 partly, 2 wrong; 14 of 14 "not in the report" | $0.1751 (paid) |
+| 3c | Proposed: fix the figure check that stops right amounts due in later years (G36), tests first; then ask its 2 questions again (NV22, NV62). Also keep "the lines" out of answers (G37) | under $0.01 |
+| 4 | Sorting (database, report or both), the chat page, a sentence for a single database figure, and the 10 mixed questions from start to finish with Sonnet and Haiku. Also run the 13 rewordings again (G35, about $0.03) | about $0.13 |
+
+Paid so far $0.39; about $0.53 in all (first plan: $0.32). Pass marks: right for at
+least 45 of the 61 questions the report answers; says it does not know for all 14 it does
+not; the source supports the answer in 90%; at least 8 of the 10 mixed questions right.
+
+### Rules for numbers from a report
+
+- The database is always first. The report is used only for a number we do not
+  have, and not when we know the company does not report it.
+- Disclaimer: "Read from the report by AI, not in our checked database. Please
+  check the passage below."
+
+### The test set: about 200 questions, chosen from what our users need
+
+| Kind | Made (NVIDIA, Nike) | Still to make (Part B) | Example |
+| --- | --- | --- | --- |
+| "Why" and explain, also as a follow-up | 23 | 25 | "Why did Nike's gross margin change?" |
+| Facts about the business | 22 | 17 | "Who are NVIDIA's competitors?" |
+| Numbers not in our database | 18 | 14 | "How much revenue came from China?" |
+| Math on those numbers | 9 | 10 | "What share of revenue is that?" |
+| Risks, debt terms, lawsuits | 18 | 8 | "When does Nike's debt come due?" |
+| Not in the report | 23 | 6 | the right answer is "I don't know" |
+| Compare reports | 0 | 10 | "How did the risks change?" |
+| **Total** (locked) | **113** (38) | **90** (40) | |
+
+- **Where they come from:** 60 were written by AI playing our four kinds of user
+  (D054). 53 start from questions real people asked online, each with its link (D055).
+- **Users:** everyday investors and students, analysts, lenders, and people who
+  study a company. At least 25 questions each. Lenders have only 17 so far, so
+  Part B needs at least 8 more.
+- **Real questions are harder:** the report fully answers 12 of the 53, partly 24,
+  and not at all 17. Of the 60 AI-written ones it fully answers 48. So a good
+  "partly" answer, which says what is missing, matters as much as a full one.
+- **Rewordings:** 30 open questions are asked again with typos, casual or vague
+  wording (13 made). The answer must stay the same.
+- **Locked:** not run and not read until 4.9.
+- **Part B** starts from the 99 real needs left in `eval/real_people_needs.json`
+  (not to be read either). Files so far: `eval/report_questions_open.json`,
+  `eval/report_questions_locked.json`.
+- Every mistake found later becomes a new test question.
+
+### Checks taken from real users' complaints about similar apps
+
+1. The period in the answer is the one asked for.
+2. Every passage belongs to the company asked about.
+3. After a change of topic, the latest question is the one answered.
+4. Refusing a question the report does answer is counted separately.
+5. A "why" answer explains what really happened, also when the user has it wrong.
+
+### The scorecard
+
+| Measure | Target |
+| --- | --- |
+| Right piece in the top 5 | 80% overall, no kind under 70% |
+| Quotes found word for word in the report (checked by code) | 100% |
+| Passage supports the answer (read by hand) | 90% |
+| Report numbers right (value, year, unit) | 90% |
+| "I don't know" when the report has no answer | all |
+| Says what is missing when the report answers only partly | 90% (proposed) |
+| Same answer after rewording | 90% |
+| Speed and cost per question | measured, no target yet |
+
+Milestone 3's 719 tests keep passing after every task. Three old questions had
+to be refused because we had no report text (AWS growth, iPhone sales, Costco's
+competitors); their expected answers change when the reports are in.
+
+### Money and approvals
+
+- Paid so far in this milestone: $0.39. About $0.50 is left (Dec 30); the real
+  balance is only on the Claude Console. Search tests are free, so most testing
+  costs nothing. We measure 10 questions before any full paid run.
+- To save money, database figures in these tests come from our own checked SQL;
+  only about 10 questions run through Claude Sonnet from start to finish.
+- Ask first: each paid run; each download, such as more 10-Ks from the SEC (free).
+
+## All Milestones
 
 | # | Milestone | Status |
 | --- | --- | --- |
 | 1 | Project Setup | Done |
-| 2 | Financial Data Collection & Database | Done |
-| 3 | Text-to-SQL | In progress |
-| 4 | RAG over SEC Filings | Not started |
+| 2 | Financial Data Collection & Database | Done (Dec 19): 15 companies, all pass the validation gate |
+| 3 | Text-to-SQL | Done (Dec 28): 72 of 83, 7 of 7 refusals, 45 of 48 real-user questions |
+| 4 | RAG over SEC Filings | In progress (4.1 to 4.3 done; 4.4: 44 of 61 answers right, pass mark 45) |
 | 5 | AI Agent & Evidence Verification | Not started |
 | 6 | Evaluation & Improvement | Not started |
 | 7 | Fine-Tuning & Model Comparison (optional) | Not started |
 | 8 | Deployment & Presentation | Not started |
 
----
-
-## Milestone 1 — Project Setup
-
-**Goal:** Get a working development environment, an organized repository, and a
-documentation system in place, so that every later milestone starts on a solid
-foundation.
-
-**Definition of done:** the environment runs, the project files are organized,
-documentation can be updated locally and in Notion, and setup checks have
-passed. No financial features are needed to finish this milestone.
-
-### Tasks
-
-| # | Task | Status | Notes |
-| --- | --- | --- | --- |
-| 1.1 | Claude Code working in VS Code | Done | Used through the VS Code extension to read and edit project files |
-| 1.2 | Local documentation set up | Done | `docs/` holds PROJECT, PROGRESS, ARCHITECTURE, DECISIONS, NOTION; `CLAUDE.md` defines when to read and update each |
-| 1.3 | Notion MCP connection | Done | Claude Code read the `finsight-ai` page and created/edited child pages. Launched by `scripts/start-notion-mcp.sh`; the token is loaded from `~/.config/finsight-ai/notion.env`, outside the repo |
-| 1.4 | Python virtual environment | Done | `.venv` (Python 3.14.0). Dependencies declared in `pyproject.toml`; project installed with `pip install -e ".[dev]"` |
-| 1.5 | Git and `.gitignore` | Done | Repository on branch `main`, remote `origin` = `git@github.com:arvnd-nelri/finsight-ai.git` (SSH). First commit pushed. `.gitignore` excludes `.venv/`, secrets, `.DS_Store`, `.claude/.notion-pending` |
-| 1.6 | Basic project structure | Done | src layout: `src/finsight/`, `tests/`, `data/` (raw/processed git-ignored), root `README.md`. Planned growth listed in `docs/ARCHITECTURE.md` |
-| 1.7 | Basic test setup | Done | pytest 9.2.0, configured in `pyproject.toml`. `tests/test_setup.py`: 3 setup checks (import, installed, loads from `src/`), all passing |
-| 1.8 | Notion knowledge base | Done | Overview on the `finsight-ai` page + "Milestone 1 — Project Setup" page, per `docs/NOTION.md`. Kept current as work continues |
-| 1.9 | Automatic Notion sync | Done | Rule in `CLAUDE.md` + hooks in `.claude/settings.json` (`.claude/hooks/notion-sync.sh`). Notion read/write tools pre-approved; delete/move still ask |
-
-**Milestone 1 is complete:** the definition of done is met (environment
-runs, files organized, docs updated locally and in Notion, setup checks pass).
-
----
-
-## Milestone 2 — Financial Data Collection & Database
-
-**Goal:** Build a trustworthy, reproducible ETL pipeline that turns SEC
-EDGAR data into a database of verified financial facts, each linked to its
-source filing.
-
-**Definition of done:** a reproducible pipeline and a PostgreSQL database (D015)
-with verified, provenance-linked data for the initial companies; basic
-analytical SQL works.
-
-### Tasks (proposed plan; adjust as work shows what fits)
-
-| # | Task | Status | Notes |
-| --- | --- | --- | --- |
-| 2.1 | Download Microsoft's raw company-facts JSON | Done | `finsight.config`, `finsight.ingestion.sec`, `scripts/download_sec_data.py`; 29 tests pass. Live run Nov 24: HTTP 200, 4,938,072 bytes, checksum re-verified, `data/raw/` git-ignored |
-| 2.2 | Explore the raw JSON structure | Done | Findings in `HISTORY.md`. Exploration was ad hoc (not project code); the rules it found become tested code in 2.4 |
-| 2.3 | Choose the 3 metrics and their XBRL tags | Done | Revenue = 3 tags (see D008), `NetIncomeLoss`, `OperatingIncomeLoss`. Restatement policy: keep all versions, default latest annual report (D008) |
-| 2.3b | Build the metric catalog | Done | 40 metrics in `src/finsight/catalog/metrics.toml` (D010, D011, D012), measured across 2,057 large non-financial companies and spot-checked on 15 companies' own 10-Ks (results in `HISTORY.md`). Re-runnable with `scripts/check_catalog_coverage.py` (`finsight.catalog.coverage`, frames download in `finsight.ingestion.sec`); 70 tests pass |
-| 2.4 | Clean annual data | Done | Catalog-driven, all available years (D013), one meaning per metric (D014). `finsight.ingestion.annual` (filter, naming, fiscal year, default) and `annual_checks` (problem report); `scripts/clean_annual_data.py <CIK> [--table N] [--all]`. Microsoft: 694 defaults, FY2008–FY2026, 39 of 40 metrics; 120 tests pass |
-| 2.4q | Clean quarterly data | Done | `finsight.ingestion.quarterly`: filter + fiscal-quarter labels, build quarters incl. derived Q4, defaults + add-up check; `scripts/clean_quarterly_data.py <CIK> [--year FY]`. Microsoft: 2,636 quarterly defaults (264 derived), 7 add-up warnings; 150 tests pass. Quarterly rules below |
-| 2.5 | Load into PostgreSQL | Done | PostgreSQL 18.7 (D015), database `finsight`. Validation gate (D016): 15 of 15 companies pass. 6 tables + 3 views (D024, `finsight.db`, `scripts/load_database.py`). All 15 companies loaded Dec 16: 75,586 values (44,514 in use), 1,021 filings, 44 MB; 66 of 66 hand-checked values match in the database |
-| 2.6 | Validate values against the real 10-K | Done | All 15 companies compared with a filed 10-K and their latest Q1 10-Q: 2,146 golden values (4 Deere old-year restatements accepted). Bugs I21, I22, I28, I30, I31 fixed; I29 decided (wrong-tag list, D029). Not compared: derived Q4 and Q2-Q3 cash flow (not printed as quarters) |
-| 2.7 | Basic SQL queries | Done | Answer key (D027): `eval/questions.toml` (104 questions, 83 reference SQL queries, plain-English answers) and `eval/answer_key.json` (frozen results); `scripts/answer_key.py` checks them after data changes. 6 design drawbacks found (`docs/QUESTIONS.md`) |
-| 2.8 | Add Apple | Done | Covered by task 2.5: Apple (fiscal year ends in late September) loaded with the other 14 and passes the gate and its golden values, so the pipeline is not Microsoft-specific |
-| 2.9 | Decide the final company list | Done | The 15 loaded companies are the final list (D030), chosen Dec 19 over trimming to about 10 or adding more. All 15 pass with 2,146 golden values |
-
-**Milestone 2 is complete:** the definition of done is met (reproducible
-pipeline, PostgreSQL database with provenance-linked values for the 15
-companies, 15 of 15 pass the validation gate, 2,146 golden values from
-filed reports, 83 reference SQL queries with frozen answers).
-
-Rules, surveys and findings behind these tasks: `HISTORY.md`, "Milestone 2 working notes".
-
----
-
-## Milestone 3 — Text-to-SQL
-
-**Goal:** let a user ask numerical financial questions in plain English and
-get answers from the database, with figures, periods, units and sources.
-
-**Definition of done:** a user can ask a small set of real financial
-questions in plain English and get verified answers from the database.
-
-### Tasks (approved Dec 20; adjust as work shows what fits)
-
-| # | Task | Status | Notes |
-| --- | --- | --- | --- |
-| 3.1 | Read-only database user and safe query runner | Done | D032. User `finsight_reader` (`db/reader.sql`, `scripts/create_reader.py`); `finsight.text_to_sql.runner.run_query()`: one SELECT/WITH, read-only transaction, 5 s, 1,000 rows, exact decimals. All 83 reference queries run as the reader, results identical to the key. 365 tests pass (30 new) |
-| 3.2 | Check the 4 hand-entered tickers (Microsoft, Alphabet, NVIDIA, Oracle) against their 10-Ks | Done | All 4 match the cover's `dei:TradingSymbol`: GOOGL (GOOG = Class C, alias), NVDA, ORCL from FY2024 10-Ks; MSFT from its Sep 30, 2026 10-Q (no Microsoft 10-K downloaded). No ticker changed; new test: every ticker comes from a filing cover |
-| 3.3 | Choose the LLM provider and model | Done | D033: Claude via the Anthropic API; build on Sonnet 5.5; the 3.6 bake-off picks the lightest accurate model. OpenAI and Google moved to Milestone 7 (`PROJECT.md`) |
-| 3.4 | Schema guide for the AI plus 15–20 new, checked example questions | Done | `text_to_sql/guide.md` (rules) + `guide.py` (company and metric tables filled in from the database and catalog, ~3,100 tokens); 20 examples in `examples.toml` (19 queries + 1 'cannot answer'), each run as the reader with frozen checks. A near-copy check against the 104 test questions flagged 4 drafts, reworded. 392 tests pass (26 new); answer key unchanged |
-| 3.5 | First working version: question → SQL → safe runner → result | Done | **Demo mode with 11 saved questions (D051, Dec 28).** Model layer with 3 modes: Claude API, local (Ollama), replay of saved answers (D034). Local model set up (D035). Model layer written: `prompt.py`, `models.py` (local, Gemini, Claude and replay modes; Claude not called for real yet, D044), `ask.py`, `scripts/ask.py`. Local model live: 4 of 4 new questions right; 55–60 s each (121 s on the first call). Gemini mode live (free key set up by the user): Gemini 3.8 Flash 4 of 4 right, SQL only as asked, 28–61 s (busy free-tier servers, retries) |
-| 3.6 | Grader: compare results with `eval/answer_key.json`; first score | Done | **Default: Claude Sonnet (D050, Dec 28), 72 of 83.** Graded by results, not SQL text; all 83 reference queries are the test. Bake-off (D036): Arctic-Text2SQL-R1-7B (local) vs the Gemini free tier; set the accuracy bar; Claude (D033) only if neither clears it |
-| 3.7 | Answer format: figure, period, units, "as of" date, source filing | Done | D037: built by code from a template (`text_to_sql/answer.py`); sources found by looking each number up among the stored values; a gap is "not available" with its reason, never zero. 63 of 83 reference answers get sources (the rest return only calculated numbers); 453 tests pass (17 new) |
-| 3.8 | Error handling: retry on SQL errors, refuse unsupported questions, rewrite follow-ups | Done | One automatic retry with the failed query and the database's message (D038); off in the bake-off. Live: the laptop model's 5 crashed bake-off questions all ran on the retry (1 right, 3 partial, 1 no rows). Follow-ups rewritten by one model call when code sees one (D039): live 8 of 8, 2–8 s. Gaps explained by code: reason, what the filing shows, latest year we have. Clear refusals stay with the model (6 of 6 in the bake-off) |
-| 3.9 | Simple Streamlit interface and final known-answer test run | Done | Chat page built: `scripts/start.sh` checks the setup and starts it (`--rebuild` rebuilds the database first); model picker, follow-ups, sources as links, "How this was answered" panel. Tested in the browser with the laptop model. Final known-answer test with Claude Sonnet (Dec 28): 72 of 83, 7 of 7 refusals, 45 of 48 real-user questions: passed |
-| 3.10 | The model fills in a form, code checks it and writes the SQL | Done | D041. `form.py`, `form_sql.py`; free SQL stays for questions that do not fit. Laptop model on the 83: 35 -> 58 right by the automatic grader (70%), 62 (75%) with missing-value answers checked by hand; must-refuse 7 of 7; median 10 s. Still under the 80% bar |
-| 3.11 | Second test set shaped like real users' questions | Done | D042. 48 questions in `eval/real_questions.toml` (24 open, 24 locked), after comparing ours with a study of 29,242 investor questions, the Finance Agent Benchmark and AlphaSense's examples. Laptop model with the form: open half 16 of 24, locked half 14 of 24 (30 of 48, 62%). All 12 must-refuse questions refused; of the 36 answerable ones, 18 right (50%) |
-| 3.12 | Fix the mistakes found by the open half and the 83's misreads | In progress | One at a time. (1) Conditions ("above 20%"): **done** (D043, `conditions.py`), open screens 4 of 4 right (1 of 4 before). "Last fiscal year" across companies uses each one's own newest year: **done** (Dec 27, found by the user). Corrections in the chat ("no, I meant..."): **done** for Claude Sonnet (D046, `conversation.py`). Short answer in plain words on top of the figures: **done** for Claude Sonnet (D047, `summary.py`). Pretend users, first round: **done** (D048): units, old periods and "why" fixed. Still to do: (2) EBITDA and EBITDA margin; (3) a company overview written by code; (4) keep the share in rankings, "did X change?" as first reported vs now, vague words ("growth" = revenue, "turns into profit" = net margin); (5) say which definition days payable/receivable use |
-
----
-
-What was done day by day: `HISTORY.md`.
+Task tables of closed milestones and the daily log: `HISTORY.md`.
